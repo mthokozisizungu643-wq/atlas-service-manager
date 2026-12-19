@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atlas Service Manager — Super Admin</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #eef4fb;
+      --border: #dce5f0;
+      --text: #0f172a;
+      --muted: #5b6b84;
+      --blue: #1d6fe8;
+      --blue-deep: #0b3c8c;
+      --navy: #0e1726;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+      --sky-bg: #e0f2fe;
+      --sky-text: #075985;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .container { max-width: 900px; margin: 0 auto; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    h1, h2, h3 { margin: 0 0 8px 0; }
+    h1 { font-size: 20px; letter-spacing: -0.01em; }
+    h2 { font-size: 16px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .between { justify-content: space-between; }
+    .pill {
+      background: var(--surface-soft);
+      color: var(--blue-deep);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .kpi-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .kpi-btn {
+      width: 100%;
+      text-align: left;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 18px;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .kpi-btn:active { transform: scale(0.99); }
+    .kpi-btn.k-clients { background: linear-gradient(135deg, #1a56db, #2563eb); }
+    .kpi-btn.k-members { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
+    .kpi-btn.k-appts { background: linear-gradient(135deg, #0369a1, #1d6fe8); }
+    .kpi-btn.k-revenue { background: linear-gradient(135deg, #0f172a, #1e293b); }
+    .kpi-btn.selected { outline: 3px solid #93c5fd; outline-offset: 1px; }
+    .kpi-title { font-size: 16px; font-weight: 700; }
+    .kpi-sub { font-size: 12px; opacity: 0.88; margin-top: 3px; }
+    .kpi-num { font-size: 28px; font-weight: 800; line-height: 1; }
+    input, select {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    input:focus, select:focus { outline: 2px solid rgba(29, 111, 232, 0.25); border-color: var(--blue); }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    button {
+      background: linear-gradient(135deg, var(--blue-deep), var(--blue));
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.danger {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid #fecaca;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .badge.active, .badge.completed { background: var(--green-bg); color: var(--green-text); }
+    .badge.pending { background: var(--amber-bg); color: var(--amber-text); }
+    .badge.cancelled, .badge.inactive { background: var(--red-bg); color: var(--red-text); }
+    .badge.owner { background: var(--sky-bg); color: var(--sky-text); }
+    .badge.barber { background: #e2e8f0; color: #334155; }
+    .list-item {
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .msg { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: none; }
+    .msg.ok { display: block; background: var(--green-bg); color: var(--green-text); border: 1px solid #86efac; }
+    .msg.err { display: block; background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5; }
+    .hidden { display: none !important; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+    .tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+    .tab.active { background: linear-gradient(135deg, var(--blue-deep), var(--blue)); color: #ffffff; border-color: transparent; }
+    code { background: var(--surface-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; color: var(--blue-deep); border: 1px solid var(--border); }
+    .breakdown-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card row between">
+      <div>
+        <h1>Atlas Service Manager</h1>
+        <div class="muted">Platform Super-Admin Console</div>
+      </div>
+      <div id="userBar" class="row hidden">
+        <span id="adminEmail" class="pill"></span>
+        <button class="secondary" onclick="signOut()">Sign Out</button>
+      </div>
+    </div>
+
+    <div id="statusMsg" class="msg"></div>
+
+    <!-- LOGIN VIEW -->
+    <div id="loginView" class="card">
+      <h2>Super-Admin Sign In</h2>
+      <p class="muted" style="margin-top:0;">Sign in with your Supabase Auth <code>platform_admin</code> account.</p>
+      <label for="loginEmail">Email</label>
+      <input id="loginEmail" type="email" placeholder="Mthokozisizungu643@gmail.com" />
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" placeholder="Enter your password" />
+      <button style="width:100%;" onclick="signIn()">Sign In</button>
+    </div>
+
+    <!-- DASHBOARD VIEW -->
+    <div id="appView" class="hidden">
+      <!-- Tappable KPI Cards -->
+      <div class="kpi-stack">
+        <button id="kpiBtn-clients" class="kpi-btn k-clients selected" onclick="openMetric('clients')">
+          <div>
+            <div class="kpi-title">Client Shops</div>
+            <div class="kpi-sub">Tap to view full client list &amp; slugs</div>
+          </div>
+          <div id="kpiShops" class="kpi-num">0</div>
+        </button>
+
+        <button id="kpiBtn-members" class="kpi-btn k-members" onclick="openMetric('members')">
+          <div>
+            <div class="kpi-title">Team Members</div>
+            <div class="kpi-sub">Tap to view registered owners &amp; barbers</div>
+          </div>
+          <div id="kpiMembers" class="kpi-num">0</div>
+        </button>
+
+        <button id="kpiBtn-appointments" class="kpi-btn k-appts" onclick="openMetric('appointments')">
+          <div>
+            <div class="kpi-title">Appointments</div>
+            <div class="kpi-sub">Tap to view all cross-client bookings</div>
+          </div>
+          <div id="kpiAppts" class="kpi-num">0</div>
+        </button>
+
+        <button id="kpiBtn-revenue" class="kpi-btn k-revenue" onclick="openMetric('revenue')">
+          <div>
+            <div class="kpi-title">Completed Revenue</div>
+            <div class="kpi-sub">Tap to view revenue breakdown by shop</div>
+          </div>
+          <div id="kpiRevenue" class="kpi-num">R0</div>
+        </button>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="tabs">
+        <button id="tabBtn-clients" class="tab active" onclick="switchTab('clients', this)">Clients</button>
+        <button id="tabBtn-members" class="tab" onclick="switchTab('members', this)">Owners &amp; Barbers</button>
+        <button id="tabBtn-appointments" class="tab" onclick="switchTab('appointments', this)">All Bookings</button>
+        <button id="tabBtn-revenue" class="tab" onclick="switchTab('revenue', this)">Revenue</button>
+      </div>
+
+      <!-- CLIENTS TAB -->
+      <div id="tab-clients">
+        <div class="card">
+          <h2>Register New Client Shop</h2>
+          <label for="shopName">Shop Name</label>
+          <input id="shopName" type="text" placeholder="e.g. Fresh Fades Hair" oninput="autoSlug()" />
+          <label for="shopSlug">Shop Slug (used for QR booking link)</label>
+          <input id="shopSlug" type="text" placeholder="e.g. fresh-fades-hair" />
+          <button onclick="createBusiness()">Add Client Shop</button>
+        </div>
+
+        <div class="card">
+          <div class="row between" style="margin-bottom:10px;">
+            <h2 style="margin:0;">Active Client Shops</h2>
+            <button class="secondary" onclick="loadAll()">Refresh</button>
+          </div>
+          <div id="clientsList"></div>
+        </div>
+      </div>
+
+      <!-- MEMBERS TAB -->
+      <div id="tab-members" class="hidden">
+        <div class="card">
+          <h2>Assign Shop Owner or Barber</h2>
+          <p class="muted" style="margin-top:0;">Normally you only need to add the <strong>Shop Owner</strong> here; owners can manage their own shop later. Roles control who sees shop-wide vs. personal bookings.</p>
+          <label for="memberBusiness">Client Shop</label>
+          <select id="memberBusiness"></select>
+          <label for="memberRole">Role</label>
+          <select id="memberRole">
+            <option value="owner">Owner (sees all shop bookings)</option>
+            <option value="barber">Barber (sees own bookings only)</option>
+          </select>
+          <label for="memberName">Full Name</label>
+          <input id="memberName" type="text" placeholder="e.g. Sipho Mokoena" />
+          <label for="memberEmail">Email Address</label>
+          <input id="memberEmail" type="email" placeholder="owner@shop.com" />
+          <label for="memberPhone">Phone Number</label>
+          <input id="memberPhone" type="tel" placeholder="e.g. 0821234567" />
+          <label for="memberChair">Chair / Station (optional)</label>
+          <input id="memberChair" type="text" placeholder="e.g. Chair 1" />
+          <button onclick="addMember()">Save Member</button>
+        </div>
+
+        <div class="card">
+          <div class="row between" style="margin-bottom:10px;">
+            <h2 style="margin:0;">Registered Owners &amp; Staff</h2>
+            <button class="secondary" onclick="loadAll()">Refresh</button>
+          </div>
+          <div id="membersList"></div>
+        </div>
+      </div>
+
+      <!-- APPOINTMENTS TAB -->
+      <div id="tab-appointments" class="hidden">
+        <div class="card">
+          <div class="row between" style="margin-bottom:10px;">
+            <h2 style="margin:0;">Cross-Client Appointments</h2>
+            <button class="secondary" onclick="loadAll()">Refresh</button>
+          </div>
+          <div id="apptsList"></div>
+        </div>
+      </div>
+
+      <!-- REVENUE TAB -->
+      <div id="tab-revenue" class="hidden">
+        <div class="card">
+          <div class="row between" style="margin-bottom:10px;">
+            <h2 style="margin:0;">Completed Revenue Breakdown</h2>
+            <button class="secondary" onclick="loadAll()">Refresh</button>
+          </div>
+          <div id="revenueList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://jlkovhwefqopktnfnwbi.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_S717rBBQRH7hseezyKwazA_0bY5cyar";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let businesses = [];
+    let members = [];
+    let appointments = [];
+    let currentTab = "clients";
+
+    function showMsg(text, isErr = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = text;
+      el.className = "msg " + (isErr ? "err" : "ok");
+    }
+
+    function clearMsg() {
+      const el = document.getElementById("statusMsg");
+      el.className = "msg";
+      el.textContent = "";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function autoSlug() {
+      const name = document.getElementById("shopName").value;
+      const slug = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      document.getElementById("shopSlug").value = slug;
+    }
+
+    function switchTab(name, btn) {
+      currentTab = name;
+      ["clients", "members", "appointments", "revenue"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
+        const tabBtn = document.getElementById("tabBtn-" + t);
+        if (tabBtn) tabBtn.classList.toggle("active", t === name);
+      });
+      ["clients", "members", "appointments", "revenue"].forEach(k => {
+        const kpiBtn = document.getElementById("kpiBtn-" + k);
+        if (kpiBtn) kpiBtn.classList.toggle("selected", k === name);
+      });
+      if (btn) {
+        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+    }
+
+    function openMetric(name) {
+      switchTab(name);
+      const target = document.getElementById("tab-" + name);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) {
+        document.getElementById("loginView").classList.remove("hidden");
+        document.getElementById("appView").classList.add("hidden");
+        document.getElementById("userBar").classList.add("hidden");
+        return;
+      }
+
+      const { data: adminRow, error } = await sb
+        .from("business_members")
+        .select("id, name, role, is_active")
+        .eq("user_id", session.user.id)
+        .eq("role", "platform_admin")
+        .eq("is_active", true)
+        .maybeSingle();
+
+      if (error || !adminRow) {
+        await sb.auth.signOut();
+        showMsg("Access denied: this account is not a platform_admin.", true);
+        return;
+      }
+
+      document.getElementById("adminEmail").textContent = session.user.email;
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("userBar").classList.remove("hidden");
+      await loadAll();
+    }
+
+    async function signIn() {
+      clearMsg();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      if (!email || !password) return showMsg("Enter both email and password.", true);
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showMsg(error.message, true);
+      await checkSession();
+    }
+
+    async function signOut() {
+      await sb.auth.signOut();
+      clearMsg();
+      await checkSession();
+    }
+
+    async function loadAll() {
+      const [bRes, mRes, aRes] = await Promise.all([
+        sb.from("businesses").select("*").order("created_at", { ascending: false }),
+        sb.from("business_members").select("*, businesses(name, slug)").order("created_at", { ascending: false }),
+        sb.from("appointments").select("*, businesses(name)").order("date", { ascending: false }).limit(200)
+      ]);
+
+      if (bRes.error) return showMsg("Failed loading businesses: " + bRes.error.message, true);
+      if (mRes.error) return showMsg("Failed loading members: " + mRes.error.message, true);
+      if (aRes.error) return showMsg("Failed loading appointments: " + aRes.error.message, true);
+
+      businesses = bRes.data || [];
+      members = mRes.data || [];
+      appointments = aRes.data || [];
+
+      renderKPIs();
+      renderClients();
+      renderMembers();
+      renderAppointments();
+      renderRevenue();
+    }
+
+    function renderKPIs() {
+      document.getElementById("kpiShops").textContent = businesses.length;
+      document.getElementById("kpiMembers").textContent = members.filter(m => m.role !== "platform_admin").length;
+      document.getElementById("kpiAppts").textContent = appointments.length;
+      const rev = appointments
+        .filter(a => a.status === "completed")
+        .reduce((sum, a) => sum + Number(a.price || 0), 0);
+      document.getElementById("kpiRevenue").textContent = "R" + rev.toFixed(0);
+    }
+
+    function renderClients() {
+      const list = document.getElementById("clientsList");
+      const sel = document.getElementById("memberBusiness");
+      const prevSelected = sel.value;
+
+      if (!businesses.length) {
+        list.innerHTML = `<div class="muted">No client shops yet.</div>`;
+        sel.innerHTML = "";
+        return;
+      }
+
+      sel.innerHTML = businesses.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join("");
+      if (prevSelected && businesses.some(b => b.id === prevSelected)) sel.value = prevSelected;
+
+      list.innerHTML = businesses.map(b => {
+        const shopMembers = members.filter(m => m.business_id === b.id && m.role !== "platform_admin");
+        const apptCount = appointments.filter(a => a.business_id === b.id).length;
+        const shopRev = appointments
+          .filter(a => a.business_id === b.id && a.status === "completed")
+          .reduce((s, a) => s + Number(a.price || 0), 0);
+        return `
+          <div class="list-item">
+            <div class="row between">
+              <div>
+                <strong>${escapeHtml(b.name)}</strong>
+                <div class="muted">QR Slug: <code>?shop=${escapeHtml(b.slug)}</code></div>
+              </div>
+              <div class="row">
+                <span class="badge ${escapeHtml(b.status)}">${escapeHtml(b.status)}</span>
+                <button class="danger" onclick="deleteBusiness('${escapeHtml(b.id)}', '${escapeHtml(b.name)}')">Delete</button>
+              </div>
+            </div>
+            <div class="muted" style="margin-top:8px;">
+              Staff: ${shopMembers.length} · Bookings: ${apptCount} · Completed Revenue: R${shopRev.toFixed(0)}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderMembers() {
+      const list = document.getElementById("membersList");
+      const nonAdmins = members.filter(m => m.role !== "platform_admin");
+      if (!nonAdmins.length) {
+        list.innerHTML = `<div class="muted">No owners or barbers registered yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = nonAdmins.map(m => `
+        <div class="list-item">
+          <div class="row between">
+            <div>
+              <strong>${escapeHtml(m.name)}</strong>
+              <div class="muted">${escapeHtml(m.email)}${m.phone ? " · " + escapeHtml(m.phone) : ""}</div>
+              <div class="muted">${escapeHtml(m.businesses?.name || "Unassigned")}${m.chair ? " · " + escapeHtml(m.chair) : ""}</div>
+            </div>
+            <div class="row">
+              <span class="badge ${escapeHtml(m.role)}">${escapeHtml(m.role)}</span>
+              <button class="danger" onclick="deleteMember('${escapeHtml(m.id)}', '${escapeHtml(m.name)}')">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAppointments() {
+      const list = document.getElementById("apptsList");
+      if (!appointments.length) {
+        list.innerHTML = `<div class="muted">No bookings across clients yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = appointments.map(a => `
+        <div class="list-item">
+          <div class="row between">
+            <div>
+              <strong>${escapeHtml(a.customer_name)}</strong> · ${escapeHtml(a.service_name)}
+              <div class="muted">${escapeHtml(a.businesses?.name || "Shop")} · ${escapeHtml(a.date)} at ${escapeHtml(a.start_time)} · R${Number(a.price || 0).toFixed(0)}</div>
+            </div>
+            <span class="badge ${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderRevenue() {
+      const list = document.getElementById("revenueList");
+      if (!businesses.length) {
+        list.innerHTML = `<div class="muted">No client shops yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = businesses.map(b => {
+        const completed = appointments.filter(a => a.business_id === b.id && a.status === "completed");
+        const total = completed.reduce((sum, a) => sum + Number(a.price || 0), 0);
+        return `
+          <div class="list-item">
+            <div class="row between">
+              <div>
+                <strong>${escapeHtml(b.name)}</strong>
+                <div class="muted">${completed.length} completed booking(s)</div>
+              </div>
+              <strong>R${total.toFixed(0)}</strong>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function createBusiness() {
+      clearMsg();
+      const name = document.getElementById("shopName").value.trim();
+      const slug = document.getElementById("shopSlug").value.trim();
+      if (!name || !slug) return showMsg("Enter both shop name and slug.", true);
+
+      const { error } = await sb.from("businesses").insert([{ name, slug, status: "active" }]);
+      if (error) return showMsg(error.message, true);
+
+      document.getElementById("shopName").value = "";
+      document.getElementById("shopSlug").value = "";
+      showMsg(`Added client shop: ${name}`);
+      await loadAll();
+    }
+
+    async function deleteBusiness(id, name) {
+      clearMsg();
+      const ok = confirm(`Delete client shop "${name}"? This also removes its linked members, services, and appointments.`);
+      if (!ok) return;
+
+      const { error } = await sb.from("businesses").delete().eq("id", id);
+      if (error) return showMsg("Could not delete shop: " + error.message, true);
+
+      showMsg(`Deleted client shop: ${name}`);
+      await loadAll();
+    }
+
+    async function addMember() {
+      clearMsg();
+      const business_id = document.getElementById("memberBusiness").value;
+      const role = document.getElementById("memberRole").value;
+      const name = document.getElementById("memberName").value.trim();
+      const email = document.getElementById("memberEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("memberPhone").value.trim();
+      const chair = document.getElementById("memberChair").value.trim();
+
+      if (!business_id || !name || !email) {
+        return showMsg("Select a shop and enter name and email.", true);
+      }
+
+      const { error } = await sb.from("business_members").insert([{
+        business_id,
+        role,
+        name,
+        email,
+        phone: phone || null,
+        chair: chair || null,
+        is_active: true
+      }]);
+
+      if (error) return showMsg(error.message, true);
+
+      document.getElementById("memberName").value = "";
+      document.getElementById("memberEmail").value = "";
+      document.getElementById("memberPhone").value = "";
+      document.getElementById("memberChair").value = "";
+      showMsg(`Saved ${role} profile for ${name} (${email}).`);
+      await loadAll();
+    }
+
+    async function deleteMember(id, name) {
+      clearMsg();
+      const ok = confirm(`Remove "${name}" from registered owners & staff?`);
+      if (!ok) return;
+
+      const { error } = await sb.from("business_members").delete().eq("id", id);
+      if (error) return showMsg("Could not delete member: " + error.message, true);
+
+      showMsg(`Removed ${name}.`);
+      await loadAll();
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
