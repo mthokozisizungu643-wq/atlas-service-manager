@@ -107,11 +107,24 @@
       border-radius: 14px;
       padding: 12px;
     }
-    .qr-wrap canvas {
+    .qr-box {
+      width: 128px;
+      height: 128px;
       border-radius: 10px;
       background: #ffffff;
       padding: 6px;
       border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .qr-box canvas,
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
     }
     .badge {
       display: inline-block;
@@ -161,7 +174,10 @@
         <button class="secondary" onclick="applySlug()">Load</button>
       </div>
       <div class="qr-wrap">
-        <canvas id="qrCanvas" width="116" height="116"></canvas>
+        <div class="qr-box">
+          <canvas id="qrCanvas" width="116" height="116"></canvas>
+          <img id="qrFallbackImg" class="hidden" alt="Shop QR Code" />
+        </div>
         <div style="flex:1; min-width:200px;">
           <div style="font-weight:700; font-size:14px;">Customer QR Destination</div>
           <div id="qrUrlText" class="muted" style="word-break:break-all; margin:4px 0 8px;"></div>
@@ -237,6 +253,7 @@
     let currentShop = null;
     let barbers = [];
     let services = [];
+    let activeQrUrl = "";
 
     const todayStr = new Date().toISOString().slice(0, 10);
     document.getElementById("bookingDate").value = todayStr;
@@ -272,17 +289,44 @@
       return url.toString();
     }
 
+    function getQrFallbackSrc(link, size = 300) {
+      return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=12&data=${encodeURIComponent(link)}`;
+    }
+
+    function showFallbackQr(link) {
+      const canvas = document.getElementById("qrCanvas");
+      const img = document.getElementById("qrFallbackImg");
+      if (canvas) canvas.classList.add("hidden");
+      if (img) {
+        img.src = getQrFallbackSrc(link, 300);
+        img.classList.remove("hidden");
+      }
+    }
+
     function renderQr(slug) {
       const link = getShopBookingUrl(slug);
+      activeQrUrl = link;
       document.getElementById("qrUrlText").textContent = link;
+
       const canvas = document.getElementById("qrCanvas");
+      const img = document.getElementById("qrFallbackImg");
+
       if (window.QRCode && canvas) {
-        window.QRCode.toCanvas(canvas, link, { width: 116, margin: 1 }, () => {});
+        window.QRCode.toCanvas(canvas, link, { width: 116, margin: 1 }, (err) => {
+          if (err) {
+            showFallbackQr(link);
+          } else {
+            canvas.classList.remove("hidden");
+            if (img) img.classList.add("hidden");
+          }
+        });
+      } else {
+        showFallbackQr(link);
       }
     }
 
     async function copyQrLink() {
-      const link = document.getElementById("qrUrlText").textContent;
+      const link = activeQrUrl || document.getElementById("qrUrlText").textContent;
       if (!link) return;
       try {
         await navigator.clipboard.writeText(link);
@@ -292,13 +336,47 @@
       }
     }
 
-    function downloadQr() {
+    async function downloadQr() {
+      const link = activeQrUrl || document.getElementById("qrUrlText").textContent;
+      if (!link) return;
+      const fileName = `${currentShop?.slug || document.getElementById("shopSlugInput").value.trim() || "shop"}-qr.png`;
       const canvas = document.getElementById("qrCanvas");
-      if (!canvas) return;
-      const a = document.createElement("a");
-      a.href = canvas.toDataURL("image/png");
-      a.download = `${currentShop?.slug || "shop"}-qr.png`;
-      a.click();
+      const fallbackVisible = document.getElementById("qrFallbackImg") && !document.getElementById("qrFallbackImg").classList.contains("hidden");
+
+      if (!fallbackVisible && canvas) {
+        try {
+          const dataUrl = canvas.toDataURL("image/png");
+          if (dataUrl && dataUrl.length > 200) {
+            const a = document.createElement("a");
+            a.href = dataUrl;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            return;
+          }
+        } catch {
+          // Fall through to PNG fetch
+        }
+      }
+
+      const qrApiUrl = getQrFallbackSrc(link, 600);
+      try {
+        const res = await fetch(qrApiUrl);
+        if (!res.ok) throw new Error("QR download failed");
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+      } catch {
+        window.open(qrApiUrl, "_blank", "noopener,noreferrer");
+        showMsg("Opened QR image in a new tab—press and hold to save.");
+      }
     }
 
     function applySlug() {
