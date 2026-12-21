@@ -37,6 +37,7 @@
     h1 { font-size: 20px; letter-spacing: -0.01em; }
     h2 { font-size: 16px; }
     .muted { color: var(--muted); font-size: 13px; }
+    .fine-print { color: var(--muted); font-size: 10px; line-height: 1.4; margin-top: 10px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .between { justify-content: space-between; }
     .pill {
@@ -136,6 +137,7 @@
       text-transform: uppercase;
     }
     .badge.pending { background: var(--amber-bg); color: var(--amber-text); }
+    .badge.confirmed { background: var(--green-bg); color: var(--green-text); }
     .msg { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: none; }
     .msg.ok { display: block; background: var(--green-bg); color: var(--green-text); border: 1px solid #86efac; }
     .msg.err { display: block; background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5; }
@@ -147,6 +149,13 @@
       font-size: 12px;
       color: var(--blue-deep);
       border: 1px solid var(--border);
+    }
+    .history-item {
+      border: 1px solid var(--border);
+      background: #f8fbff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
     }
   </style>
 </head>
@@ -164,10 +173,26 @@
 
     <div id="statusMsg" class="msg"></div>
 
+    <!-- SIGNED-IN CUSTOMER BOOKINGS HISTORY -->
+    <div id="historyCard" class="card hidden">
+      <div class="row between" style="margin-bottom:6px;">
+        <div>
+          <h2 style="margin:0;">My Bookings</h2>
+          <div id="sessionEmailLine" class="muted"></div>
+        </div>
+        <div class="row">
+          <button class="secondary" type="button" onclick="loadMyBookings()">Refresh</button>
+          <button class="secondary" type="button" onclick="signOutCustomer()">Sign Out</button>
+        </div>
+      </div>
+      <div id="historyList" class="muted">Loading your bookings…</div>
+    </div>
+
+    <!-- STEP 1: CUSTOMER ENTRY & SIGN IN -->
     <div id="entryCard" class="card">
       <div class="row between" style="margin-bottom:6px;">
         <h2 style="margin:0;">Your Details</h2>
-        <button id="toggleLoginBtn" class="secondary" type="button" onclick="toggleLoginBox()">Optional Log In</button>
+        <button id="toggleLoginBtn" class="secondary" type="button" onclick="toggleLoginBox()">Sign In to View Bookings</button>
       </div>
       <p class="muted" style="margin-top:0;">Name and phone are required. Email is optional.</p>
 
@@ -194,6 +219,7 @@
       <button style="width:100%;" type="button" onclick="continueToBooking()">Continue to Chair &amp; Time</button>
     </div>
 
+    <!-- STEP 2: BOOKING FORM -->
     <div id="bookingCard" class="card hidden">
       <div class="row between" style="margin-bottom:8px;">
         <div>
@@ -223,7 +249,7 @@
       <label for="bookingDate">Date (past dates blocked)</label>
       <input id="bookingDate" type="date" onchange="onBarberOrDateChange()" />
 
-      <label>Time Slot (15-minute intervals · max 3 unconfirmed per slot)</label>
+      <label>Time Slot (15-minute intervals · 1 booking per slot)</label>
       <div id="slotsGrid" class="slots-grid"></div>
 
       <label for="bookingNotes">Style Notes (optional)</label>
@@ -232,16 +258,21 @@
       <button id="submitBtn" style="width:100%;" type="button" onclick="submitBooking()">Confirm Booking Order</button>
     </div>
 
+    <!-- STEP 3: RECEIPT SCREEN -->
     <div id="receiptCard" class="card hidden">
       <div class="row between">
         <div>
-          <span class="badge pending">Order Sent</span>
+          <span class="badge pending">Awaiting confirmation</span>
           <h2 style="margin-top:8px;">Booking Reference</h2>
         </div>
-        <button class="secondary" type="button" onclick="resetForAnother()">Book Another</button>
+        <div class="row">
+          <button class="secondary" type="button" onclick="openSignInFromReceipt()">Sign In to Check Status</button>
+          <button class="secondary" type="button" onclick="resetForAnother()">Book Another</button>
+        </div>
       </div>
       <div id="receiptBody" class="summary-box" style="margin-top:10px;"></div>
-      <div class="muted">Screenshot this receipt for proof at the shop.</div>
+      <div class="muted">Status: <strong>Awaiting confirmation</strong>. Sign in anytime to see if your booking is confirmed or view past bookings.</div>
+      <div class="fine-print">Screenshot this receipt for proof at the shop.</div>
     </div>
   </div>
 
@@ -253,8 +284,9 @@
     let currentShop = null;
     let barbers = [];
     let services = [];
-    let slotCountsMap = new Map();
+    let bookedSlotsSet = new Set();
     let selectedSlot = "12:00";
+    let currentUser = null;
 
     function getLocalTodayStr() {
       const d = new Date();
@@ -296,6 +328,27 @@
       box.classList.toggle("hidden", !show);
     }
 
+    function openSignInFromReceipt() {
+      document.getElementById("receiptCard").classList.add("hidden");
+      document.getElementById("entryCard").classList.remove("hidden");
+      toggleLoginBox(true);
+    }
+
+    async function syncSession() {
+      const { data } = await sb.auth.getSession();
+      currentUser = data?.session?.user || null;
+      const histCard = document.getElementById("historyCard");
+
+      if (currentUser) {
+        document.getElementById("customerEmail").value = currentUser.email || "";
+        document.getElementById("sessionEmailLine").textContent = `Signed in as ${currentUser.email}`;
+        histCard.classList.remove("hidden");
+        await loadMyBookings();
+      } else {
+        histCard.classList.add("hidden");
+      }
+    }
+
     async function signInCustomer() {
       clearMsg();
       const email = document.getElementById("authEmail").value.trim();
@@ -305,9 +358,53 @@
       const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return showMsg(error.message, true);
 
+      currentUser = data.user;
       document.getElementById("customerEmail").value = data.user?.email || email;
       toggleLoginBox(false);
-      showMsg("Signed in. Confirm your name and phone, then continue.");
+      await syncSession();
+      showMsg("Signed in. Your current and previous bookings are loaded above.");
+    }
+
+    async function signOutCustomer() {
+      await sb.auth.signOut();
+      currentUser = null;
+      document.getElementById("historyCard").classList.add("hidden");
+      showMsg("Signed out.");
+    }
+
+    async function loadMyBookings() {
+      if (!currentUser) return;
+      const listEl = document.getElementById("historyList");
+      const { data, error } = await sb.rpc("get_my_bookings", {
+        p_business_id: currentShop?.id || null
+      });
+
+      if (error) {
+        listEl.innerHTML = `<div class="muted">Could not load booking history yet (${esc(error.message)}).</div>`;
+        return;
+      }
+
+      const rows = Array.isArray(data) ? data : [];
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="muted">No bookings found for ${esc(currentUser.email)}.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = rows.map(r => {
+        const isConfirmed = r.status === "confirmed";
+        const badgeClass = isConfirmed ? "confirmed" : "pending";
+        const statusLabel = isConfirmed ? "Confirmed" : "Awaiting confirmation";
+        return `
+          <div class="history-item">
+            <div class="row between">
+              <strong>${esc(r.service_name || "Appointment")}</strong>
+              <span class="badge ${badgeClass}">${statusLabel}</span>
+            </div>
+            <div class="muted" style="margin-top:4px;">${esc(r.date)} at ${esc(r.start_time)} · R${Number(r.price || 0).toFixed(0)}</div>
+            <div class="muted">Ref: <code>${esc(r.id)}</code></div>
+          </div>
+        `;
+      }).join("");
     }
 
     function continueToBooking() {
@@ -403,6 +500,7 @@
       barberSel.innerHTML = opts.join("");
 
       populateServices();
+      await syncSession();
     }
 
     function populateServices() {
@@ -419,7 +517,7 @@
     }
 
     async function refreshSlotCounts() {
-      slotCountsMap.clear();
+      bookedSlotsSet.clear();
       if (!currentShop) return;
 
       if ((dateInput.value || todayStr) < todayStr) {
@@ -435,10 +533,10 @@
 
       if (!error && Array.isArray(data)) {
         for (const row of data) {
-          slotCountsMap.set(row.slot_time, {
-            unconfirmed: Number(row.unconfirmed_count || 0),
-            confirmed: Number(row.confirmed_count || 0)
-          });
+          const totalActive = Number(row.unconfirmed_count || 0) + Number(row.confirmed_count || 0);
+          if (totalActive >= 1) {
+            bookedSlotsSet.add(String(row.slot_time).slice(0, 5));
+          }
         }
       }
       renderSlotsGrid();
@@ -447,19 +545,18 @@
     function renderSlotsGrid() {
       const grid = document.getElementById("slotsGrid");
       const slots = generate15MinSlots(8, 20);
-      const currentCount = slotCountsMap.get(selectedSlot)?.unconfirmed ?? 0;
-      if (currentCount >= 3) {
-        const firstOpen = slots.find(s => (slotCountsMap.get(s)?.unconfirmed ?? 0) < 3);
+
+      if (bookedSlotsSet.has(selectedSlot)) {
+        const firstOpen = slots.find(s => !bookedSlotsSet.has(s));
         if (firstOpen) selectedSlot = firstOpen;
       }
 
       grid.innerHTML = slots.map(slot => {
-        const counts = slotCountsMap.get(slot) || { unconfirmed: 0, confirmed: 0 };
-        const isFull = counts.unconfirmed >= 3;
-        const activeClass = slot === selectedSlot && !isFull ? "active" : "";
-        const label = isFull ? "Full (3/3)" : `${counts.unconfirmed}/3 hold`;
+        const isTaken = bookedSlotsSet.has(slot);
+        const activeClass = slot === selectedSlot && !isTaken ? "active" : "";
+        const label = isTaken ? "Booked" : "Available";
         return `
-          <button type="button" class="slot-btn ${activeClass}" ${isFull ? "disabled" : ""} onclick="selectSlot('${slot}')">
+          <button type="button" class="slot-btn ${activeClass}" ${isTaken ? "disabled" : ""} onclick="selectSlot('${slot}')">
             <span>${slot}</span>
             <small>${label}</small>
           </button>
@@ -512,6 +609,9 @@
         dateInput.value = todayStr;
         return showMsg("Past dates cannot be booked.", true);
       }
+      if (bookedSlotsSet.has(selectedSlot)) {
+        return showMsg("That slot is already booked. Pick another 15-minute slot.", true);
+      }
 
       const barberId = document.getElementById("barberSelect").value || barbers[0]?.id || null;
       const sSel = document.getElementById("serviceSelect");
@@ -525,6 +625,7 @@
         customer_name: customerName,
         customer_phone: customerPhone,
         customer_email: customerEmail || null,
+        user_id: currentUser?.id || null,
         date: bookingDate,
         start_time: selectedSlot,
         duration: sOpt ? Number(sOpt.dataset.dur || 30) : 30,
@@ -560,7 +661,8 @@
 
         document.getElementById("receiptBody").innerHTML = `
           <div><strong>${esc(currentShop.name)}</strong></div>
-          <div class="muted" style="margin-top:4px;">Customer: ${esc(receipt?.customer_name || customerName)} · ${esc(customerPhone)}</div>
+          <div class="muted" style="margin-top:4px;">Status: <strong>Awaiting confirmation</strong></div>
+          <div class="muted">Customer: ${esc(receipt?.customer_name || customerName)} · ${esc(customerPhone)}</div>
           <div class="muted">Service: ${esc(receipt?.service_name || payload.service_name)} · R${Number(receipt?.price ?? payload.price).toFixed(0)}</div>
           <div class="muted">When: ${esc(receipt?.date || bookingDate)} at ${esc(receipt?.start_time || selectedSlot)} · Assigned: ${esc(barberName)}</div>
           <div class="muted" style="margin-top:6px;">Reference: <code>${esc(receipt?.id || inserted.id)}</code></div>
@@ -568,7 +670,8 @@
         document.getElementById("bookingCard").classList.add("hidden");
         document.getElementById("receiptCard").classList.remove("hidden");
         await refreshSlotCounts();
-        showMsg("Booking sent! Pending staff confirmation.");
+        if (currentUser) await loadMyBookings();
+        showMsg("Booking sent! Status: Awaiting confirmation.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Confirm Booking Order";
@@ -582,6 +685,11 @@
       clearMsg();
       refreshSlotCounts();
     }
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      currentUser = session?.user || null;
+      syncSession();
+    });
 
     loadShop();
   </script>
