@@ -160,7 +160,6 @@
     .tab.active { background: linear-gradient(135deg, var(--blue-deep), var(--blue)); color: #ffffff; border-color: transparent; }
     code { background: var(--surface-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; color: var(--blue-deep); border: 1px solid var(--border); }
 
-    /* Drawer Menu */
     .drawer-backdrop {
       position: fixed;
       inset: 0;
@@ -199,17 +198,19 @@
       gap: 10px;
       margin-top: 8px;
     }
-    .qr-box canvas {
+    .qr-box canvas, .qr-box img {
+      width: 196px;
+      height: 196px;
       background: #ffffff;
       padding: 10px;
       border-radius: 12px;
       border: 1px solid var(--border);
+      display: block;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Top Header (Email & Sign Out moved into menu) -->
     <div class="card row between">
       <div>
         <h1>Atlas Service Manager</h1>
@@ -220,7 +221,6 @@
 
     <div id="statusMsg" class="msg"></div>
 
-    <!-- LOGIN VIEW -->
     <div id="loginView" class="card">
       <h2>Super-Admin Sign In</h2>
       <p class="muted" style="margin-top:0;">Sign in with your Supabase Auth <code>platform_admin</code> account.</p>
@@ -231,9 +231,7 @@
       <button style="width:100%;" onclick="signIn()">Sign In</button>
     </div>
 
-    <!-- DASHBOARD VIEW -->
     <div id="appView" class="hidden">
-      <!-- Tappable KPI Cards -->
       <div class="kpi-stack">
         <button id="kpiBtn-clients" class="kpi-btn k-clients selected" onclick="openMetric('clients')">
           <div>
@@ -276,7 +274,6 @@
         </button>
       </div>
 
-      <!-- Navigation Tabs -->
       <div class="tabs">
         <button id="tabBtn-clients" class="tab active" onclick="switchTab('clients', this)">Clients</button>
         <button id="tabBtn-members" class="tab" onclick="switchTab('members', this)">Owners &amp; Barbers</button>
@@ -285,7 +282,6 @@
         <button id="tabBtn-revenue" class="tab" onclick="switchTab('revenue', this)">Revenue</button>
       </div>
 
-      <!-- CLIENTS TAB (Active list only; Register moved to Drawer) -->
       <div id="tab-clients">
         <div class="card">
           <div class="row between" style="margin-bottom:10px;">
@@ -299,7 +295,6 @@
         </div>
       </div>
 
-      <!-- MEMBERS TAB -->
       <div id="tab-members" class="hidden">
         <div class="card">
           <h2>Assign Shop Owner or Barber</h2>
@@ -331,7 +326,6 @@
         </div>
       </div>
 
-      <!-- APPOINTMENTS TAB -->
       <div id="tab-appointments" class="hidden">
         <div class="card">
           <div class="row between" style="margin-bottom:10px;">
@@ -342,7 +336,6 @@
         </div>
       </div>
 
-      <!-- CUSTOMERS TAB -->
       <div id="tab-customers" class="hidden">
         <div class="card">
           <div class="row between" style="margin-bottom:10px;">
@@ -356,7 +349,6 @@
         </div>
       </div>
 
-      <!-- REVENUE TAB -->
       <div id="tab-revenue" class="hidden">
         <div class="card">
           <div class="row between" style="margin-bottom:10px;">
@@ -369,7 +361,6 @@
     </div>
   </div>
 
-  <!-- DRAWER BACKDROP & MENU -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="toggleDrawer(false)"></div>
   <aside id="drawerMenu" class="drawer hidden" aria-label="Admin menu">
     <div class="row between" style="margin-bottom:14px;">
@@ -389,7 +380,6 @@
     <button class="drawer-item" onclick="drawerJump('customers')">Customers</button>
     <button class="drawer-item" onclick="drawerJump('revenue')">Revenue</button>
 
-    <!-- Register New Client Shop (moved from landing page) -->
     <div class="card" style="margin-top:12px;">
       <h2>Register New Client Shop</h2>
       <label for="shopName">Shop Name</label>
@@ -399,7 +389,6 @@
       <button style="width:100%;" onclick="createBusiness()">Add Client Shop</button>
     </div>
 
-    <!-- QR Code Generator (moved from book.html) -->
     <div class="card">
       <h2>QR Booking Link Generator</h2>
       <label for="qrShopSelect">Client Shop</label>
@@ -410,7 +399,8 @@
         <button class="secondary" onclick="renderQrForSlug()">Load</button>
       </div>
       <div id="qrPanel" class="qr-box hidden">
-        <canvas id="qrCanvas"></canvas>
+        <canvas id="qrCanvas" width="196" height="196"></canvas>
+        <img id="qrImg" class="hidden" alt="QR Code" crossorigin="anonymous" />
         <div class="muted" style="text-align:center;">Customer QR Destination</div>
         <div id="qrDestText" class="pill" style="text-align:center;"></div>
         <div class="row" style="width:100%; justify-content:center;">
@@ -434,6 +424,7 @@
     let currentTab = "clients";
     let adminChannel = null;
     let activeQrUrl = "";
+    let qrMode = "canvas";
 
     function showMsg(text, isErr = false) {
       const el = document.getElementById("statusMsg");
@@ -462,6 +453,9 @@
     function toggleDrawer(open) {
       document.getElementById("drawerBackdrop").classList.toggle("hidden", !open);
       document.getElementById("drawerMenu").classList.toggle("hidden", !open);
+      if (open && activeQrUrl) {
+        renderQrForSlug(document.getElementById("qrSlugInput").value.trim());
+      }
     }
 
     function drawerJump(tabName) {
@@ -508,8 +502,12 @@
       document.getElementById("qrPanel").classList.add("hidden");
       document.getElementById("qrEmptyNote").classList.remove("hidden");
       const canvas = document.getElementById("qrCanvas");
+      const img = document.getElementById("qrImg");
       const ctx = canvas.getContext("2d");
       if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      img.removeAttribute("src");
+      img.classList.add("hidden");
+      canvas.classList.remove("hidden");
     }
 
     async function renderQrForSlug(overrideSlug) {
@@ -527,10 +525,25 @@
       activeQrUrl = url;
 
       const canvas = document.getElementById("qrCanvas");
-      await QRCode.toCanvas(canvas, url, { width: 196, margin: 1 });
+      const img = document.getElementById("qrImg");
       document.getElementById("qrDestText").textContent = url;
       document.getElementById("qrPanel").classList.remove("hidden");
       document.getElementById("qrEmptyNote").classList.add("hidden");
+
+      try {
+        if (!window.QRCode || typeof window.QRCode.toCanvas !== "function") {
+          throw new Error("QRCode library unavailable");
+        }
+        await window.QRCode.toCanvas(canvas, url, { width: 196, margin: 1 });
+        qrMode = "canvas";
+        canvas.classList.remove("hidden");
+        img.classList.add("hidden");
+      } catch (_) {
+        qrMode = "img";
+        canvas.classList.add("hidden");
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+        img.classList.remove("hidden");
+      }
     }
 
     function syncQrSlugFromSelect() {
@@ -542,18 +555,33 @@
 
     async function copyQrLink() {
       if (!activeQrUrl) return;
-      await navigator.clipboard.writeText(activeQrUrl);
-      showMsg("QR booking link copied.");
+      try {
+        await navigator.clipboard.writeText(activeQrUrl);
+        showMsg("QR booking link copied.");
+      } catch (_) {
+        showMsg("Could not copy automatically—long-press the destination pill to copy.", true);
+      }
     }
 
     function downloadQrPng() {
       if (!activeQrUrl) return;
-      const canvas = document.getElementById("qrCanvas");
       const slug = document.getElementById("qrSlugInput").value.trim() || "shop";
       const link = document.createElement("a");
       link.download = `${slug}-qr.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+
+      if (qrMode === "canvas") {
+        const canvas = document.getElementById("qrCanvas");
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+        return;
+      }
+
+      const img = document.getElementById("qrImg");
+      if (img && img.src) {
+        link.href = img.src;
+        link.target = "_blank";
+        link.click();
+      }
     }
 
     async function checkSession() {
