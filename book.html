@@ -21,8 +21,6 @@
       --amber-text: #92400e;
       --red-bg: #fee2e2;
       --red-text: #991b1b;
-      --sky-bg: #e0f2fe;
-      --sky-text: #075985;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
@@ -35,14 +33,14 @@
       margin-bottom: 14px;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
     }
-    h1, h2, h3 { margin: 0 0 8px 0; }
+    h1, h2 { margin: 0 0 8px 0; }
     h1 { font-size: 20px; letter-spacing: -0.01em; }
     h2 { font-size: 16px; }
     .muted { color: var(--muted); font-size: 13px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .between { justify-content: space-between; }
     .pill {
-      background: var(--surface-soft);
+      background: #ffffff;
       color: var(--blue-deep);
       border: 1px solid var(--border);
       padding: 6px 12px;
@@ -123,7 +121,7 @@
     }
     .slot-btn.active small { color: #dbeafe; }
     .slot-btn:disabled {
-      opacity: 0.48;
+      opacity: 0.55;
       cursor: not-allowed;
       background: #fee2e2;
       color: #991b1b;
@@ -157,22 +155,21 @@
     <div class="hero-banner">
       <div class="row between">
         <div>
-          <h1 id="shopHeading">Atlas QR Booking</h1>
+          <h1 id="shopHeading">Atlas Booking</h1>
           <div id="shopMeta" class="muted">Loading shop details…</div>
         </div>
-        <span id="slugPill" class="pill" style="background:#ffffff; color:#0b3c8c;">?shop=holiday-seasons-barber</span>
+        <span id="slugPill" class="pill">?shop=</span>
       </div>
     </div>
 
     <div id="statusMsg" class="msg"></div>
 
-    <!-- STEP 1: CUSTOMER ENTRY & OPTIONAL LOG IN -->
     <div id="entryCard" class="card">
       <div class="row between" style="margin-bottom:6px;">
         <h2 style="margin:0;">Your Details</h2>
         <button id="toggleLoginBtn" class="secondary" type="button" onclick="toggleLoginBox()">Optional Log In</button>
       </div>
-      <p class="muted" style="margin-top:0;">Enter your name and phone number once to continue. Email is optional.</p>
+      <p class="muted" style="margin-top:0;">Name and phone are required. Email is optional.</p>
 
       <div id="loginBox" class="summary-box hidden">
         <label for="authEmail">Account Email</label>
@@ -197,7 +194,6 @@
       <button style="width:100%;" type="button" onclick="continueToBooking()">Continue to Chair &amp; Time</button>
     </div>
 
-    <!-- STEP 2: BOOKING FORM -->
     <div id="bookingCard" class="card hidden">
       <div class="row between" style="margin-bottom:8px;">
         <div>
@@ -224,7 +220,7 @@
         </div>
       </div>
 
-      <label for="bookingDate">Date (past dates disabled)</label>
+      <label for="bookingDate">Date (past dates blocked)</label>
       <input id="bookingDate" type="date" onchange="onBarberOrDateChange()" />
 
       <label>Time Slot (15-minute intervals · max 3 unconfirmed per slot)</label>
@@ -236,7 +232,6 @@
       <button id="submitBtn" style="width:100%;" type="button" onclick="submitBooking()">Confirm Booking Order</button>
     </div>
 
-    <!-- STEP 3: RECEIPT SCREEN -->
     <div id="receiptCard" class="card hidden">
       <div class="row between">
         <div>
@@ -259,14 +254,11 @@
     let barbers = [];
     let services = [];
     let slotCountsMap = new Map();
-    let selectedSlot = "11:00";
+    let selectedSlot = "12:00";
 
     function getLocalTodayStr() {
       const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
     const todayStr = getLocalTodayStr();
@@ -294,15 +286,14 @@
       el.textContent = "";
     }
 
-    function getInitialSlug() {
-      const params = new URLSearchParams(window.location.search);
-      return (params.get("shop") || "holiday-seasons-barber").trim().toLowerCase();
+    function getSlug() {
+      return (new URLSearchParams(window.location.search).get("shop") || "").trim().toLowerCase();
     }
 
     function toggleLoginBox(forceState) {
       const box = document.getElementById("loginBox");
-      const shouldShow = typeof forceState === "boolean" ? forceState : box.classList.contains("hidden");
-      box.classList.toggle("hidden", !shouldShow);
+      const show = typeof forceState === "boolean" ? forceState : box.classList.contains("hidden");
+      box.classList.toggle("hidden", !show);
     }
 
     async function signInCustomer() {
@@ -321,7 +312,7 @@
 
     function continueToBooking() {
       clearMsg();
-      if (!currentShop) return showMsg("Shop is not active or could not be loaded.", true);
+      if (!currentShop) return showMsg("Shop is not active.", true);
 
       const name = document.getElementById("customerName").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
@@ -331,7 +322,7 @@
       if (!phone) return showMsg("Please enter your phone or WhatsApp number.", true);
 
       document.getElementById("lockedCustomerLine").textContent =
-        `${name} · ${phone}${email ? " · " + email : " · Email optional (skipped)"}`;
+        `${name} · ${phone}${email ? " · " + email : " · Email optional"}`;
 
       document.getElementById("entryCard").classList.add("hidden");
       document.getElementById("bookingCard").classList.remove("hidden");
@@ -344,40 +335,47 @@
     }
 
     function generate15MinSlots(startHour = 8, endHour = 20) {
-      const slots = [];
+      const out = [];
       for (let h = startHour; h <= endHour; h++) {
         for (let m = 0; m < 60; m += 15) {
           if (h === endHour && m > 0) break;
-          slots.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+          out.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
         }
       }
-      return slots;
+      return out;
     }
 
     async function loadShop() {
       clearMsg();
-      const slug = getInitialSlug();
-      document.getElementById("slugPill").textContent = "?shop=" + slug;
+      const slug = getSlug();
+      document.getElementById("slugPill").textContent = slug ? `?shop=${slug}` : "Missing ?shop=";
 
-      const { data: shop, error: shopErr } = await sb
+      if (!slug) {
+        document.getElementById("shopHeading").textContent = "Shop Link Missing";
+        document.getElementById("shopMeta").textContent = "Open this page from your shop booking link.";
+        document.getElementById("entryCard").classList.add("hidden");
+        return showMsg("Missing shop slug in URL.", true);
+      }
+
+      const { data: shop, error } = await sb
         .from("businesses")
         .select("id, name, slug, status")
         .eq("slug", slug)
         .maybeSingle();
 
-      if (shopErr) return showMsg("Could not load shop: " + shopErr.message, true);
+      if (error) return showMsg("Could not load shop: " + error.message, true);
       if (!shop || shop.status !== "active") {
         currentShop = null;
-        document.getElementById("shopHeading").textContent = "Shop Unavailable";
-        document.getElementById("shopMeta").textContent = `No active shop matches slug "${slug}".`;
+        document.getElementById("shopHeading").textContent = "Shop Not Found";
+        document.getElementById("shopMeta").textContent = `No active business matches "${slug}".`;
         document.getElementById("entryCard").classList.add("hidden");
         document.getElementById("bookingCard").classList.add("hidden");
-        return showMsg("This QR booking link is inactive or no longer exists.", true);
+        return showMsg("This booking link is inactive or does not exist.", true);
       }
 
       currentShop = shop;
       document.getElementById("shopHeading").textContent = shop.name;
-      document.getElementById("shopMeta").textContent = `Status: ${shop.status} · QR Booking Link`;
+      document.getElementById("shopMeta").textContent = `${shop.status} · Booking Link`;
 
       const [mRes, sRes] = await Promise.all([
         sb.from("business_members")
@@ -397,21 +395,19 @@
       services = sRes.data || [];
 
       const barberSel = document.getElementById("barberSelect");
-      const options = [`<option value="">Any Available Barber or Owner</option>`];
+      const opts = [`<option value="">Any Available Barber or Owner</option>`];
       for (const m of barbers) {
-        const label = m.role === "owner" ? "Owner" : "Barber";
-        options.push(`<option value="${esc(m.id)}">${esc(m.name)} (${label})${m.chair ? " · " + esc(m.chair) : ""}</option>`);
+        const roleLabel = m.role === "owner" ? "Owner" : "Barber";
+        opts.push(`<option value="${esc(m.id)}">${esc(m.name)} (${roleLabel})${m.chair ? " · " + esc(m.chair) : ""}</option>`);
       }
-      barberSel.innerHTML = options.join("");
+      barberSel.innerHTML = opts.join("");
 
       populateServices();
     }
 
     function populateServices() {
       const barberId = document.getElementById("barberSelect").value;
-      const filtered = barberId
-        ? services.filter(s => s.barber_id === barberId || !s.barber_id)
-        : services;
+      const filtered = barberId ? services.filter(s => s.barber_id === barberId || !s.barber_id) : services;
       const list = filtered.length ? filtered : services;
 
       const svcSel = document.getElementById("serviceSelect");
@@ -426,8 +422,7 @@
       slotCountsMap.clear();
       if (!currentShop) return;
 
-      const dateVal = dateInput.value || todayStr;
-      if (dateVal < todayStr) {
+      if ((dateInput.value || todayStr) < todayStr) {
         dateInput.value = todayStr;
       }
 
@@ -452,15 +447,15 @@
     function renderSlotsGrid() {
       const grid = document.getElementById("slotsGrid");
       const slots = generate15MinSlots(8, 20);
-      let pickedAny = false;
+      const currentCount = slotCountsMap.get(selectedSlot)?.unconfirmed ?? 0;
+      if (currentCount >= 3) {
+        const firstOpen = slots.find(s => (slotCountsMap.get(s)?.unconfirmed ?? 0) < 3);
+        if (firstOpen) selectedSlot = firstOpen;
+      }
 
       grid.innerHTML = slots.map(slot => {
         const counts = slotCountsMap.get(slot) || { unconfirmed: 0, confirmed: 0 };
         const isFull = counts.unconfirmed >= 3;
-        if (!isFull && !pickedAny && (!selectedSlot || (slotCountsMap.get(selectedSlot)?.unconfirmed ?? 0) >= 3)) {
-          selectedSlot = slot;
-          pickedAny = true;
-        }
         const activeClass = slot === selectedSlot && !isFull ? "active" : "";
         const label = isFull ? "Full (3/3)" : `${counts.unconfirmed}/3 hold`;
         return `
@@ -561,8 +556,8 @@
           p_phone: customerPhone
         });
         const receipt = Array.isArray(receiptRows) && receiptRows[0] ? receiptRows[0] : null;
-
         const barberName = barbers.find(b => b.id === barberId)?.name || "Shop Queue";
+
         document.getElementById("receiptBody").innerHTML = `
           <div><strong>${esc(currentShop.name)}</strong></div>
           <div class="muted" style="margin-top:4px;">Customer: ${esc(receipt?.customer_name || customerName)} · ${esc(customerPhone)}</div>
@@ -573,7 +568,7 @@
         document.getElementById("bookingCard").classList.add("hidden");
         document.getElementById("receiptCard").classList.remove("hidden");
         await refreshSlotCounts();
-        showMsg("Booking sent! Your slot is now pending staff confirmation.");
+        showMsg("Booking sent! Pending staff confirmation.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Confirm Booking Order";
