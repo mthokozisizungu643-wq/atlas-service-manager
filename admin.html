@@ -107,6 +107,16 @@
       color: var(--red-text);
       border: 1px solid #fecaca;
     }
+    button.x-del {
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.2;
+      font-weight: 800;
+      background: var(--red-bg);
+      color: var(--red-text);
+      border: 1px solid #fca5a5;
+    }
     .badge {
       display: inline-block;
       padding: 3px 9px;
@@ -116,8 +126,9 @@
       text-transform: uppercase;
     }
     .badge.active, .badge.completed { background: var(--green-bg); color: var(--green-text); }
+    .badge.confirmed { background: var(--sky-bg); color: var(--sky-text); }
     .badge.pending { background: var(--amber-bg); color: var(--amber-text); }
-    .badge.cancelled, .badge.inactive { background: var(--red-bg); color: var(--red-text); }
+    .badge.cancelled, .badge.inactive, .badge.deleted { background: var(--red-bg); color: var(--red-text); }
     .badge.owner { background: var(--sky-bg); color: var(--sky-text); }
     .badge.barber { background: #e2e8f0; color: #334155; }
     .list-item {
@@ -135,7 +146,6 @@
     .tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
     .tab.active { background: linear-gradient(135deg, var(--blue-deep), var(--blue)); color: #ffffff; border-color: transparent; }
     code { background: var(--surface-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; color: var(--blue-deep); border: 1px solid var(--border); }
-    .breakdown-box { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
   </style>
 </head>
 <body>
@@ -194,8 +204,8 @@
 
         <button id="kpiBtn-revenue" class="kpi-btn k-revenue" onclick="openMetric('revenue')">
           <div>
-            <div class="kpi-title">Completed Revenue</div>
-            <div class="kpi-sub">Tap to view revenue breakdown by shop</div>
+            <div class="kpi-title">Paid Revenue</div>
+            <div class="kpi-sub">Tap to view paid revenue breakdown by shop</div>
           </div>
           <div id="kpiRevenue" class="kpi-num">R0</div>
         </button>
@@ -276,7 +286,7 @@
       <div id="tab-revenue" class="hidden">
         <div class="card">
           <div class="row between" style="margin-bottom:10px;">
-            <h2 style="margin:0;">Completed Revenue Breakdown</h2>
+            <h2 style="margin:0;">Paid Revenue Breakdown</h2>
             <button class="secondary" onclick="loadAll()">Refresh</button>
           </div>
           <div id="revenueList"></div>
@@ -294,6 +304,7 @@
     let members = [];
     let appointments = [];
     let currentTab = "clients";
+    let adminChannel = null;
 
     function showMsg(text, isErr = false) {
       const el = document.getElementById("statusMsg");
@@ -313,6 +324,10 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function isPaidCompleted(a) {
+      return a.status === "completed" && a.payment_status === "paid";
     }
 
     function autoSlug() {
@@ -347,6 +362,10 @@
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
+        if (adminChannel) {
+          await sb.removeChannel(adminChannel);
+          adminChannel = null;
+        }
         document.getElementById("loginView").classList.remove("hidden");
         document.getElementById("appView").classList.add("hidden");
         document.getElementById("userBar").classList.add("hidden");
@@ -372,6 +391,7 @@
       document.getElementById("appView").classList.remove("hidden");
       document.getElementById("userBar").classList.remove("hidden");
       await loadAll();
+      subscribeRealtime();
     }
 
     async function signIn() {
@@ -386,6 +406,10 @@
     }
 
     async function signOut() {
+      if (adminChannel) {
+        await sb.removeChannel(adminChannel);
+        adminChannel = null;
+      }
       await sb.auth.signOut();
       clearMsg();
       await checkSession();
@@ -418,7 +442,7 @@
       document.getElementById("kpiMembers").textContent = members.filter(m => m.role !== "platform_admin").length;
       document.getElementById("kpiAppts").textContent = appointments.length;
       const rev = appointments
-        .filter(a => a.status === "completed")
+        .filter(isPaidCompleted)
         .reduce((sum, a) => sum + Number(a.price || 0), 0);
       document.getElementById("kpiRevenue").textContent = "R" + rev.toFixed(0);
     }
@@ -441,7 +465,7 @@
         const shopMembers = members.filter(m => m.business_id === b.id && m.role !== "platform_admin");
         const apptCount = appointments.filter(a => a.business_id === b.id).length;
         const shopRev = appointments
-          .filter(a => a.business_id === b.id && a.status === "completed")
+          .filter(a => a.business_id === b.id && isPaidCompleted(a))
           .reduce((s, a) => s + Number(a.price || 0), 0);
         return `
           <div class="list-item">
@@ -452,11 +476,11 @@
               </div>
               <div class="row">
                 <span class="badge ${escapeHtml(b.status)}">${escapeHtml(b.status)}</span>
-                <button class="danger" onclick="deleteBusiness('${escapeHtml(b.id)}', '${escapeHtml(b.name)}')">Delete</button>
+                <button class="danger del-biz-btn" data-id="${escapeHtml(b.id)}" data-name="${escapeHtml(b.name)}">Delete</button>
               </div>
             </div>
             <div class="muted" style="margin-top:8px;">
-              Staff: ${shopMembers.length} · Bookings: ${apptCount} · Completed Revenue: R${shopRev.toFixed(0)}
+              Staff: ${shopMembers.length} · Bookings: ${apptCount} · Paid Revenue: R${shopRev.toFixed(0)}
             </div>
           </div>
         `;
@@ -477,11 +501,11 @@
             <div>
               <strong>${escapeHtml(m.name)}</strong>
               <div class="muted">${escapeHtml(m.email)}${m.phone ? " · " + escapeHtml(m.phone) : ""}</div>
-              <div class="muted">${escapeHtml(m.businesses?.name || "Unassigned")}${m.chair ? " · " + escapeHtml(m.chair) : ""}</div>
+              <div class="muted">${escapeHtml(m.businesses?.name || "Unassigned")}${m.chair ? " · " + escapeHtml(m.chair) : ""} · ${m.is_active ? "Active" : "Inactive"}</div>
             </div>
             <div class="row">
               <span class="badge ${escapeHtml(m.role)}">${escapeHtml(m.role)}</span>
-              <button class="danger" onclick="deleteMember('${escapeHtml(m.id)}', '${escapeHtml(m.name)}')">Delete</button>
+              <button class="danger del-member-btn" data-id="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Delete</button>
             </div>
           </div>
         </div>
@@ -495,17 +519,29 @@
         return;
       }
 
-      list.innerHTML = appointments.map(a => `
-        <div class="list-item">
-          <div class="row between">
-            <div>
-              <strong>${escapeHtml(a.customer_name)}</strong> · ${escapeHtml(a.service_name)}
-              <div class="muted">${escapeHtml(a.businesses?.name || "Shop")} · ${escapeHtml(a.date)} at ${escapeHtml(a.start_time)} · R${Number(a.price || 0).toFixed(0)}</div>
+      list.innerHTML = appointments.map(a => {
+        const isDeletedByStaff = Boolean(a.deleted_by_staff);
+        const badgeClass = isDeletedByStaff ? "deleted" : a.status;
+        const badgeText = isDeletedByStaff ? "deleted" : a.status;
+        const deletedMeta = isDeletedByStaff
+          ? ` · Marked deleted by staff${a.deleted_by_staff_at ? " (" + escapeHtml(a.deleted_by_staff_at.slice(0, 16).replace("T", " ")) + ")" : ""}`
+          : "";
+
+        return `
+          <div class="list-item">
+            <div class="row between">
+              <div>
+                <strong>${escapeHtml(a.customer_name)}</strong> · ${escapeHtml(a.service_name)}
+                <div class="muted">${escapeHtml(a.businesses?.name || "Shop")} · ${escapeHtml(a.date)} at ${escapeHtml(a.start_time)} · R${Number(a.price || 0).toFixed(0)} · ${escapeHtml(a.payment_status || "pending")}${deletedMeta}</div>
+              </div>
+              <div class="row">
+                <span class="badge ${escapeHtml(badgeClass)}">${escapeHtml(badgeText)}</span>
+                ${isDeletedByStaff ? `<button class="x-del del-appt-btn" title="Permanently delete" aria-label="Permanently delete" data-id="${escapeHtml(a.id)}" data-customer="${escapeHtml(a.customer_name)}">×</button>` : ""}
+              </div>
             </div>
-            <span class="badge ${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function renderRevenue() {
@@ -516,14 +552,14 @@
       }
 
       list.innerHTML = businesses.map(b => {
-        const completed = appointments.filter(a => a.business_id === b.id && a.status === "completed");
-        const total = completed.reduce((sum, a) => sum + Number(a.price || 0), 0);
+        const paidCompleted = appointments.filter(a => a.business_id === b.id && isPaidCompleted(a));
+        const total = paidCompleted.reduce((sum, a) => sum + Number(a.price || 0), 0);
         return `
           <div class="list-item">
             <div class="row between">
               <div>
                 <strong>${escapeHtml(b.name)}</strong>
-                <div class="muted">${completed.length} completed booking(s)</div>
+                <div class="muted">${paidCompleted.length} completed &amp; paid booking(s)</div>
               </div>
               <strong>R${total.toFixed(0)}</strong>
             </div>
@@ -603,6 +639,47 @@
       showMsg(`Removed ${name}.`);
       await loadAll();
     }
+
+    async function deleteAppointmentPermanent(id, customerName) {
+      clearMsg();
+      const target = appointments.find(a => a.id === id);
+      if (!target || !target.deleted_by_staff) {
+        return showMsg("Permanent delete is only allowed after staff marks the booking as deleted.", true);
+      }
+      const ok = confirm(`Permanently delete booking for "${customerName}"? This cannot be undone.`);
+      if (!ok) return;
+
+      const { error } = await sb.from("appointments").delete().eq("id", id);
+      if (error) return showMsg("Could not permanently delete appointment: " + error.message, true);
+
+      showMsg(`Permanently deleted booking for ${customerName}.`);
+      await loadAll();
+    }
+
+    document.addEventListener("click", (e) => {
+      const bizBtn = e.target.closest(".del-biz-btn");
+      if (bizBtn) return deleteBusiness(bizBtn.dataset.id, bizBtn.dataset.name);
+
+      const memBtn = e.target.closest(".del-member-btn");
+      if (memBtn) return deleteMember(memBtn.dataset.id, memBtn.dataset.name);
+
+      const apptBtn = e.target.closest(".del-appt-btn");
+      if (apptBtn) return deleteAppointmentPermanent(apptBtn.dataset.id, apptBtn.dataset.customer);
+    });
+
+    function subscribeRealtime() {
+      if (adminChannel) sb.removeChannel(adminChannel);
+      adminChannel = sb.channel("admin-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, () => loadAll())
+        .on("postgres_changes", { event: "*", schema: "public", table: "business_members" }, () => loadAll())
+        .subscribe();
+    }
+
+    sb.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
+        checkSession();
+      }
+    });
 
     checkSession();
   </script>
