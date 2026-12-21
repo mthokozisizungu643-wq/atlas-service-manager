@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atlas Service Manager — Super Admin</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -50,6 +51,7 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 600;
+      word-break: break-all;
     }
     .kpi-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
     .kpi-btn {
@@ -70,6 +72,7 @@
     .kpi-btn.k-clients { background: linear-gradient(135deg, #1a56db, #2563eb); }
     .kpi-btn.k-members { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
     .kpi-btn.k-appts { background: linear-gradient(135deg, #0369a1, #1d6fe8); }
+    .kpi-btn.k-customers { background: linear-gradient(135deg, #1e40af, #0284c7); }
     .kpi-btn.k-revenue { background: linear-gradient(135deg, #0f172a, #1e293b); }
     .kpi-btn.selected { outline: 3px solid #93c5fd; outline-offset: 1px; }
     .kpi-title { font-size: 16px; font-weight: 700; }
@@ -117,6 +120,16 @@
       color: var(--red-text);
       border: 1px solid #fca5a5;
     }
+    .menu-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      border-radius: 12px;
+    }
     .badge {
       display: inline-block;
       padding: 3px 9px;
@@ -146,19 +159,63 @@
     .tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
     .tab.active { background: linear-gradient(135deg, var(--blue-deep), var(--blue)); color: #ffffff; border-color: transparent; }
     code { background: var(--surface-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; color: var(--blue-deep); border: 1px solid var(--border); }
+
+    /* Drawer Menu */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 90;
+    }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(360px, 92vw);
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      z-index: 100;
+      padding: 18px;
+      overflow-y: auto;
+      box-shadow: -10px 0 30px rgba(15, 23, 42, 0.14);
+    }
+    .drawer-item {
+      width: 100%;
+      text-align: left;
+      margin-bottom: 8px;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .qr-box {
+      background: #f8fbff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .qr-box canvas {
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
   </style>
 </head>
 <body>
   <div class="container">
+    <!-- Top Header (Email & Sign Out moved into menu) -->
     <div class="card row between">
       <div>
         <h1>Atlas Service Manager</h1>
         <div class="muted">Platform Super-Admin Console</div>
       </div>
-      <div id="userBar" class="row hidden">
-        <span id="adminEmail" class="pill"></span>
-        <button class="secondary" onclick="signOut()">Sign Out</button>
-      </div>
+      <button id="menuToggleBtn" class="menu-btn secondary hidden" aria-label="Open menu" onclick="toggleDrawer(true)">☰</button>
     </div>
 
     <div id="statusMsg" class="msg"></div>
@@ -181,7 +238,7 @@
         <button id="kpiBtn-clients" class="kpi-btn k-clients selected" onclick="openMetric('clients')">
           <div>
             <div class="kpi-title">Client Shops</div>
-            <div class="kpi-sub">Tap to view full client list &amp; slugs</div>
+            <div class="kpi-sub">Tap to view active client list &amp; slugs</div>
           </div>
           <div id="kpiShops" class="kpi-num">0</div>
         </button>
@@ -202,6 +259,14 @@
           <div id="kpiAppts" class="kpi-num">0</div>
         </button>
 
+        <button id="kpiBtn-customers" class="kpi-btn k-customers" onclick="openMetric('customers')">
+          <div>
+            <div class="kpi-title">Customers</div>
+            <div class="kpi-sub">Tap to view customer names, phones &amp; emails</div>
+          </div>
+          <div id="kpiCustomers" class="kpi-num">0</div>
+        </button>
+
         <button id="kpiBtn-revenue" class="kpi-btn k-revenue" onclick="openMetric('revenue')">
           <div>
             <div class="kpi-title">Paid Revenue</div>
@@ -216,23 +281,18 @@
         <button id="tabBtn-clients" class="tab active" onclick="switchTab('clients', this)">Clients</button>
         <button id="tabBtn-members" class="tab" onclick="switchTab('members', this)">Owners &amp; Barbers</button>
         <button id="tabBtn-appointments" class="tab" onclick="switchTab('appointments', this)">All Bookings</button>
+        <button id="tabBtn-customers" class="tab" onclick="switchTab('customers', this)">Customers</button>
         <button id="tabBtn-revenue" class="tab" onclick="switchTab('revenue', this)">Revenue</button>
       </div>
 
-      <!-- CLIENTS TAB -->
+      <!-- CLIENTS TAB (Active list only; Register moved to Drawer) -->
       <div id="tab-clients">
         <div class="card">
-          <h2>Register New Client Shop</h2>
-          <label for="shopName">Shop Name</label>
-          <input id="shopName" type="text" placeholder="e.g. Fresh Fades Hair" oninput="autoSlug()" />
-          <label for="shopSlug">Shop Slug (used for QR booking link)</label>
-          <input id="shopSlug" type="text" placeholder="e.g. fresh-fades-hair" />
-          <button onclick="createBusiness()">Add Client Shop</button>
-        </div>
-
-        <div class="card">
           <div class="row between" style="margin-bottom:10px;">
-            <h2 style="margin:0;">Active Client Shops</h2>
+            <div>
+              <h2 style="margin:0;">Active Client Shops</h2>
+              <div class="muted">Need to onboard a shop? Open ☰ Menu → Register New Client Shop.</div>
+            </div>
             <button class="secondary" onclick="loadAll()">Refresh</button>
           </div>
           <div id="clientsList"></div>
@@ -243,7 +303,7 @@
       <div id="tab-members" class="hidden">
         <div class="card">
           <h2>Assign Shop Owner or Barber</h2>
-          <p class="muted" style="margin-top:0;">Normally you only need to add the <strong>Shop Owner</strong> here; owners can manage their own shop later. Roles control who sees shop-wide vs. personal bookings.</p>
+          <p class="muted" style="margin-top:0;">Normally you only need to add the <strong>Shop Owner</strong> here; owners can manage their own shop later.</p>
           <label for="memberBusiness">Client Shop</label>
           <select id="memberBusiness"></select>
           <label for="memberRole">Role</label>
@@ -282,6 +342,20 @@
         </div>
       </div>
 
+      <!-- CUSTOMERS TAB -->
+      <div id="tab-customers" class="hidden">
+        <div class="card">
+          <div class="row between" style="margin-bottom:10px;">
+            <div>
+              <h2 style="margin:0;">Customers Directory</h2>
+              <div class="muted">Names, phone numbers, and optional emails captured from bookings.</div>
+            </div>
+            <button class="secondary" onclick="loadAll()">Refresh</button>
+          </div>
+          <div id="customersList"></div>
+        </div>
+      </div>
+
       <!-- REVENUE TAB -->
       <div id="tab-revenue" class="hidden">
         <div class="card">
@@ -295,6 +369,59 @@
     </div>
   </div>
 
+  <!-- DRAWER BACKDROP & MENU -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="toggleDrawer(false)"></div>
+  <aside id="drawerMenu" class="drawer hidden" aria-label="Admin menu">
+    <div class="row between" style="margin-bottom:14px;">
+      <strong>Admin Menu</strong>
+      <button class="secondary" onclick="toggleDrawer(false)">Close</button>
+    </div>
+
+    <div class="list-item">
+      <div class="muted" style="margin-bottom:6px;">Signed in as</div>
+      <div id="adminEmail" class="pill" style="margin-bottom:10px;"></div>
+      <button class="danger" style="width:100%;" onclick="signOut()">Sign Out</button>
+    </div>
+
+    <button class="drawer-item" onclick="drawerJump('clients')">Client Shops</button>
+    <button class="drawer-item" onclick="drawerJump('members')">Owners &amp; Barbers</button>
+    <button class="drawer-item" onclick="drawerJump('appointments')">All Bookings</button>
+    <button class="drawer-item" onclick="drawerJump('customers')">Customers</button>
+    <button class="drawer-item" onclick="drawerJump('revenue')">Revenue</button>
+
+    <!-- Register New Client Shop (moved from landing page) -->
+    <div class="card" style="margin-top:12px;">
+      <h2>Register New Client Shop</h2>
+      <label for="shopName">Shop Name</label>
+      <input id="shopName" type="text" placeholder="e.g. Fresh Fades Hair" oninput="autoSlug()" />
+      <label for="shopSlug">Shop Slug (used for QR booking link)</label>
+      <input id="shopSlug" type="text" placeholder="e.g. fresh-fades-hair" />
+      <button style="width:100%;" onclick="createBusiness()">Add Client Shop</button>
+    </div>
+
+    <!-- QR Code Generator (moved from book.html) -->
+    <div class="card">
+      <h2>QR Booking Link Generator</h2>
+      <label for="qrShopSelect">Client Shop</label>
+      <select id="qrShopSelect" onchange="syncQrSlugFromSelect()"></select>
+      <label for="qrSlugInput">QR Shop Slug</label>
+      <div class="row" style="margin-bottom:8px;">
+        <input id="qrSlugInput" type="text" placeholder="e.g. holiday-season-s-barber" style="margin-bottom:0; flex:1;" />
+        <button class="secondary" onclick="renderQrForSlug()">Load</button>
+      </div>
+      <div id="qrPanel" class="qr-box hidden">
+        <canvas id="qrCanvas"></canvas>
+        <div class="muted" style="text-align:center;">Customer QR Destination</div>
+        <div id="qrDestText" class="pill" style="text-align:center;"></div>
+        <div class="row" style="width:100%; justify-content:center;">
+          <button class="secondary" onclick="copyQrLink()">Copy Link</button>
+          <button onclick="downloadQrPng()">Download QR</button>
+        </div>
+      </div>
+      <div id="qrEmptyNote" class="muted" style="margin-top:8px;">Select or delete a shop to manage its QR code.</div>
+    </div>
+  </aside>
+
   <script>
     const SUPABASE_URL = "https://jlkovhwefqopktnfnwbi.supabase.co";
     const SUPABASE_KEY = "sb_publishable_S717rBBQRH7hseezyKwazA_0bY5cyar";
@@ -303,8 +430,10 @@
     let businesses = [];
     let members = [];
     let appointments = [];
+    let customers = [];
     let currentTab = "clients";
     let adminChannel = null;
+    let activeQrUrl = "";
 
     function showMsg(text, isErr = false) {
       const el = document.getElementById("statusMsg");
@@ -330,6 +459,16 @@
       return a.status === "completed" && a.payment_status === "paid";
     }
 
+    function toggleDrawer(open) {
+      document.getElementById("drawerBackdrop").classList.toggle("hidden", !open);
+      document.getElementById("drawerMenu").classList.toggle("hidden", !open);
+    }
+
+    function drawerJump(tabName) {
+      toggleDrawer(false);
+      openMetric(tabName);
+    }
+
     function autoSlug() {
       const name = document.getElementById("shopName").value;
       const slug = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -338,12 +477,12 @@
 
     function switchTab(name, btn) {
       currentTab = name;
-      ["clients", "members", "appointments", "revenue"].forEach(t => {
+      ["clients", "members", "appointments", "customers", "revenue"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
         const tabBtn = document.getElementById("tabBtn-" + t);
         if (tabBtn) tabBtn.classList.toggle("active", t === name);
       });
-      ["clients", "members", "appointments", "revenue"].forEach(k => {
+      ["clients", "members", "appointments", "customers", "revenue"].forEach(k => {
         const kpiBtn = document.getElementById("kpiBtn-" + k);
         if (kpiBtn) kpiBtn.classList.toggle("selected", k === name);
       });
@@ -359,6 +498,64 @@
       if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
+    function buildBookUrl(slug) {
+      const base = window.location.origin + window.location.pathname.replace(/admin\.html$/i, "book.html");
+      return `${base}?shop=${encodeURIComponent(slug)}`;
+    }
+
+    function clearQrUi() {
+      activeQrUrl = "";
+      document.getElementById("qrPanel").classList.add("hidden");
+      document.getElementById("qrEmptyNote").classList.remove("hidden");
+      const canvas = document.getElementById("qrCanvas");
+      const ctx = canvas.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    async function renderQrForSlug(overrideSlug) {
+      const slug = (overrideSlug ?? document.getElementById("qrSlugInput").value).trim();
+      if (!slug) return clearQrUi();
+
+      const match = businesses.find(b => b.slug === slug && b.status === "active");
+      if (!match) {
+        clearQrUi();
+        return showMsg("QR cleared: shop slug is not active or no longer exists.", true);
+      }
+
+      document.getElementById("qrSlugInput").value = match.slug;
+      const url = buildBookUrl(match.slug);
+      activeQrUrl = url;
+
+      const canvas = document.getElementById("qrCanvas");
+      await QRCode.toCanvas(canvas, url, { width: 196, margin: 1 });
+      document.getElementById("qrDestText").textContent = url;
+      document.getElementById("qrPanel").classList.remove("hidden");
+      document.getElementById("qrEmptyNote").classList.add("hidden");
+    }
+
+    function syncQrSlugFromSelect() {
+      const id = document.getElementById("qrShopSelect").value;
+      const shop = businesses.find(b => b.id === id);
+      if (!shop) return clearQrUi();
+      renderQrForSlug(shop.slug);
+    }
+
+    async function copyQrLink() {
+      if (!activeQrUrl) return;
+      await navigator.clipboard.writeText(activeQrUrl);
+      showMsg("QR booking link copied.");
+    }
+
+    function downloadQrPng() {
+      if (!activeQrUrl) return;
+      const canvas = document.getElementById("qrCanvas");
+      const slug = document.getElementById("qrSlugInput").value.trim() || "shop";
+      const link = document.createElement("a");
+      link.download = `${slug}-qr.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
@@ -366,9 +563,10 @@
           await sb.removeChannel(adminChannel);
           adminChannel = null;
         }
+        toggleDrawer(false);
         document.getElementById("loginView").classList.remove("hidden");
         document.getElementById("appView").classList.add("hidden");
-        document.getElementById("userBar").classList.add("hidden");
+        document.getElementById("menuToggleBtn").classList.add("hidden");
         return;
       }
 
@@ -389,7 +587,7 @@
       document.getElementById("adminEmail").textContent = session.user.email;
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("appView").classList.remove("hidden");
-      document.getElementById("userBar").classList.remove("hidden");
+      document.getElementById("menuToggleBtn").classList.remove("hidden");
       await loadAll();
       subscribeRealtime();
     }
@@ -406,20 +604,23 @@
     }
 
     async function signOut() {
+      toggleDrawer(false);
       if (adminChannel) {
         await sb.removeChannel(adminChannel);
         adminChannel = null;
       }
       await sb.auth.signOut();
+      clearQrUi();
       clearMsg();
       await checkSession();
     }
 
     async function loadAll() {
-      const [bRes, mRes, aRes] = await Promise.all([
+      const [bRes, mRes, aRes, cRes] = await Promise.all([
         sb.from("businesses").select("*").order("created_at", { ascending: false }),
         sb.from("business_members").select("*, businesses(name, slug)").order("created_at", { ascending: false }),
-        sb.from("appointments").select("*, businesses(name)").order("date", { ascending: false }).limit(200)
+        sb.from("appointments").select("*, businesses(name)").order("date", { ascending: false }).limit(200),
+        sb.rpc("get_platform_customers")
       ]);
 
       if (bRes.error) return showMsg("Failed loading businesses: " + bRes.error.message, true);
@@ -429,11 +630,14 @@
       businesses = bRes.data || [];
       members = mRes.data || [];
       appointments = aRes.data || [];
+      customers = cRes.error ? [] : (cRes.data || []);
 
       renderKPIs();
       renderClients();
+      renderQrSelector();
       renderMembers();
       renderAppointments();
+      renderCustomers();
       renderRevenue();
     }
 
@@ -441,6 +645,7 @@
       document.getElementById("kpiShops").textContent = businesses.length;
       document.getElementById("kpiMembers").textContent = members.filter(m => m.role !== "platform_admin").length;
       document.getElementById("kpiAppts").textContent = appointments.length;
+      document.getElementById("kpiCustomers").textContent = customers.length;
       const rev = appointments
         .filter(isPaidCompleted)
         .reduce((sum, a) => sum + Number(a.price || 0), 0);
@@ -476,7 +681,8 @@
               </div>
               <div class="row">
                 <span class="badge ${escapeHtml(b.status)}">${escapeHtml(b.status)}</span>
-                <button class="danger del-biz-btn" data-id="${escapeHtml(b.id)}" data-name="${escapeHtml(b.name)}">Delete</button>
+                <button class="secondary qr-shop-btn" data-slug="${escapeHtml(b.slug)}">QR</button>
+                <button class="danger del-biz-btn" data-id="${escapeHtml(b.id)}" data-name="${escapeHtml(b.name)}" data-slug="${escapeHtml(b.slug)}">Delete</button>
               </div>
             </div>
             <div class="muted" style="margin-top:8px;">
@@ -485,6 +691,22 @@
           </div>
         `;
       }).join("");
+    }
+
+    function renderQrSelector() {
+      const qrSel = document.getElementById("qrShopSelect");
+      const currentSlug = document.getElementById("qrSlugInput").value.trim();
+
+      if (!businesses.length) {
+        qrSel.innerHTML = `<option value="">No active shops</option>`;
+        clearQrUi();
+        return;
+      }
+
+      qrSel.innerHTML = businesses.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} (${escapeHtml(b.slug)})</option>`).join("");
+      const activeMatch = businesses.find(b => b.slug === currentSlug) || businesses[0];
+      qrSel.value = activeMatch.id;
+      renderQrForSlug(activeMatch.slug);
     }
 
     function renderMembers() {
@@ -544,6 +766,26 @@
       }).join("");
     }
 
+    function renderCustomers() {
+      const list = document.getElementById("customersList");
+      if (!customers.length) {
+        list.innerHTML = `<div class="muted">No customer records yet.</div>`;
+        return;
+      }
+
+      list.innerHTML = customers.map(c => `
+        <div class="list-item">
+          <div class="row between">
+            <div>
+              <strong>${escapeHtml(c.customer_name || "Customer")}</strong>
+              <div class="muted">Phone: ${escapeHtml(c.customer_phone || "—")} · Email: ${escapeHtml(c.customer_email || "Not provided")}</div>
+              <div class="muted">Bookings: ${Number(c.bookings_count || 0)} · Last booking: ${escapeHtml(c.last_booking_date || "—")}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
     function renderRevenue() {
       const list = document.getElementById("revenueList");
       if (!businesses.length) {
@@ -579,19 +821,24 @@
 
       document.getElementById("shopName").value = "";
       document.getElementById("shopSlug").value = "";
+      toggleDrawer(false);
       showMsg(`Added client shop: ${name}`);
       await loadAll();
     }
 
-    async function deleteBusiness(id, name) {
+    async function deleteBusiness(id, name, slug) {
       clearMsg();
-      const ok = confirm(`Delete client shop "${name}"? This also removes its linked members, services, and appointments.`);
+      const ok = confirm(`Delete client shop "${name}"? This also removes its linked members, services, appointments, and QR booking link.`);
       if (!ok) return;
 
       const { error } = await sb.from("businesses").delete().eq("id", id);
       if (error) return showMsg("Could not delete shop: " + error.message, true);
 
-      showMsg(`Deleted client shop: ${name}`);
+      if (document.getElementById("qrSlugInput").value.trim() === slug) {
+        document.getElementById("qrSlugInput").value = "";
+        clearQrUi();
+      }
+      showMsg(`Deleted client shop: ${name} (QR link disabled).`);
       await loadAll();
     }
 
@@ -657,8 +904,15 @@
     }
 
     document.addEventListener("click", (e) => {
+      const qrBtn = e.target.closest(".qr-shop-btn");
+      if (qrBtn) {
+        toggleDrawer(true);
+        renderQrForSlug(qrBtn.dataset.slug);
+        return;
+      }
+
       const bizBtn = e.target.closest(".del-biz-btn");
-      if (bizBtn) return deleteBusiness(bizBtn.dataset.id, bizBtn.dataset.name);
+      if (bizBtn) return deleteBusiness(bizBtn.dataset.id, bizBtn.dataset.name, bizBtn.dataset.slug);
 
       const memBtn = e.target.closest(".del-member-btn");
       if (memBtn) return deleteMember(memBtn.dataset.id, memBtn.dataset.name);
@@ -672,6 +926,7 @@
       adminChannel = sb.channel("admin-live")
         .on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, () => loadAll())
         .on("postgres_changes", { event: "*", schema: "public", table: "business_members" }, () => loadAll())
+        .on("postgres_changes", { event: "*", schema: "public", table: "businesses" }, () => loadAll())
         .subscribe();
     }
 
