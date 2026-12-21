@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atlas Service Manager — Book Appointment</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -97,34 +96,38 @@
       padding: 12px 14px;
       margin-bottom: 12px;
     }
-    .qr-wrap {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-      flex-wrap: wrap;
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .slot-btn {
       background: #f8fbff;
+      color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-    .qr-box {
-      width: 128px;
-      height: 128px;
-      border-radius: 10px;
-      background: #ffffff;
-      padding: 6px;
-      border: 1px solid var(--border);
+      padding: 9px 8px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      gap: 2px;
     }
-    .qr-box canvas,
-    .qr-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
+    .slot-btn small { font-size: 10px; font-weight: 600; color: var(--muted); }
+    .slot-btn.active {
+      background: linear-gradient(135deg, var(--blue-deep), var(--blue));
+      color: #ffffff;
+      border-color: transparent;
+    }
+    .slot-btn.active small { color: #dbeafe; }
+    .slot-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fecaca;
     }
     .badge {
       display: inline-block;
@@ -163,38 +166,49 @@
 
     <div id="statusMsg" class="msg"></div>
 
-    <div class="card">
-      <div class="row between" style="margin-bottom:8px;">
-        <h2 style="margin:0;">Shop Selector &amp; QR Link</h2>
-        <button class="secondary" onclick="loadShop()">Reload Shop</button>
+    <!-- STEP 1: CUSTOMER ENTRY & OPTIONAL LOG IN -->
+    <div id="entryCard" class="card">
+      <div class="row between" style="margin-bottom:6px;">
+        <h2 style="margin:0;">Your Details</h2>
+        <button id="toggleLoginBtn" class="secondary" type="button" onclick="toggleLoginBox()">Optional Log In</button>
       </div>
-      <label for="shopSlugInput">QR Shop Slug</label>
-      <div class="row" style="margin-bottom:10px;">
-        <input id="shopSlugInput" type="text" placeholder="holiday-seasons-barber" style="flex:1; margin:0;" />
-        <button class="secondary" onclick="applySlug()">Load</button>
-      </div>
-      <div class="qr-wrap">
-        <div class="qr-box">
-          <canvas id="qrCanvas" width="116" height="116"></canvas>
-          <img id="qrFallbackImg" class="hidden" alt="Shop QR Code" />
-        </div>
-        <div style="flex:1; min-width:200px;">
-          <div style="font-weight:700; font-size:14px;">Customer QR Destination</div>
-          <div id="qrUrlText" class="muted" style="word-break:break-all; margin:4px 0 8px;"></div>
-          <div class="row">
-            <button class="secondary" type="button" onclick="copyQrLink()">Copy Link</button>
-            <button class="secondary" type="button" onclick="downloadQr()">Download QR</button>
-          </div>
+      <p class="muted" style="margin-top:0;">Enter your name and phone number once to continue. Email is optional.</p>
+
+      <div id="loginBox" class="summary-box hidden">
+        <label for="authEmail">Account Email</label>
+        <input id="authEmail" type="email" placeholder="you@example.com" />
+        <label for="authPassword">Password</label>
+        <input id="authPassword" type="password" placeholder="Password" />
+        <div class="row">
+          <button type="button" onclick="signInCustomer()">Sign In</button>
+          <button class="secondary" type="button" onclick="toggleLoginBox(false)">Continue as Guest</button>
         </div>
       </div>
+
+      <label for="customerName">Your Name (required)</label>
+      <input id="customerName" type="text" placeholder="e.g. Sipho" />
+
+      <label for="customerPhone">Phone / WhatsApp (required)</label>
+      <input id="customerPhone" type="tel" placeholder="e.g. 0820000000" />
+
+      <label for="customerEmail">Email Address (Optional)</label>
+      <input id="customerEmail" type="email" placeholder="e.g. sipho@example.com" />
+
+      <button style="width:100%;" type="button" onclick="continueToBooking()">Continue to Chair &amp; Time</button>
     </div>
 
-    <div id="bookingCard" class="card">
-      <h2>Book Your Chair</h2>
-      <p class="muted" style="margin-top:0;">Your booking goes straight to the shop's live schedule in <code>staff.html</code>.</p>
+    <!-- STEP 2: BOOKING FORM -->
+    <div id="bookingCard" class="card hidden">
+      <div class="row between" style="margin-bottom:8px;">
+        <div>
+          <h2 style="margin:0;">Book Your Chair</h2>
+          <div id="lockedCustomerLine" class="muted"></div>
+        </div>
+        <button class="secondary" type="button" onclick="editCustomerDetails()">Edit Details</button>
+      </div>
 
       <label for="barberSelect">Choose Barber or Owner</label>
-      <select id="barberSelect" onchange="populateServices()"></select>
+      <select id="barberSelect" onchange="onBarberOrDateChange()"></select>
 
       <label for="serviceSelect">Service</label>
       <select id="serviceSelect" onchange="updateSummary()"></select>
@@ -210,38 +224,29 @@
         </div>
       </div>
 
-      <label for="customerName">Your Name</label>
-      <input id="customerName" type="text" placeholder="e.g. Sipho" />
+      <label for="bookingDate">Date (past dates disabled)</label>
+      <input id="bookingDate" type="date" onchange="onBarberOrDateChange()" />
 
-      <label for="customerPhone">Phone / WhatsApp</label>
-      <input id="customerPhone" type="tel" placeholder="e.g. 0820000000" />
-
-      <div class="row">
-        <div style="flex:1; min-width:160px;">
-          <label for="bookingDate">Date</label>
-          <input id="bookingDate" type="date" onchange="updateSummary()" />
-        </div>
-        <div style="flex:1; min-width:140px;">
-          <label for="bookingTime">Time</label>
-          <input id="bookingTime" type="time" value="11:00" onchange="updateSummary()" />
-        </div>
-      </div>
+      <label>Time Slot (15-minute intervals · max 3 unconfirmed per slot)</label>
+      <div id="slotsGrid" class="slots-grid"></div>
 
       <label for="bookingNotes">Style Notes (optional)</label>
       <textarea id="bookingNotes" rows="2" placeholder="Mid skin fade, beard lineup, etc."></textarea>
 
-      <button id="submitBtn" style="width:100%;" onclick="submitBooking()">Confirm Booking Order</button>
+      <button id="submitBtn" style="width:100%;" type="button" onclick="submitBooking()">Confirm Booking Order</button>
     </div>
 
+    <!-- STEP 3: RECEIPT SCREEN -->
     <div id="receiptCard" class="card hidden">
       <div class="row between">
         <div>
           <span class="badge pending">Order Sent</span>
           <h2 style="margin-top:8px;">Booking Reference</h2>
         </div>
-        <button class="secondary" onclick="resetForAnother()">Book Another</button>
+        <button class="secondary" type="button" onclick="resetForAnother()">Book Another</button>
       </div>
-      <div id="receiptBody" class="summary-box" style="margin-top:10px; margin-bottom:0;"></div>
+      <div id="receiptBody" class="summary-box" style="margin-top:10px;"></div>
+      <div class="muted">Screenshot this receipt for proof at the shop.</div>
     </div>
   </div>
 
@@ -253,10 +258,21 @@
     let currentShop = null;
     let barbers = [];
     let services = [];
-    let activeQrUrl = "";
+    let slotCountsMap = new Map();
+    let selectedSlot = "11:00";
 
-    const todayStr = new Date().toISOString().slice(0, 10);
-    document.getElementById("bookingDate").value = todayStr;
+    function getLocalTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    const todayStr = getLocalTodayStr();
+    const dateInput = document.getElementById("bookingDate");
+    dateInput.min = todayStr;
+    dateInput.value = todayStr;
 
     function esc(s) {
       return String(s ?? "")
@@ -283,115 +299,65 @@
       return (params.get("shop") || "holiday-seasons-barber").trim().toLowerCase();
     }
 
-    function getShopBookingUrl(slug) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("shop", slug);
-      return url.toString();
+    function toggleLoginBox(forceState) {
+      const box = document.getElementById("loginBox");
+      const shouldShow = typeof forceState === "boolean" ? forceState : box.classList.contains("hidden");
+      box.classList.toggle("hidden", !shouldShow);
     }
 
-    function getQrFallbackSrc(link, size = 300) {
-      return `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=12&data=${encodeURIComponent(link)}`;
+    async function signInCustomer() {
+      clearMsg();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      if (!email || !password) return showMsg("Enter email and password to sign in.", true);
+
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return showMsg(error.message, true);
+
+      document.getElementById("customerEmail").value = data.user?.email || email;
+      toggleLoginBox(false);
+      showMsg("Signed in. Confirm your name and phone, then continue.");
     }
 
-    function showFallbackQr(link) {
-      const canvas = document.getElementById("qrCanvas");
-      const img = document.getElementById("qrFallbackImg");
-      if (canvas) canvas.classList.add("hidden");
-      if (img) {
-        img.src = getQrFallbackSrc(link, 300);
-        img.classList.remove("hidden");
-      }
+    function continueToBooking() {
+      clearMsg();
+      if (!currentShop) return showMsg("Shop is not active or could not be loaded.", true);
+
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const email = document.getElementById("customerEmail").value.trim();
+
+      if (!name) return showMsg("Please enter your name.", true);
+      if (!phone) return showMsg("Please enter your phone or WhatsApp number.", true);
+
+      document.getElementById("lockedCustomerLine").textContent =
+        `${name} · ${phone}${email ? " · " + email : " · Email optional (skipped)"}`;
+
+      document.getElementById("entryCard").classList.add("hidden");
+      document.getElementById("bookingCard").classList.remove("hidden");
+      onBarberOrDateChange();
     }
 
-    function renderQr(slug) {
-      const link = getShopBookingUrl(slug);
-      activeQrUrl = link;
-      document.getElementById("qrUrlText").textContent = link;
-
-      const canvas = document.getElementById("qrCanvas");
-      const img = document.getElementById("qrFallbackImg");
-
-      if (window.QRCode && canvas) {
-        window.QRCode.toCanvas(canvas, link, { width: 116, margin: 1 }, (err) => {
-          if (err) {
-            showFallbackQr(link);
-          } else {
-            canvas.classList.remove("hidden");
-            if (img) img.classList.add("hidden");
-          }
-        });
-      } else {
-        showFallbackQr(link);
-      }
+    function editCustomerDetails() {
+      document.getElementById("bookingCard").classList.add("hidden");
+      document.getElementById("entryCard").classList.remove("hidden");
     }
 
-    async function copyQrLink() {
-      const link = activeQrUrl || document.getElementById("qrUrlText").textContent;
-      if (!link) return;
-      try {
-        await navigator.clipboard.writeText(link);
-        showMsg("QR booking link copied.");
-      } catch {
-        showMsg("Copy from the text box above: " + link);
-      }
-    }
-
-    async function downloadQr() {
-      const link = activeQrUrl || document.getElementById("qrUrlText").textContent;
-      if (!link) return;
-      const fileName = `${currentShop?.slug || document.getElementById("shopSlugInput").value.trim() || "shop"}-qr.png`;
-      const canvas = document.getElementById("qrCanvas");
-      const fallbackVisible = document.getElementById("qrFallbackImg") && !document.getElementById("qrFallbackImg").classList.contains("hidden");
-
-      if (!fallbackVisible && canvas) {
-        try {
-          const dataUrl = canvas.toDataURL("image/png");
-          if (dataUrl && dataUrl.length > 200) {
-            const a = document.createElement("a");
-            a.href = dataUrl;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            return;
-          }
-        } catch {
-          // Fall through to PNG fetch
+    function generate15MinSlots(startHour = 8, endHour = 20) {
+      const slots = [];
+      for (let h = startHour; h <= endHour; h++) {
+        for (let m = 0; m < 60; m += 15) {
+          if (h === endHour && m > 0) break;
+          slots.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
         }
       }
-
-      const qrApiUrl = getQrFallbackSrc(link, 600);
-      try {
-        const res = await fetch(qrApiUrl);
-        if (!res.ok) throw new Error("QR download failed");
-        const blob = await res.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = blobUrl;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-      } catch {
-        window.open(qrApiUrl, "_blank", "noopener,noreferrer");
-        showMsg("Opened QR image in a new tab—press and hold to save.");
-      }
+      return slots;
     }
 
-    function applySlug() {
-      const slug = document.getElementById("shopSlugInput").value.trim().toLowerCase();
-      if (!slug) return showMsg("Enter a shop slug.", true);
-      window.history.replaceState({}, "", getShopBookingUrl(slug));
-      loadShop(slug);
-    }
-
-    async function loadShop(slugOverride = "") {
+    async function loadShop() {
       clearMsg();
-      const slug = (slugOverride || document.getElementById("shopSlugInput").value || getInitialSlug()).trim().toLowerCase();
-      document.getElementById("shopSlugInput").value = slug;
+      const slug = getInitialSlug();
       document.getElementById("slugPill").textContent = "?shop=" + slug;
-      renderQr(slug);
 
       const { data: shop, error: shopErr } = await sb
         .from("businesses")
@@ -400,18 +366,18 @@
         .maybeSingle();
 
       if (shopErr) return showMsg("Could not load shop: " + shopErr.message, true);
-      if (!shop) {
+      if (!shop || shop.status !== "active") {
         currentShop = null;
-        document.getElementById("shopHeading").textContent = "Shop Not Found";
-        document.getElementById("shopMeta").textContent = `No business matches slug "${slug}".`;
+        document.getElementById("shopHeading").textContent = "Shop Unavailable";
+        document.getElementById("shopMeta").textContent = `No active shop matches slug "${slug}".`;
+        document.getElementById("entryCard").classList.add("hidden");
         document.getElementById("bookingCard").classList.add("hidden");
-        return showMsg("Check the QR slug in admin.html and try again.", true);
+        return showMsg("This QR booking link is inactive or no longer exists.", true);
       }
 
       currentShop = shop;
       document.getElementById("shopHeading").textContent = shop.name;
       document.getElementById("shopMeta").textContent = `Status: ${shop.status} · QR Booking Link`;
-      document.getElementById("bookingCard").classList.remove("hidden");
 
       const [mRes, sRes] = await Promise.all([
         sb.from("business_members")
@@ -426,9 +392,6 @@
           .eq("business_id", shop.id)
           .order("name")
       ]);
-
-      if (mRes.error) showMsg("Team load warning: " + mRes.error.message, true);
-      if (sRes.error) showMsg("Services load warning: " + sRes.error.message, true);
 
       barbers = mRes.data || [];
       services = sRes.data || [];
@@ -456,7 +419,68 @@
         `<option value="" data-name="Walk-In / Standard Cut" data-price="120" data-dur="30">Walk-In / Standard Cut — R120 (30m)</option>` +
         list.map(s => `<option value="${esc(s.id)}" data-name="${esc(s.name)}" data-price="${Number(s.price || 0)}" data-dur="${Number(s.duration || 30)}">${esc(s.name)} — R${Number(s.price || 0).toFixed(0)} (${Number(s.duration || 30)}m)</option>`).join("");
 
+      onBarberOrDateChange();
+    }
+
+    async function refreshSlotCounts() {
+      slotCountsMap.clear();
+      if (!currentShop) return;
+
+      const dateVal = dateInput.value || todayStr;
+      if (dateVal < todayStr) {
+        dateInput.value = todayStr;
+      }
+
+      const barberId = document.getElementById("barberSelect").value || null;
+      const { data, error } = await sb.rpc("get_slot_counts", {
+        p_business_id: currentShop.id,
+        p_barber_id: barberId,
+        p_date: dateInput.value
+      });
+
+      if (!error && Array.isArray(data)) {
+        for (const row of data) {
+          slotCountsMap.set(row.slot_time, {
+            unconfirmed: Number(row.unconfirmed_count || 0),
+            confirmed: Number(row.confirmed_count || 0)
+          });
+        }
+      }
+      renderSlotsGrid();
+    }
+
+    function renderSlotsGrid() {
+      const grid = document.getElementById("slotsGrid");
+      const slots = generate15MinSlots(8, 20);
+      let pickedAny = false;
+
+      grid.innerHTML = slots.map(slot => {
+        const counts = slotCountsMap.get(slot) || { unconfirmed: 0, confirmed: 0 };
+        const isFull = counts.unconfirmed >= 3;
+        if (!isFull && !pickedAny && (!selectedSlot || (slotCountsMap.get(selectedSlot)?.unconfirmed ?? 0) >= 3)) {
+          selectedSlot = slot;
+          pickedAny = true;
+        }
+        const activeClass = slot === selectedSlot && !isFull ? "active" : "";
+        const label = isFull ? "Full (3/3)" : `${counts.unconfirmed}/3 hold`;
+        return `
+          <button type="button" class="slot-btn ${activeClass}" ${isFull ? "disabled" : ""} onclick="selectSlot('${slot}')">
+            <span>${slot}</span>
+            <small>${label}</small>
+          </button>
+        `;
+      }).join("");
+
       updateSummary();
+    }
+
+    function selectSlot(slot) {
+      selectedSlot = slot;
+      renderSlotsGrid();
+    }
+
+    function onBarberOrDateChange() {
+      refreshSlotCounts();
     }
 
     function updateSummary() {
@@ -468,22 +492,31 @@
       const svcName = sOpt ? sOpt.dataset.name : "Walk-In / Standard Cut";
       const price = sOpt ? Number(sOpt.dataset.price || 0) : 0;
       const dur = sOpt ? Number(sOpt.dataset.dur || 30) : 30;
-      const date = document.getElementById("bookingDate").value || todayStr;
-      const time = document.getElementById("bookingTime").value || "11:00";
+      const date = dateInput.value || todayStr;
 
       document.getElementById("summaryService").textContent = svcName;
-      document.getElementById("summaryBarber").textContent = `${barberText} · ${date} at ${time}`;
+      document.getElementById("summaryBarber").textContent = `${barberText} · ${date} at ${selectedSlot}`;
       document.getElementById("summaryPrice").textContent = "R" + price.toFixed(0);
       document.getElementById("summaryDuration").textContent = `${dur} min`;
     }
 
     async function submitBooking() {
       clearMsg();
-      if (!currentShop) return showMsg("Load a valid shop first.", true);
+      if (!currentShop) return showMsg("Shop is not loaded.", true);
 
       const customerName = document.getElementById("customerName").value.trim();
       const customerPhone = document.getElementById("customerPhone").value.trim();
-      if (!customerName) return showMsg("Enter your name to book.", true);
+      const customerEmail = document.getElementById("customerEmail").value.trim();
+      const bookingDate = dateInput.value || todayStr;
+
+      if (!customerName || !customerPhone) {
+        editCustomerDetails();
+        return showMsg("Name and phone number are required.", true);
+      }
+      if (bookingDate < todayStr) {
+        dateInput.value = todayStr;
+        return showMsg("Past dates cannot be booked.", true);
+      }
 
       const barberId = document.getElementById("barberSelect").value || barbers[0]?.id || null;
       const sSel = document.getElementById("serviceSelect");
@@ -495,9 +528,10 @@
         service_id: sSel.value || null,
         service_name: sOpt ? sOpt.dataset.name : "Walk-In / Standard Cut",
         customer_name: customerName,
-        customer_phone: customerPhone || null,
-        date: document.getElementById("bookingDate").value || todayStr,
-        start_time: document.getElementById("bookingTime").value || "11:00",
+        customer_phone: customerPhone,
+        customer_email: customerEmail || null,
+        date: bookingDate,
+        start_time: selectedSlot,
         duration: sOpt ? Number(sOpt.dataset.dur || 30) : 30,
         price: sOpt ? Number(sOpt.dataset.price || 0) : 0,
         status: "pending",
@@ -511,24 +545,35 @@
       btn.textContent = "Saving Order…";
 
       try {
-        const { data, error } = await sb
+        const { data: inserted, error } = await sb
           .from("appointments")
           .insert([payload])
-          .select("id, date, start_time, service_name, price, status, barber_id")
+          .select("id")
           .single();
 
-        if (error) return showMsg("Booking failed: " + error.message, true);
+        if (error) {
+          await refreshSlotCounts();
+          return showMsg("Booking failed: " + error.message, true);
+        }
 
-        const barberName = barbers.find(b => b.id === data.barber_id)?.name || "Shop Queue";
+        const { data: receiptRows } = await sb.rpc("get_booking_receipt", {
+          p_booking_id: inserted.id,
+          p_phone: customerPhone
+        });
+        const receipt = Array.isArray(receiptRows) && receiptRows[0] ? receiptRows[0] : null;
+
+        const barberName = barbers.find(b => b.id === barberId)?.name || "Shop Queue";
         document.getElementById("receiptBody").innerHTML = `
           <div><strong>${esc(currentShop.name)}</strong></div>
-          <div class="muted" style="margin-top:4px;">Customer: ${esc(customerName)}${customerPhone ? " · " + esc(customerPhone) : ""}</div>
-          <div class="muted">Service: ${esc(data.service_name)} · R${Number(data.price || 0).toFixed(0)}</div>
-          <div class="muted">When: ${esc(data.date)} at ${esc(data.start_time)} · Assigned: ${esc(barberName)}</div>
-          <div class="muted" style="margin-top:6px;">Order ID: <code>${esc(data.id)}</code></div>
+          <div class="muted" style="margin-top:4px;">Customer: ${esc(receipt?.customer_name || customerName)} · ${esc(customerPhone)}</div>
+          <div class="muted">Service: ${esc(receipt?.service_name || payload.service_name)} · R${Number(receipt?.price ?? payload.price).toFixed(0)}</div>
+          <div class="muted">When: ${esc(receipt?.date || bookingDate)} at ${esc(receipt?.start_time || selectedSlot)} · Assigned: ${esc(barberName)}</div>
+          <div class="muted" style="margin-top:6px;">Reference: <code>${esc(receipt?.id || inserted.id)}</code></div>
         `;
+        document.getElementById("bookingCard").classList.add("hidden");
         document.getElementById("receiptCard").classList.remove("hidden");
-        showMsg("Booking sent! Open staff.html to confirm, complete, or mark paid.");
+        await refreshSlotCounts();
+        showMsg("Booking sent! Your slot is now pending staff confirmation.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Confirm Booking Order";
@@ -536,11 +581,11 @@
     }
 
     function resetForAnother() {
-      document.getElementById("customerName").value = "";
-      document.getElementById("customerPhone").value = "";
       document.getElementById("bookingNotes").value = "";
       document.getElementById("receiptCard").classList.add("hidden");
+      document.getElementById("bookingCard").classList.remove("hidden");
       clearMsg();
+      refreshSlotCounts();
     }
 
     loadShop();
