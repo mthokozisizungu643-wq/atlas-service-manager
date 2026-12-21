@@ -59,7 +59,10 @@
       align-items: center;
       justify-content: space-between;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+      cursor: pointer;
+      transition: transform 0.12s ease;
     }
+    .kpi-card:active { transform: scale(0.99); }
     .k-appts { background: linear-gradient(135deg, #1d6fe8, #2563eb); }
     .k-done { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
     .k-cancel { background: linear-gradient(135deg, #0369a1, #1d6fe8); }
@@ -117,6 +120,27 @@
     .msg.err { display: block; background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5; }
     .hidden { display: none !important; }
     code { background: var(--surface-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; color: var(--blue-deep); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 82vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
   </style>
 </head>
 <body>
@@ -185,20 +209,20 @@
       </div>
 
       <div class="kpi-stack">
-        <div class="kpi-card k-appts">
-          <div><strong>Appointments</strong><div class="muted" style="color:#dbeafe;">Selected date schedule</div></div>
+        <div class="kpi-card k-appts" onclick="openKpiModal('appointments')">
+          <div><strong>Appointments</strong><div class="muted" style="color:#dbeafe;">Selected date schedule · Tap to view</div></div>
           <div id="kpiAppts" class="kpi-num">0</div>
         </div>
-        <div class="kpi-card k-done">
-          <div><strong>Completed</strong><div class="muted" style="color:#e0f2fe;">Finished cuts</div></div>
+        <div class="kpi-card k-done" onclick="openKpiModal('completed')">
+          <div><strong>Completed</strong><div class="muted" style="color:#e0f2fe;">Finished cuts · Tap to view</div></div>
           <div id="kpiCompleted" class="kpi-num">0</div>
         </div>
-        <div class="kpi-card k-cancel">
-          <div><strong>Cancelled</strong><div class="muted" style="color:#dbeafe;">Voided bookings</div></div>
+        <div class="kpi-card k-cancel" onclick="openKpiModal('cancelled')">
+          <div><strong>Cancelled</strong><div class="muted" style="color:#dbeafe;">Voided bookings · Tap to view</div></div>
           <div id="kpiCancelled" class="kpi-num">0</div>
         </div>
-        <div class="kpi-card k-rev">
-          <div><strong>Paid Revenue</strong><div class="muted" style="color:#cbd5e1;">Completed &amp; paid</div></div>
+        <div class="kpi-card k-rev" onclick="openKpiModal('revenue')">
+          <div><strong>Paid Revenue</strong><div class="muted" style="color:#cbd5e1;">Completed &amp; paid · Tap to view</div></div>
           <div id="kpiRevenue" class="kpi-num">R0</div>
         </div>
       </div>
@@ -263,6 +287,20 @@
     </div>
   </div>
 
+  <!-- KPI BREAKDOWN MODAL -->
+  <div id="kpiModal" class="modal-backdrop hidden" onclick="handleBackdropClick(event)">
+    <div class="modal-card">
+      <div class="row between" style="margin-bottom:12px;">
+        <div>
+          <h2 id="kpiModalTitle" style="margin:0;">Details</h2>
+          <div id="kpiModalSubtitle" class="muted"></div>
+        </div>
+        <button class="secondary" onclick="closeKpiModal()">Close</button>
+      </div>
+      <div id="kpiModalBody"></div>
+    </div>
+  </div>
+
   <script>
     const SUPABASE_URL = "https://jlkovhwefqopktnfnwbi.supabase.co";
     const SUPABASE_KEY = "sb_publishable_S717rBBQRH7hseezyKwazA_0bY5cyar";
@@ -276,6 +314,7 @@
     let appointments = [];
     let channel = null;
     let isBooting = false;
+    let activeKpiType = null;
 
     const todayStr = new Date().toISOString().slice(0, 10);
     document.getElementById("dateFilter").value = todayStr;
@@ -312,6 +351,71 @@
       });
       document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
       if (btn) btn.classList.add("active");
+    }
+
+    function handleBackdropClick(e) {
+      if (e.target.id === "kpiModal") closeKpiModal();
+    }
+
+    function closeKpiModal() {
+      activeKpiType = null;
+      document.getElementById("kpiModal").classList.add("hidden");
+    }
+
+    function getDayAppointments() {
+      const selectedDate = document.getElementById("dateFilter").value;
+      return selectedDate ? appointments.filter(a => a.date === selectedDate) : appointments;
+    }
+
+    function openKpiModal(type) {
+      activeKpiType = type;
+      const selectedDate = document.getElementById("dateFilter").value || "all dates";
+      const dayAppts = getDayAppointments();
+      const memberMap = Object.fromEntries(teamMembers.map(m => [m.id, m.name]));
+
+      let title = "Appointments";
+      let items = [];
+
+      if (type === "appointments") {
+        title = "Active Schedule Appointments";
+        items = dayAppts.filter(a => !a.deleted_by_staff && a.status !== "completed" && a.status !== "cancelled");
+      } else if (type === "completed") {
+        title = "Completed Appointments";
+        items = dayAppts.filter(a => a.status === "completed");
+      } else if (type === "cancelled") {
+        title = "Cancelled Appointments";
+        items = dayAppts.filter(a => a.status === "cancelled" || a.deleted_by_staff);
+      } else if (type === "revenue") {
+        title = "Paid Revenue Breakdown";
+        items = dayAppts.filter(a => a.status === "completed" && a.payment_status === "paid");
+      }
+
+      const total = items.reduce((sum, a) => sum + Number(a.price || 0), 0);
+      document.getElementById("kpiModalTitle").textContent = title;
+      document.getElementById("kpiModalSubtitle").textContent =
+        type === "revenue"
+          ? `${selectedDate} · ${items.length} paid booking(s) · Total: R${total.toFixed(0)}`
+          : `${selectedDate} · ${items.length} booking(s)`;
+
+      const body = document.getElementById("kpiModalBody");
+      if (!items.length) {
+        body.innerHTML = `<div class="muted">No records in this view for ${esc(selectedDate)}.</div>`;
+      } else {
+        body.innerHTML = items.map(a => `
+          <div class="list-item">
+            <div class="row between">
+              <div>
+                <strong>${esc(a.customer_name)}</strong> · ${esc(a.service_name)}
+                <div class="muted">${esc(a.date)} ${esc(a.start_time)} · Barber: ${esc(memberMap[a.barber_id] || "Staff")} · R${Number(a.price || 0).toFixed(0)} · ${esc(a.payment_status)}</div>
+                ${a.customer_phone ? `<div class="muted">Tel: ${esc(a.customer_phone)}</div>` : ""}
+              </div>
+              <span class="badge ${esc(a.status)}">${esc(a.deleted_by_staff ? "deleted" : a.status)}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("kpiModal").classList.remove("hidden");
     }
 
     async function signIn() {
@@ -367,7 +471,6 @@
         const userEmail = (currentUser.email || "").trim().toLowerCase();
         const displayName = preferredName || currentUser.user_metadata?.full_name || userEmail.split("@")[0];
 
-        // 1. Existing member by user_id
         let { data: byUid } = await sb
           .from("business_members")
           .select("*, businesses(id, name, slug)")
@@ -376,7 +479,6 @@
 
         let member = (byUid || []).find(r => r.is_active) || (byUid || [])[0] || null;
 
-        // 2. Match pre-registered owner (from admin.html) by email and link user_id
         if (!member && userEmail) {
           const { data: byEmailRows } = await sb
             .from("business_members")
@@ -407,7 +509,6 @@
           }
         }
 
-        // 3. Path A: Self-signup barber starts unassigned & inactive (zero shop access)
         if (!member && userEmail) {
           const { data: created, error: insErr } = await sb
             .from("business_members")
@@ -509,6 +610,7 @@
       renderServices();
       renderPendingBarbers();
       renderTeam();
+      if (activeKpiType) openKpiModal(activeKpiType);
     }
 
     function populateBarberDropdowns() {
@@ -534,27 +636,28 @@
 
     function renderAppointments() {
       const selectedDate = document.getElementById("dateFilter").value;
-      const dayAppts = selectedDate ? appointments.filter(a => a.date === selectedDate) : appointments;
+      const dayAppts = getDayAppointments();
 
+      const activeSchedule = dayAppts.filter(a => !a.deleted_by_staff && a.status !== "completed" && a.status !== "cancelled");
       const completed = dayAppts.filter(a => a.status === "completed");
-      const cancelled = dayAppts.filter(a => a.status === "cancelled");
+      const cancelled = dayAppts.filter(a => a.status === "cancelled" || a.deleted_by_staff);
       const paidRev = completed
         .filter(a => a.payment_status === "paid")
         .reduce((sum, a) => sum + Number(a.price || 0), 0);
 
-      document.getElementById("kpiAppts").textContent = dayAppts.length;
+      document.getElementById("kpiAppts").textContent = activeSchedule.length;
       document.getElementById("kpiCompleted").textContent = completed.length;
       document.getElementById("kpiCancelled").textContent = cancelled.length;
       document.getElementById("kpiRevenue").textContent = "R" + paidRev.toFixed(0);
 
       const el = document.getElementById("appointmentsList");
-      if (!dayAppts.length) {
-        el.innerHTML = `<div class="muted">No appointments for ${esc(selectedDate || "this filter")}.</div>`;
+      if (!activeSchedule.length) {
+        el.innerHTML = `<div class="muted">No active appointments for ${esc(selectedDate || "this filter")}.</div>`;
         return;
       }
 
       const memberMap = Object.fromEntries(teamMembers.map(m => [m.id, m.name]));
-      el.innerHTML = dayAppts.map(a => `
+      el.innerHTML = activeSchedule.map(a => `
         <div class="list-item">
           <div class="row between">
             <div>
@@ -567,7 +670,7 @@
           <div class="row" style="margin-top:10px;">
             <button class="secondary" onclick="updateAppt('${esc(a.id)}', 'confirmed', 'pending')">Confirm</button>
             <button onclick="updateAppt('${esc(a.id)}', 'completed', 'paid')">Complete &amp; Paid</button>
-            <button class="danger" onclick="updateAppt('${esc(a.id)}', 'cancelled', 'void')">Cancel</button>
+            <button class="danger" onclick="cancelAppt('${esc(a.id)}')">Cancel</button>
           </div>
         </div>
       `).join("");
@@ -580,39 +683,66 @@
       await refreshAll();
     }
 
+    // Soft-delete on staff side so admin.html keeps the record marked as deleted
+    async function cancelAppt(id) {
+      const { error } = await sb
+        .from("appointments")
+        .update({
+          status: "cancelled",
+          payment_status: "void",
+          deleted_by_staff: true,
+          deleted_by_staff_at: new Date().toISOString()
+        })
+        .eq("id", id);
+      if (error) return showMsg(error.message, true);
+      showMsg("Appointment cancelled and removed from your schedule (flagged in Admin for permanent delete).");
+      await refreshAll();
+    }
+
     async function createAppointment() {
+      clearMsg();
       const barber_id = document.getElementById("bookBarber").value;
+      const bizId = memberProfile.business_id || teamMembers.find(m => m.id === barber_id)?.business_id || null;
+      if (!bizId || !barber_id) return showMsg("Missing shop or barber selection.", true);
+
       const svcSel = document.getElementById("bookService");
       const opt = svcSel.options[svcSel.selectedIndex];
       const service_id = svcSel.value || null;
       const service_name = opt && svcSel.value ? opt.dataset.name : "Walk-In Cut";
       const price = opt && svcSel.value ? Number(opt.dataset.price || 0) : 0;
       const duration = opt && svcSel.value ? Number(opt.dataset.dur || 30) : 30;
+      const dateVal = document.getElementById("bookDate").value || todayStr;
+      const timeVal = (document.getElementById("bookTime").value || "10:00").slice(0, 5);
 
       const payload = {
-        business_id: memberProfile.business_id,
+        business_id: bizId,
         barber_id,
         service_id,
         service_name,
         customer_name: document.getElementById("bookCustomer").value.trim() || "Walk-In",
         customer_phone: document.getElementById("bookPhone").value.trim() || null,
-        date: document.getElementById("bookDate").value || todayStr,
-        start_time: document.getElementById("bookTime").value || "10:00",
+        date: dateVal,
+        start_time: timeVal,
         duration,
         price,
         status: "confirmed",
         payment_status: "pending",
         source: "staff",
-        notes: document.getElementById("bookNotes").value.trim()
+        notes: document.getElementById("bookNotes").value.trim(),
+        deleted_by_staff: false,
+        deleted_by_staff_at: null
       };
 
-      const { error } = await sb.from("appointments").insert([payload]);
-      if (error) return showMsg(error.message, true);
+      const { data, error } = await sb.from("appointments").insert([payload]).select("id").single();
+      if (error || !data) return showMsg("Could not save appointment: " + (error?.message || "no row returned"), true);
+
       document.getElementById("bookCustomer").value = "";
       document.getElementById("bookPhone").value = "";
       document.getElementById("bookNotes").value = "";
-      showMsg("Appointment created.");
+      document.getElementById("dateFilter").value = dateVal;
+      showMsg("Appointment created and saved.");
       await refreshAll();
+      switchTab("schedule", document.querySelector(".tab"));
     }
 
     async function addService() {
