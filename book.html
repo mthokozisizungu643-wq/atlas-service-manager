@@ -2,18 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atlas Service Manager — Book Appointment</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Pace Anchor Service Manager — Book Appointment</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #eef3f9;
       --surface: #ffffff;
-      --surface-soft: #eef4fb;
-      --border: #dce5f0;
+      --surface-soft: #f2f6fc;
+      --border: #d9e3f0;
       --text: #0f172a;
       --muted: #5b6b84;
       --blue: #1d6fe8;
+      --blue-mid: #1659cf;
       --blue-deep: #0b3c8c;
       --green-bg: #dcfce7;
       --green-text: #166534;
@@ -23,21 +24,56 @@
       --red-text: #991b1b;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); }
+    body { padding: calc(14px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom)); }
     .container { max-width: 760px; margin: 0 auto; }
+
+    /* Header matching admin.html & staff.html */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 13px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto;
+      background: #f8fbff; border: 1px solid var(--border);
+      display: grid; place-items: center; padding: 6px; overflow: hidden;
+      box-shadow: 0 4px 12px rgba(11, 60, 140, 0.12);
+    }
+    .brand-mark svg { width: 100%; height: 100%; display: block; }
+    .topbar h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; line-height: 1.15; }
+    .topbar .muted { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+
+    .hero-banner {
+      background: linear-gradient(125deg, #0b3c8c 0%, #1659cf 56%, #1e40af 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 18px 20px;
+      margin-bottom: 14px;
+      box-shadow: 0 12px 28px rgba(11, 60, 140, 0.22);
+    }
+    .hero-banner .muted { color: #dbeafe; }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
     h1, h2 { margin: 0 0 8px 0; }
-    h1 { font-size: 20px; letter-spacing: -0.01em; }
-    h2 { font-size: 16px; }
-    .muted { color: var(--muted); font-size: 13px; }
-    .fine-print { color: var(--muted); font-size: 10px; line-height: 1.4; margin-top: 10px; }
+    h2 { font-size: 16px; letter-spacing: -0.01em; }
+    .muted { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+    .fine-print { color: var(--muted); font-size: 11px; line-height: 1.4; margin-top: 10px; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .between { justify-content: space-between; }
     .pill {
@@ -48,27 +84,24 @@
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
+      white-space: nowrap;
     }
-    .hero-banner {
-      background: linear-gradient(135deg, #0b3c8c, #1d6fe8);
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-    }
-    .hero-banner .muted { color: #dbeafe; }
+
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
       width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
       background: #f8fafc;
       border: 1px solid var(--border);
       color: var(--text);
       padding: 11px 12px;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: 15px;
       margin-bottom: 10px;
     }
+    input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; }
     input:focus, select:focus, textarea:focus {
       outline: 2px solid rgba(29, 111, 232, 0.25);
       border-color: var(--blue);
@@ -88,6 +121,9 @@
       color: var(--text);
       border: 1px solid var(--border);
     }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .wide { width: 100%; }
+
     .summary-box {
       background: #f8fbff;
       border: 1px solid var(--border);
@@ -95,39 +131,55 @@
       padding: 12px 14px;
       margin-bottom: 12px;
     }
-    .slots-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
-      gap: 8px;
+
+    /* Wheel time picker from book-demo.html */
+    .chips { display: flex; gap: 8px; margin-bottom: 8px; }
+    .chips button { flex: 1; padding: 9px 4px; font-size: 13px; }
+    .wheelbox {
+      position: relative;
       margin-bottom: 12px;
-    }
-    .slot-btn {
       background: #f8fbff;
-      color: var(--text);
       border: 1px solid var(--border);
-      padding: 9px 8px;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .band {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 96px;
+      height: 48px;
       border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
+      background: #dbeafe;
+      border: 2px solid var(--blue);
+      pointer-events: none;
+      z-index: 1;
+    }
+    #wheel {
+      position: relative;
+      z-index: 2;
+      height: 240px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      padding: 96px 0;
+      overscroll-behavior: contain;
+    }
+    .slot {
+      height: 48px;
+      scroll-snap-align: center;
       display: flex;
-      flex-direction: column;
+      justify-content: center;
       align-items: center;
-      gap: 2px;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
     }
-    .slot-btn small { font-size: 10px; font-weight: 600; color: var(--muted); }
-    .slot-btn.active {
-      background: linear-gradient(135deg, var(--blue-deep), var(--blue));
-      color: #ffffff;
-      border-color: transparent;
-    }
-    .slot-btn.active small { color: #dbeafe; }
-    .slot-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-      background: #fee2e2;
-      color: #991b1b;
-      border-color: #fecaca;
-    }
+    .slot small { font-size: 11px; font-weight: 600; color: var(--muted); }
+    .slot.off { color: #94a3b8; }
+    .slot.off small { color: #b91c1c; }
+
     .badge {
       display: inline-block;
       padding: 3px 9px;
@@ -138,6 +190,7 @@
     }
     .badge.pending { background: var(--amber-bg); color: var(--amber-text); }
     .badge.confirmed { background: var(--green-bg); color: var(--green-text); }
+
     .msg { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: none; }
     .msg.ok { display: block; background: var(--green-bg); color: var(--green-text); border: 1px solid #86efac; }
     .msg.err { display: block; background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5; }
@@ -154,17 +207,71 @@
       border: 1px solid var(--border);
       background: #f8fbff;
       border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    /* Slide-over menu drawer for account / bookings */
+    #shade {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      z-index: 90;
+    }
+    #drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: min(310px, 84vw);
+      z-index: 100;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+      box-shadow: -12px 0 32px rgba(15, 23, 42, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #drawer button { width: 100%; text-align: left; }
+    .drawer-meta {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       padding: 10px 12px;
-      margin-bottom: 8px;
+      margin-bottom: 4px;
     }
   </style>
 </head>
 <body>
   <div class="container">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 120 120" fill="none">
+            <defs>
+              <linearGradient id="paBookLogo" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2563eb" />
+                <stop offset="100%" stop-color="#0b3c8c" />
+              </linearGradient>
+            </defs>
+            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(-120 60 60)" fill="url(#paBookLogo)" />
+            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(0 60 60)" fill="url(#paBookLogo)" />
+            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(120 60 60)" fill="url(#paBookLogo)" />
+          </svg>
+        </div>
+        <div style="min-width:0;">
+          <h1>Pace Anchor Booking</h1>
+          <div class="muted">Customer Chair Reservation</div>
+        </div>
+      </div>
+      <button class="secondary" type="button" aria-label="Open menu" onclick="toggleDrawer(true)">☰ Menu</button>
+    </header>
+
     <div class="hero-banner">
       <div class="row between">
         <div>
-          <h1 id="shopHeading">Atlas Booking</h1>
+          <h2 id="shopHeading" style="font-size:20px;color:#fff;margin:0;">Loading shop…</h2>
           <div id="shopMeta" class="muted">Loading shop details…</div>
         </div>
         <span id="slugPill" class="pill">?shop=</span>
@@ -173,39 +280,13 @@
 
     <div id="statusMsg" class="msg"></div>
 
-    <!-- SIGNED-IN CUSTOMER BOOKINGS HISTORY -->
-    <div id="historyCard" class="card hidden">
-      <div class="row between" style="margin-bottom:6px;">
-        <div>
-          <h2 style="margin:0;">My Bookings</h2>
-          <div id="sessionEmailLine" class="muted"></div>
-        </div>
-        <div class="row">
-          <button class="secondary" type="button" onclick="loadMyBookings()">Refresh</button>
-          <button class="secondary" type="button" onclick="signOutCustomer()">Sign Out</button>
-        </div>
-      </div>
-      <div id="historyList" class="muted">Loading your bookings…</div>
-    </div>
-
-    <!-- STEP 1: CUSTOMER ENTRY & SIGN IN -->
-    <div id="entryCard" class="card">
+    <!-- STEP 1: CUSTOMER ENTRY -->
+    <section id="entryCard" class="card">
       <div class="row between" style="margin-bottom:6px;">
         <h2 style="margin:0;">Your Details</h2>
-        <button id="toggleLoginBtn" class="secondary" type="button" onclick="toggleLoginBox()">Sign In to View Bookings</button>
+        <button class="secondary" type="button" onclick="openBookingsFromMenu()">My Bookings</button>
       </div>
-      <p class="muted" style="margin-top:0;">Name and phone are required. Email is optional.</p>
-
-      <div id="loginBox" class="summary-box hidden">
-        <label for="authEmail">Account Email</label>
-        <input id="authEmail" type="email" placeholder="you@example.com" />
-        <label for="authPassword">Password</label>
-        <input id="authPassword" type="password" placeholder="Password" />
-        <div class="row">
-          <button type="button" onclick="signInCustomer()">Sign In</button>
-          <button class="secondary" type="button" onclick="toggleLoginBox(false)">Continue as Guest</button>
-        </div>
-      </div>
+      <p class="muted" style="margin-top:0;">Name and phone are required. Email is optional. Open <strong>☰ Menu</strong> to sign in and view current or past bookings.</p>
 
       <label for="customerName">Your Name (required)</label>
       <input id="customerName" type="text" placeholder="e.g. Sipho" />
@@ -216,11 +297,11 @@
       <label for="customerEmail">Email Address (Optional)</label>
       <input id="customerEmail" type="email" placeholder="e.g. sipho@example.com" />
 
-      <button style="width:100%;" type="button" onclick="continueToBooking()">Continue to Chair &amp; Time</button>
-    </div>
+      <button class="wide" type="button" onclick="continueToBooking()">Continue to Chair &amp; Time</button>
+    </section>
 
-    <!-- STEP 2: BOOKING FORM -->
-    <div id="bookingCard" class="card hidden">
+    <!-- STEP 2: BOOKING FORM WITH WHEEL TIME PICKER -->
+    <section id="bookingCard" class="card hidden">
       <div class="row between" style="margin-bottom:8px;">
         <div>
           <h2 style="margin:0;">Book Your Chair</h2>
@@ -241,7 +322,7 @@
           <div id="summaryBarber" class="muted">Any available barber</div>
         </div>
         <div style="text-align:right;">
-          <strong id="summaryPrice" style="font-size:18px; color:var(--blue-deep);">R120</strong>
+          <strong id="summaryPrice" style="font-size:18px;color:var(--blue-deep);">R120</strong>
           <div id="summaryDuration" class="muted">30 min</div>
         </div>
       </div>
@@ -249,37 +330,97 @@
       <label for="bookingDate">Date (past dates blocked)</label>
       <input id="bookingDate" type="date" onchange="onBarberOrDateChange()" />
 
-      <label>Time Slot (15-minute intervals · 1 booking per slot)</label>
-      <div id="slotsGrid" class="slots-grid"></div>
+      <label>Pick a Time (15-minute wheel · 1 booking per slot)</label>
+      <div class="chips">
+        <button class="secondary" type="button" onclick="jumpToTime('08:00')">Morning</button>
+        <button class="secondary" type="button" onclick="jumpToTime('12:00')">Afternoon</button>
+        <button class="secondary" type="button" onclick="jumpToTime('17:00')">Evening</button>
+      </div>
+      <div class="wheelbox">
+        <div class="band"></div>
+        <div id="wheel" onscroll="onWheelScroll()"></div>
+      </div>
 
       <label for="bookingNotes">Style Notes (optional)</label>
       <textarea id="bookingNotes" rows="2" placeholder="Mid skin fade, beard lineup, etc."></textarea>
 
-      <button id="submitBtn" style="width:100%;" type="button" onclick="submitBooking()">Confirm Booking Order</button>
-    </div>
+      <button id="submitBtn" class="wide" type="button" onclick="submitBooking()">Confirm Booking Order</button>
+    </section>
 
     <!-- STEP 3: RECEIPT SCREEN -->
-    <div id="receiptCard" class="card hidden">
+    <section id="receiptCard" class="card hidden">
       <div class="row between">
         <div>
           <span class="badge pending">Awaiting confirmation</span>
           <h2 style="margin-top:8px;">Booking Reference</h2>
         </div>
         <div class="row">
-          <button class="secondary" type="button" onclick="openSignInFromReceipt()">Sign In to Check Status</button>
+          <button class="secondary" type="button" onclick="openBookingsFromMenu()">My Bookings</button>
           <button class="secondary" type="button" onclick="resetForAnother()">Book Another</button>
         </div>
       </div>
       <div id="receiptBody" class="summary-box" style="margin-top:10px;"></div>
-      <div class="muted">Status: <strong>Awaiting confirmation</strong>. Sign in anytime to see if your booking is confirmed or view past bookings.</div>
+      <div class="muted">Status: <strong>Awaiting confirmation</strong>. Open <strong>☰ Menu → My Bookings</strong> anytime to check status.</div>
       <div class="fine-print">Screenshot this receipt for proof at the shop.</div>
-    </div>
+    </section>
+
+    <!-- MY BOOKINGS (CURRENT & PAST) -->
+    <section id="bookingsCard" class="card hidden">
+      <div class="row between" style="margin-bottom:10px;">
+        <div>
+          <h2 style="margin:0;">My Bookings</h2>
+          <div id="sessionEmailLine" class="muted">Current &amp; past reservations</div>
+        </div>
+        <div class="row">
+          <button class="secondary" type="button" onclick="loadMyBookings()">Refresh</button>
+          <button class="secondary" type="button" onclick="backFromBookings()">Back</button>
+        </div>
+      </div>
+      <div id="historyList" class="muted">Loading your bookings…</div>
+    </section>
+
+    <!-- SIGN IN VIEW (OPENED FROM MENU) -->
+    <section id="signInCard" class="card hidden">
+      <div class="row between" style="margin-bottom:6px;">
+        <h2 style="margin:0;">Sign In to View Bookings</h2>
+        <button class="secondary" type="button" onclick="showSection('entry')">Back</button>
+      </div>
+      <p class="muted" style="margin-top:0;">Sign in with your customer account email and password to see your current and past bookings.</p>
+      <label for="authEmail">Account Email</label>
+      <input id="authEmail" type="email" placeholder="you@example.com" />
+      <label for="authPassword">Password</label>
+      <input id="authPassword" type="password" placeholder="Your password" />
+      <button class="wide" type="button" onclick="signInCustomer()">Sign In</button>
+    </section>
   </div>
+
+  <!-- MENU DRAWER -->
+  <div id="shade" class="hidden" onclick="toggleDrawer(false)"></div>
+  <aside id="drawer" class="hidden" aria-label="Customer Menu">
+    <div class="row between">
+      <h2 style="margin:0;">Menu</h2>
+      <button class="secondary" type="button" style="width:auto;padding:7px 11px;" onclick="toggleDrawer(false)">✕</button>
+    </div>
+    <div class="drawer-meta">
+      <div id="drawerAccountStatus" class="muted">Guest mode · Not signed in</div>
+    </div>
+    <button class="secondary" type="button" onclick="toggleDrawer(false); continueOrEntry();">Book Appointment</button>
+    <button class="secondary" type="button" onclick="toggleDrawer(false); openBookingsFromMenu();">My Bookings (Current &amp; Past)</button>
+    <button class="secondary" type="button" onclick="toggleDrawer(false); showSection('entry');">Your Details</button>
+    <button id="drawerAuthBtn" class="secondary" type="button" onclick="toggleDrawer(false); handleAuthMenuAction();">Sign In</button>
+  </aside>
 
   <script>
     const SUPABASE_URL = "https://jlkovhwefqopktnfnwbi.supabase.co";
     const SUPABASE_KEY = "sb_publishable_S717rBBQRH7hseezyKwazA_0bY5cyar";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const ROW_HEIGHT = 48;
+    const SLOTS = Array.from({ length: 49 }, (_, i) => {
+      const h = 8 + Math.floor(i / 4);
+      const m = (i % 4) * 15;
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    });
 
     let currentShop = null;
     let barbers = [];
@@ -287,6 +428,7 @@
     let bookedSlotsSet = new Set();
     let selectedSlot = "12:00";
     let currentUser = null;
+    let wheelTimer = null;
 
     function getLocalTodayStr() {
       const d = new Date();
@@ -322,30 +464,80 @@
       return (new URLSearchParams(window.location.search).get("shop") || "").trim().toLowerCase();
     }
 
-    function toggleLoginBox(forceState) {
-      const box = document.getElementById("loginBox");
-      const show = typeof forceState === "boolean" ? forceState : box.classList.contains("hidden");
-      box.classList.toggle("hidden", !show);
+    function toggleDrawer(open) {
+      document.getElementById("drawer").classList.toggle("hidden", !open);
+      document.getElementById("shade").classList.toggle("hidden", !open);
     }
 
-    function openSignInFromReceipt() {
-      document.getElementById("receiptCard").classList.add("hidden");
-      document.getElementById("entryCard").classList.remove("hidden");
-      toggleLoginBox(true);
+    function showSection(name) {
+      ["entry", "booking", "receipt", "bookings", "signIn"].forEach(s => {
+        document.getElementById(s + "Card").classList.toggle("hidden", s !== name);
+      });
+      window.scrollTo(0, 0);
+    }
+
+    function continueOrEntry() {
+      clearMsg();
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      if (!name || !phone) {
+        showSection("entry");
+        return showMsg("Enter your name and phone number first.", true);
+      }
+      continueToBooking();
+    }
+
+    function openBookingsFromMenu() {
+      clearMsg();
+      if (!currentUser) {
+        showSection("signIn");
+        return;
+      }
+      showSection("bookings");
+      loadMyBookings();
+    }
+
+    function backFromBookings() {
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      showSection(name && phone ? "booking" : "entry");
+    }
+
+    async function handleAuthMenuAction() {
+      if (!currentUser) {
+        showSection("signIn");
+        return;
+      }
+      await sb.auth.signOut();
+      currentUser = null;
+      updateAuthUI();
+      showSection("entry");
+      showMsg("Signed out.");
+    }
+
+    function updateAuthUI() {
+      const statusEl = document.getElementById("drawerAccountStatus");
+      const authBtn = document.getElementById("drawerAuthBtn");
+      const emailLine = document.getElementById("sessionEmailLine");
+
+      if (currentUser) {
+        statusEl.textContent = `Signed in as ${currentUser.email}`;
+        authBtn.textContent = "Sign Out";
+        emailLine.textContent = `Signed in as ${currentUser.email} · Current & past bookings`;
+        document.getElementById("customerEmail").value = currentUser.email || "";
+      } else {
+        statusEl.textContent = "Guest mode · Not signed in";
+        authBtn.textContent = "Sign In";
+        emailLine.textContent = "Current & past reservations";
+      }
     }
 
     async function syncSession() {
       const { data } = await sb.auth.getSession();
       currentUser = data?.session?.user || null;
-      const histCard = document.getElementById("historyCard");
-
-      if (currentUser) {
-        document.getElementById("customerEmail").value = currentUser.email || "";
-        document.getElementById("sessionEmailLine").textContent = `Signed in as ${currentUser.email}`;
-        histCard.classList.remove("hidden");
+      updateAuthUI();
+      if (currentUser && !document.getElementById("bookingsCard").classList.contains("hidden")) {
         await loadMyBookings();
-      } else {
-        histCard.classList.add("hidden");
       }
     }
 
@@ -359,28 +551,23 @@
       if (error) return showMsg(error.message, true);
 
       currentUser = data.user;
-      document.getElementById("customerEmail").value = data.user?.email || email;
-      toggleLoginBox(false);
-      await syncSession();
-      showMsg("Signed in. Your current and previous bookings are loaded above.");
-    }
-
-    async function signOutCustomer() {
-      await sb.auth.signOut();
-      currentUser = null;
-      document.getElementById("historyCard").classList.add("hidden");
-      showMsg("Signed out.");
+      updateAuthUI();
+      showSection("bookings");
+      await loadMyBookings();
+      showMsg("Signed in. Showing your current and past bookings.");
     }
 
     async function loadMyBookings() {
       if (!currentUser) return;
       const listEl = document.getElementById("historyList");
+      listEl.innerHTML = `<div class="muted">Loading your bookings…</div>`;
+
       const { data, error } = await sb.rpc("get_my_bookings", {
         p_business_id: currentShop?.id || null
       });
 
       if (error) {
-        listEl.innerHTML = `<div class="muted">Could not load booking history yet (${esc(error.message)}).</div>`;
+        listEl.innerHTML = `<div class="muted">Could not load booking history (${esc(error.message)}).</div>`;
         return;
       }
 
@@ -394,13 +581,15 @@
         const isConfirmed = r.status === "confirmed";
         const badgeClass = isConfirmed ? "confirmed" : "pending";
         const statusLabel = isConfirmed ? "Confirmed" : "Awaiting confirmation";
+        const timeStr = String(r.start_time || "").slice(0, 5);
+        const isPast = String(r.date || "") < todayStr;
         return `
           <div class="history-item">
             <div class="row between">
               <strong>${esc(r.service_name || "Appointment")}</strong>
               <span class="badge ${badgeClass}">${statusLabel}</span>
             </div>
-            <div class="muted" style="margin-top:4px;">${esc(r.date)} at ${esc(r.start_time)} · R${Number(r.price || 0).toFixed(0)}</div>
+            <div class="muted" style="margin-top:4px;">${esc(r.date)} at ${esc(timeStr)} · R${Number(r.price || 0).toFixed(0)} · ${isPast ? "Past" : "Upcoming"}</div>
             <div class="muted">Ref: <code>${esc(r.id)}</code></div>
           </div>
         `;
@@ -421,25 +610,20 @@
       document.getElementById("lockedCustomerLine").textContent =
         `${name} · ${phone}${email ? " · " + email : " · Email optional"}`;
 
-      document.getElementById("entryCard").classList.add("hidden");
-      document.getElementById("bookingCard").classList.remove("hidden");
+      showSection("booking");
       onBarberOrDateChange();
     }
 
     function editCustomerDetails() {
-      document.getElementById("bookingCard").classList.add("hidden");
-      document.getElementById("entryCard").classList.remove("hidden");
+      showSection("entry");
     }
 
-    function generate15MinSlots(startHour = 8, endHour = 20) {
-      const out = [];
-      for (let h = startHour; h <= endHour; h++) {
-        for (let m = 0; m < 60; m += 15) {
-          if (h === endHour && m > 0) break;
-          out.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
-        }
-      }
-      return out;
+    function getSlotBlockReason(slotTime) {
+      if (bookedSlotsSet.has(slotTime)) return "Booked";
+      const now = new Date();
+      const nowHm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      if ((dateInput.value || todayStr) === todayStr && slotTime <= nowHm) return "Passed";
+      return "";
     }
 
     async function loadShop() {
@@ -539,36 +723,43 @@
           }
         }
       }
-      renderSlotsGrid();
+      renderWheelSlots();
     }
 
-    function renderSlotsGrid() {
-      const grid = document.getElementById("slotsGrid");
-      const slots = generate15MinSlots(8, 20);
-
-      if (bookedSlotsSet.has(selectedSlot)) {
-        const firstOpen = slots.find(s => !bookedSlotsSet.has(s));
-        if (firstOpen) selectedSlot = firstOpen;
-      }
-
-      grid.innerHTML = slots.map(slot => {
-        const isTaken = bookedSlotsSet.has(slot);
-        const activeClass = slot === selectedSlot && !isTaken ? "active" : "";
-        const label = isTaken ? "Booked" : "Available";
-        return `
-          <button type="button" class="slot-btn ${activeClass}" ${isTaken ? "disabled" : ""} onclick="selectSlot('${slot}')">
-            <span>${slot}</span>
-            <small>${label}</small>
-          </button>
-        `;
+    function renderWheelSlots() {
+      const wheel = document.getElementById("wheel");
+      wheel.innerHTML = SLOTS.map((slotTime, idx) => {
+        const reason = getSlotBlockReason(slotTime);
+        return `<div class="slot ${reason ? "off" : ""}" onclick="scrollToSlot(${idx})">${slotTime}<small>${reason || "Open"}</small></div>`;
       }).join("");
 
+      if (getSlotBlockReason(selectedSlot)) {
+        const nextOpen = SLOTS.find(t => t > selectedSlot && !getSlotBlockReason(t)) || SLOTS.find(t => !getSlotBlockReason(t)) || selectedSlot;
+        selectedSlot = nextOpen;
+      }
+
+      const idx = Math.max(0, SLOTS.indexOf(selectedSlot));
+      wheel.scrollTop = idx * ROW_HEIGHT;
       updateSummary();
     }
 
-    function selectSlot(slot) {
-      selectedSlot = slot;
-      renderSlotsGrid();
+    function scrollToSlot(idx) {
+      document.getElementById("wheel").scrollTo({ top: idx * ROW_HEIGHT, behavior: "smooth" });
+    }
+
+    function jumpToTime(fromTime) {
+      const target = SLOTS.find(t => t >= fromTime && !getSlotBlockReason(t));
+      if (target) scrollToSlot(SLOTS.indexOf(target));
+    }
+
+    function onWheelScroll() {
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => {
+        const wheel = document.getElementById("wheel");
+        const idx = Math.max(0, Math.min(SLOTS.length - 1, Math.round(wheel.scrollTop / ROW_HEIGHT)));
+        selectedSlot = SLOTS[idx];
+        updateSummary();
+      }, 80);
     }
 
     function onBarberOrDateChange() {
@@ -585,16 +776,25 @@
       const price = sOpt ? Number(sOpt.dataset.price || 0) : 0;
       const dur = sOpt ? Number(sOpt.dataset.dur || 30) : 30;
       const date = dateInput.value || todayStr;
+      const reason = getSlotBlockReason(selectedSlot);
 
       document.getElementById("summaryService").textContent = svcName;
       document.getElementById("summaryBarber").textContent = `${barberText} · ${date} at ${selectedSlot}`;
       document.getElementById("summaryPrice").textContent = "R" + price.toFixed(0);
       document.getElementById("summaryDuration").textContent = `${dur} min`;
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = Boolean(reason);
+      submitBtn.textContent = reason ? `${selectedSlot} is ${reason.toLowerCase()}` : `Confirm ${selectedSlot} Booking`;
     }
 
     async function submitBooking() {
       clearMsg();
       if (!currentShop) return showMsg("Shop is not loaded.", true);
+
+      const wheel = document.getElementById("wheel");
+      const idx = Math.max(0, Math.min(SLOTS.length - 1, Math.round(wheel.scrollTop / ROW_HEIGHT)));
+      selectedSlot = SLOTS[idx] || selectedSlot;
 
       const customerName = document.getElementById("customerName").value.trim();
       const customerPhone = document.getElementById("customerPhone").value.trim();
@@ -602,39 +802,25 @@
       const bookingDate = dateInput.value || todayStr;
 
       if (!customerName || !customerPhone) {
-        editCustomerDetails();
+        showSection("entry");
         return showMsg("Name and phone number are required.", true);
       }
       if (bookingDate < todayStr) {
         dateInput.value = todayStr;
         return showMsg("Past dates cannot be booked.", true);
       }
-      if (bookedSlotsSet.has(selectedSlot)) {
-        return showMsg("That slot is already booked. Pick another 15-minute slot.", true);
+      const reason = getSlotBlockReason(selectedSlot);
+      if (reason) {
+        updateSummary();
+        return showMsg(`${selectedSlot} is ${reason.toLowerCase()}. Pick another slot on the wheel.`, true);
       }
 
       const barberId = document.getElementById("barberSelect").value || barbers[0]?.id || null;
       const sSel = document.getElementById("serviceSelect");
       const sOpt = sSel.options[sSel.selectedIndex];
-
-      const payload = {
-        business_id: currentShop.id,
-        barber_id: barberId,
-        service_id: sSel.value || null,
-        service_name: sOpt ? sOpt.dataset.name : "Walk-In / Standard Cut",
-        customer_name: customerName,
-        customer_phone: customerPhone,
-        customer_email: customerEmail || null,
-        user_id: currentUser?.id || null,
-        date: bookingDate,
-        start_time: selectedSlot,
-        duration: sOpt ? Number(sOpt.dataset.dur || 30) : 30,
-        price: sOpt ? Number(sOpt.dataset.price || 0) : 0,
-        status: "pending",
-        payment_status: "pending",
-        source: "qr_booking",
-        notes: document.getElementById("bookingNotes").value.trim()
-      };
+      const serviceName = sOpt ? sOpt.dataset.name : "Walk-In / Standard Cut";
+      const duration = sOpt ? Number(sOpt.dataset.dur || 30) : 30;
+      const price = sOpt ? Number(sOpt.dataset.price || 0) : 0;
 
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
@@ -645,15 +831,15 @@
           p_business_id: currentShop.id,
           p_barber_id: barberId,
           p_service_id: sSel.value || null,
-          p_service_name: payload.service_name,
+          p_service_name: serviceName,
           p_customer_name: customerName,
           p_customer_phone: customerPhone,
           p_customer_email: customerEmail || null,
           p_date: bookingDate,
           p_start_time: selectedSlot,
-          p_duration: payload.duration,
-          p_price: payload.price,
-          p_notes: payload.notes
+          p_duration: duration,
+          p_price: price,
+          p_notes: document.getElementById("bookingNotes").value.trim()
         });
         const inserted = Array.isArray(rows) ? rows[0] : rows;
 
@@ -673,32 +859,30 @@
           <div><strong>${esc(currentShop.name)}</strong></div>
           <div class="muted" style="margin-top:4px;">Status: <strong>Awaiting confirmation</strong></div>
           <div class="muted">Customer: ${esc(receipt?.customer_name || customerName)} · ${esc(customerPhone)}</div>
-          <div class="muted">Service: ${esc(receipt?.service_name || payload.service_name)} · R${Number(receipt?.price ?? payload.price).toFixed(0)}</div>
+          <div class="muted">Service: ${esc(receipt?.service_name || serviceName)} · R${Number(receipt?.price ?? price).toFixed(0)}</div>
           <div class="muted">When: ${esc(receipt?.date || bookingDate)} at ${esc(receipt?.start_time || selectedSlot)} · Assigned: ${esc(barberName)}</div>
           <div class="muted" style="margin-top:6px;">Reference: <code>${esc(receipt?.id || inserted.id)}</code></div>
         `;
-        document.getElementById("bookingCard").classList.add("hidden");
-        document.getElementById("receiptCard").classList.remove("hidden");
+        showSection("receipt");
         await refreshSlotCounts();
         if (currentUser) await loadMyBookings();
         showMsg("Booking sent! Status: Awaiting confirmation.");
       } finally {
         btn.disabled = false;
-        btn.textContent = "Confirm Booking Order";
+        updateSummary();
       }
     }
 
     function resetForAnother() {
       document.getElementById("bookingNotes").value = "";
-      document.getElementById("receiptCard").classList.add("hidden");
-      document.getElementById("bookingCard").classList.remove("hidden");
       clearMsg();
+      showSection("booking");
       refreshSlotCounts();
     }
 
     sb.auth.onAuthStateChange((_event, session) => {
       currentUser = session?.user || null;
-      syncSession();
+      updateAuthUI();
     });
 
     loadShop();
