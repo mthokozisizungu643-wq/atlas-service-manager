@@ -641,11 +641,21 @@
       btn.textContent = "Saving Order…";
 
       try {
-        const { data: inserted, error } = await sb
-          .from("appointments")
-          .insert([payload])
-          .select("id")
-          .single();
+        const { data: rows, error } = await sb.rpc("create_qr_booking", {
+          p_business_id: currentShop.id,
+          p_barber_id: barberId,
+          p_service_id: sSel.value || null,
+          p_service_name: payload.service_name,
+          p_customer_name: customerName,
+          p_customer_phone: customerPhone,
+          p_customer_email: customerEmail || null,
+          p_date: bookingDate,
+          p_start_time: selectedSlot,
+          p_duration: payload.duration,
+          p_price: payload.price,
+          p_notes: payload.notes
+        });
+        const inserted = Array.isArray(rows) ? rows[0] : rows;
 
         if (error) {
           await refreshSlotCounts();
