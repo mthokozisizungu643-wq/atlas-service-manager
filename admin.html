@@ -2,21 +2,22 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Atlas Service Manager — Super Admin</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #f4f7fb;
+      --bg: #eef3f9;
       --surface: #ffffff;
-      --surface-soft: #eef4fb;
-      --border: #dce5f0;
+      --surface-soft: #f2f6fc;
+      --border: #d9e3f0;
       --text: #0f172a;
       --muted: #5b6b84;
       --blue: #1d6fe8;
+      --blue-mid: #1659cf;
       --blue-deep: #0b3c8c;
-      --navy: #0e1726;
+      --navy: #0f172a;
       --green-bg: #dcfce7;
       --green-text: #166534;
       --amber-bg: #fef3c7;
@@ -28,7 +29,7 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; background: var(--bg); color: var(--text); }
-    body { padding: 16px; }
+    body { padding: calc(14px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom)); }
     body.drawer-open {
       position: fixed;
       left: 0;
@@ -37,21 +38,46 @@
       overflow: hidden;
       touch-action: none;
     }
-    .container { max-width: 900px; margin: 0 auto; }
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+    .brand-lockup { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 13px; flex: 0 0 auto;
+      background: linear-gradient(155deg, #1d6fe8, #0b3c8c);
+      color: #fff; font-weight: 900; font-size: 22px;
+      display: grid; place-items: center;
+      box-shadow: 0 6px 14px rgba(11, 60, 140, 0.25);
+    }
+    .topbar h1 { margin: 0; font-size: 19px; letter-spacing: -0.02em; }
+    .topbar .muted { font-size: 12.5px; }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 16px;
       margin-bottom: 14px;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
     h1, h2, h3 { margin: 0 0 8px 0; }
-    h1 { font-size: 20px; letter-spacing: -0.01em; }
-    h2 { font-size: 16px; }
-    .muted { color: var(--muted); font-size: 13px; }
+    h2 { font-size: 16px; letter-spacing: -0.01em; }
+    .muted { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .between { justify-content: space-between; }
+
     .pill {
       background: var(--surface-soft);
       color: var(--blue-deep);
@@ -62,90 +88,143 @@
       font-weight: 600;
       word-break: break-all;
     }
-    .kpi-stack { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-    .kpi-btn {
-      width: 100%;
-      text-align: left;
-      border: none;
-      border-radius: 16px;
-      padding: 16px 18px;
+
+    /* Hero Overview Banner */
+    .hero-overview {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 20px;
+      margin-bottom: 14px;
       color: #ffffff;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-      transition: transform 0.12s ease, opacity 0.12s ease;
+      background: linear-gradient(125deg, #0b3c8c 0%, #1659cf 56%, #1e40af 100%);
+      box-shadow: 0 12px 28px rgba(11, 60, 140, 0.24);
     }
-    .kpi-btn:active { transform: scale(0.99); }
-    .kpi-btn.k-clients { background: linear-gradient(135deg, #1a56db, #2563eb); }
-    .kpi-btn.k-members { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
-    .kpi-btn.k-appts { background: linear-gradient(135deg, #0369a1, #1d6fe8); }
-    .kpi-btn.k-customers { background: linear-gradient(135deg, #1e40af, #0284c7); }
-    .kpi-btn.k-revenue { background: linear-gradient(135deg, #0f172a, #1e293b); }
-    .kpi-btn.selected { outline: 3px solid #93c5fd; outline-offset: 1px; }
-    .kpi-title { font-size: 16px; font-weight: 700; }
-    .kpi-sub { font-size: 12px; opacity: 0.88; margin-top: 3px; }
-    .kpi-num { font-size: 28px; font-weight: 800; line-height: 1; }
+    .hero-content { position: relative; z-index: 2; max-width: 72%; }
+    .hero-eyebrow { font-size: 12px; opacity: 0.85; font-weight: 600; margin-bottom: 12px; }
+    .hero-metrics { display: flex; gap: 26px; flex-wrap: wrap; }
+    .hero-metric { display: flex; align-items: center; gap: 11px; }
+    .hero-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      display: grid; place-items: center; font-size: 18px;
+    }
+    .hero-num { font-size: 26px; font-weight: 800; line-height: 1.05; }
+    .hero-lbl { font-size: 12px; opacity: 0.88; margin-top: 2px; }
+    .hero-art {
+      position: absolute; right: -6px; bottom: -10px;
+      width: 175px; height: 155px; opacity: 0.92; pointer-events: none; z-index: 1;
+    }
+
+    /* 2-column KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-tile {
+      width: 100%; border: none; border-radius: 18px; padding: 16px;
+      color: #fff; text-align: left; cursor: pointer;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .kpi-tile:active { transform: scale(0.985); }
+    .kpi-tile.selected { outline: 3px solid #93c5fd; outline-offset: 1px; }
+    .kpi-tile.k-clients { background: linear-gradient(135deg, #1659cf, #2563eb); }
+    .kpi-tile.k-members { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
+    .kpi-tile.k-appts { background: linear-gradient(135deg, #0b4ea2, #1d6fe8); }
+    .kpi-tile.k-customers { background: linear-gradient(135deg, #1d4ed8, #0284c7); }
+    .kpi-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .kpi-badge-ico {
+      width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.18); display: grid; place-items: center; font-size: 16px;
+    }
+    .kpi-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi-num { font-size: 26px; font-weight: 800; line-height: 1; margin-top: 4px; }
+    .kpi-chev { font-size: 20px; opacity: 0.85; font-weight: 700; }
+
+    /* Dark Revenue Banner */
+    .revenue-banner {
+      width: 100%; border: none; border-radius: 20px; padding: 18px 20px;
+      margin-bottom: 14px; color: #fff; cursor: pointer; text-align: left;
+      background: linear-gradient(135deg, #0c1424 0%, #172540 100%);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      box-shadow: 0 10px 24px rgba(12, 20, 36, 0.18);
+    }
+    .revenue-banner.selected { outline: 3px solid #60a5fa; outline-offset: 1px; }
+    .rev-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .rev-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .rev-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+    .delta-pill {
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35);
+    }
+    .delta-pill.down {
+      background: rgba(248, 113, 113, 0.18); color: #fca5a5; border-color: rgba(248, 113, 113, 0.35);
+    }
+
+    /* Split Preview Row */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .preview-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 10px; border-radius: 12px; background: var(--surface-soft);
+      border: 1px solid var(--border); margin-bottom: 8px; font-size: 13px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex: 0 0 auto; }
+    .top-shop-card {
+      width: 100%; border: 1px solid var(--border); background: #f8fbff;
+      border-radius: 15px; padding: 14px; text-align: left; cursor: pointer;
+    }
+    .top-shop-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); text-align: center;
+    }
+    .top-shop-stats b { display: block; font-size: 15px; color: var(--blue-deep); }
+    .top-shop-stats span { font-size: 11px; color: var(--muted); }
+
+    /* Quick Actions */
+    .quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .quick-btn {
+      background: var(--surface-soft); color: var(--text); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 10px; font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+    }
+    .quick-btn:hover { border-color: #93c5fd; background: #e8f1fc; }
+
+    /* Controls */
     input, select {
-      width: 100%;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 12px;
-      border-radius: 12px;
-      font-size: 14px;
-      margin-bottom: 10px;
+      width: 100%; background: #f8fafc; border: 1px solid var(--border); color: var(--text);
+      padding: 11px 12px; border-radius: 12px; font-size: 15px; margin-bottom: 10px;
     }
     input:focus, select:focus { outline: 2px solid rgba(29, 111, 232, 0.25); border-color: var(--blue); }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     button {
       background: linear-gradient(135deg, var(--blue-deep), var(--blue));
-      color: #ffffff;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+      color: #fff; border: none; padding: 10px 14px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
     }
-    button.secondary {
-      background: var(--surface-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    button.danger {
-      background: var(--red-bg);
-      color: var(--red-text);
-      border: 1px solid #fecaca;
-    }
+    button.secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: var(--red-bg); color: var(--red-text); border: 1px solid #fecaca; }
     button.x-del {
-      padding: 2px 8px;
-      border-radius: 8px;
-      font-size: 13px;
-      line-height: 1.2;
-      font-weight: 800;
-      background: var(--red-bg);
-      color: var(--red-text);
-      border: 1px solid #fca5a5;
+      padding: 3px 9px; border-radius: 8px; font-size: 13px; font-weight: 800;
+      background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5;
     }
     .menu-btn {
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      border-radius: 12px;
+      width: 44px; height: 44px; padding: 0; flex: 0 0 auto;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 20px; border-radius: 13px;
     }
+
     .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
     }
     .badge.active, .badge.completed { background: var(--green-bg); color: var(--green-text); }
     .badge.confirmed { background: var(--sky-bg); color: var(--sky-text); }
@@ -153,97 +232,70 @@
     .badge.cancelled, .badge.inactive, .badge.deleted { background: var(--red-bg); color: var(--red-text); }
     .badge.owner { background: var(--sky-bg); color: var(--sky-text); }
     .badge.barber { background: #e2e8f0; color: #334155; }
+
     .list-item {
-      background: #f8fbff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+      background: #f8fbff; border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
     }
     .msg { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: none; }
     .msg.ok { display: block; background: var(--green-bg); color: var(--green-text); border: 1px solid #86efac; }
     .msg.err { display: block; background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5; }
     .hidden { display: none !important; }
+
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
     .tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
-    .tab.active { background: linear-gradient(135deg, var(--blue-deep), var(--blue)); color: #ffffff; border-color: transparent; }
+    .tab.active { background: linear-gradient(135deg, var(--blue-deep), var(--blue)); color: #fff; border-color: transparent; }
     code { background: var(--surface-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; color: var(--blue-deep); border: 1px solid var(--border); }
 
+    /* Drawer */
     .drawer-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      z-index: 90;
-      touch-action: none;
-      overscroll-behavior: none;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      z-index: 90; touch-action: none; overscroll-behavior: none;
     }
     .drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      width: min(370px, 92vw);
-      height: 100dvh;
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      z-index: 100;
-      padding: 18px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      -webkit-overflow-scrolling: touch;
+      position: fixed; top: 0; right: 0; width: min(380px, 92vw); height: 100dvh;
+      background: var(--surface); border-left: 1px solid var(--border); z-index: 100;
+      padding: calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+      overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
       box-shadow: -10px 0 30px rgba(15, 23, 42, 0.14);
     }
     .drawer-item {
-      width: 100%;
-      text-align: left;
-      margin-bottom: 8px;
-      background: var(--surface-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
+      width: 100%; text-align: left; margin-bottom: 8px;
+      background: var(--surface-soft); color: var(--text); border: 1px solid var(--border);
     }
+    .drawer-item.on { background: var(--blue-deep); color: #fff; border-color: transparent; }
+
     .qr-card-inner {
-      background: #f8fbff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      margin-top: 8px;
+      background: #f8fbff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 8px;
     }
     .qr-card-inner canvas, .qr-card-inner img {
-      width: 204px;
-      height: 204px;
-      background: #ffffff;
-      padding: 10px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      display: block;
+      width: 204px; height: 204px; background: #fff; padding: 10px;
+      border-radius: 12px; border: 1px solid var(--border); display: block;
     }
-    .qr-dest-label {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-      text-align: center;
-    }
-    .qr-dest-url {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      word-break: break-all;
-      line-height: 1.4;
+    .qr-dest-label { font-size: 13px; font-weight: 700; color: var(--text); text-align: center; }
+    .qr-dest-url { font-size: 12px; color: var(--muted); text-align: center; word-break: break-all; line-height: 1.4; }
+
+    @media (max-width: 720px) {
+      .hero-content { max-width: 100%; }
+      .hero-art { display: none; }
+      .preview-grid { grid-template-columns: 1fr; }
+      .quick-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="card row between">
-      <div>
-        <h1>Atlas Service Manager</h1>
-        <div class="muted">Platform Super-Admin Console</div>
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">A</div>
+        <div>
+          <h1>Atlas Service Manager</h1>
+          <div class="muted">Platform Super-Admin Console</div>
+        </div>
       </div>
       <button id="menuToggleBtn" class="menu-btn secondary hidden" aria-label="Open menu" onclick="toggleDrawer(true)">☰</button>
-    </div>
+    </header>
 
     <div id="statusMsg" class="msg"></div>
 
@@ -251,62 +303,140 @@
       <h2>Super-Admin Sign In</h2>
       <p class="muted" style="margin-top:0;">Sign in with your Supabase Auth <code>platform_admin</code> account.</p>
       <label for="loginEmail">Email</label>
-      <input id="loginEmail" type="email" placeholder="Mthokozisizungu643@gmail.com" />
+      <input id="loginEmail" type="email" placeholder="owner@atlas.co.za" />
       <label for="loginPassword">Password</label>
       <input id="loginPassword" type="password" placeholder="Enter your password" />
       <button style="width:100%;" onclick="signIn()">Sign In</button>
     </div>
 
-    <div id="appView" class="hidden">
-      <div class="kpi-stack">
-        <button id="kpiBtn-clients" class="kpi-btn k-clients selected" onclick="openMetric('clients')">
-          <div>
-            <div class="kpi-title">Client Shops</div>
-            <div class="kpi-sub">Tap to view active client list &amp; slugs</div>
+    <main id="appView" class="hidden">
+      <!-- Today's Overview Hero -->
+      <section class="hero-overview" aria-label="Today's Overview">
+        <div class="hero-content">
+          <h2 style="font-size:21px; margin-bottom:2px;">Today's Overview</h2>
+          <div class="hero-eyebrow">Across all barber shops · <span id="todayLabel"></span></div>
+          <div class="hero-metrics">
+            <div class="hero-metric">
+              <div class="hero-icon" aria-hidden="true">📅</div>
+              <div>
+                <div id="todayBookingsNum" class="hero-num">0</div>
+                <div class="hero-lbl">Today's Bookings</div>
+              </div>
+            </div>
+            <div class="hero-metric">
+              <div class="hero-icon" aria-hidden="true">🪙</div>
+              <div>
+                <div id="todayRevenueNum" class="hero-num">R0</div>
+                <div class="hero-lbl">Today's Revenue</div>
+              </div>
+            </div>
           </div>
-          <div id="kpiShops" class="kpi-num">0</div>
+        </div>
+        <svg class="hero-art" viewBox="0 0 180 160" fill="none" aria-hidden="true">
+          <rect x="114" y="18" width="26" height="96" rx="13" fill="#ffffff" fill-opacity="0.18" />
+          <path d="M114 38L140 54M114 60L140 76M114 82L140 98" stroke="#ef4444" stroke-width="6" stroke-opacity="0.65" />
+          <rect x="109" y="12" width="36" height="10" rx="5" fill="#ffffff" fill-opacity="0.35" />
+          <rect x="109" y="112" width="36" height="10" rx="5" fill="#ffffff" fill-opacity="0.35" />
+          <path d="M40 132H106M73 102V132M52 72H94L88 104H58L52 72Z" stroke="#ffffff" stroke-opacity="0.38" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </section>
+
+      <!-- 2x2 KPI Tiles -->
+      <section class="kpi-grid" aria-label="Platform metrics">
+        <button id="kpiBtn-clients" class="kpi-tile k-clients selected" onclick="openMetric('clients')">
+          <div class="kpi-left">
+            <div class="kpi-badge-ico" aria-hidden="true">🏪</div>
+            <div>
+              <div class="kpi-title">Client Shops</div>
+              <div id="kpiShops" class="kpi-num">0</div>
+            </div>
+          </div>
+          <div class="kpi-chev" aria-hidden="true">›</div>
         </button>
 
-        <button id="kpiBtn-members" class="kpi-btn k-members" onclick="openMetric('members')">
-          <div>
-            <div class="kpi-title">Team Members</div>
-            <div class="kpi-sub">Tap to view registered owners &amp; barbers</div>
+        <button id="kpiBtn-members" class="kpi-tile k-members" onclick="openMetric('members')">
+          <div class="kpi-left">
+            <div class="kpi-badge-ico" aria-hidden="true">👥</div>
+            <div>
+              <div class="kpi-title">Team Members</div>
+              <div id="kpiMembers" class="kpi-num">0</div>
+            </div>
           </div>
-          <div id="kpiMembers" class="kpi-num">0</div>
+          <div class="kpi-chev" aria-hidden="true">›</div>
         </button>
 
-        <button id="kpiBtn-appointments" class="kpi-btn k-appts" onclick="openMetric('appointments')">
-          <div>
-            <div class="kpi-title">Appointments</div>
-            <div class="kpi-sub">Tap to view all cross-client bookings</div>
+        <button id="kpiBtn-appointments" class="kpi-tile k-appts" onclick="openMetric('appointments')">
+          <div class="kpi-left">
+            <div class="kpi-badge-ico" aria-hidden="true">🗓️</div>
+            <div>
+              <div class="kpi-title">Appointments</div>
+              <div id="kpiAppts" class="kpi-num">0</div>
+            </div>
           </div>
-          <div id="kpiAppts" class="kpi-num">0</div>
+          <div class="kpi-chev" aria-hidden="true">›</div>
         </button>
 
-        <button id="kpiBtn-customers" class="kpi-btn k-customers" onclick="openMetric('customers')">
-          <div>
-            <div class="kpi-title">Customers</div>
-            <div class="kpi-sub">Tap to view customer names, phones &amp; emails</div>
+        <button id="kpiBtn-customers" class="kpi-tile k-customers" onclick="openMetric('customers')">
+          <div class="kpi-left">
+            <div class="kpi-badge-ico" aria-hidden="true">👤</div>
+            <div>
+              <div class="kpi-title">Customers</div>
+              <div id="kpiCustomers" class="kpi-num">0</div>
+            </div>
           </div>
-          <div id="kpiCustomers" class="kpi-num">0</div>
+          <div class="kpi-chev" aria-hidden="true">›</div>
         </button>
+      </section>
 
-        <button id="kpiBtn-revenue" class="kpi-btn k-revenue" onclick="openMetric('revenue')">
+      <!-- Dark Weekly Revenue Card -->
+      <button id="kpiBtn-revenue" class="revenue-banner" onclick="openMetric('revenue')">
+        <div class="kpi-left">
+          <div class="kpi-badge-ico" style="width:42px;height:42px;font-size:19px;" aria-hidden="true">🪙</div>
           <div>
-            <div class="kpi-title">Paid Revenue</div>
-            <div class="kpi-sub">Tap to view paid revenue breakdown by shop</div>
+            <div style="font-size:16px;font-weight:700;">Paid Revenue</div>
+            <div class="rev-sub">All shops · Rolling 7 days (vs prior 7d)</div>
           </div>
-          <div id="kpiRevenue" class="kpi-num">R0</div>
-        </button>
-      </div>
+        </div>
+        <div class="rev-right">
+          <div id="kpiRevenue" class="rev-amount">R0</div>
+          <span id="revenueDelta" class="delta-pill">0%</span>
+        </div>
+      </button>
 
-      <div class="tabs">
+      <!-- Today's Appointments & Top Shop -->
+      <section class="preview-grid">
+        <div class="card" style="margin-bottom:0;">
+          <div class="row between" style="margin-bottom:10px;">
+            <h2 style="margin:0;">📅 Today's Appointments</h2>
+            <button class="secondary" style="padding:5px 10px;font-size:12px;" onclick="openMetric('appointments')">View All ›</button>
+          </div>
+          <div id="todayApptsList"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:0;">
+          <h2 style="margin-bottom:10px;">🏆 Top Shop</h2>
+          <div id="topShopCard"></div>
+        </div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="card" style="margin-top:14px;">
+        <h2 style="margin-bottom:10px;">⚡ Quick Actions</h2>
+        <div class="quick-grid">
+          <button class="quick-btn" onclick="openAddShopDrawer()">🏪 Add Shop</button>
+          <button class="quick-btn" onclick="openMetric('members'); focusMemberForm();">➕ Add Team Member</button>
+          <button class="quick-btn" onclick="openMetric('revenue')">📊 View Reports</button>
+        </div>
+      </section>
+
+      <!-- Workspace Tabs -->
+      <nav class="tabs" aria-label="Admin sections">
         <button id="tabBtn-clients" class="tab active" onclick="switchTab('clients', this)">Clients</button>
         <button id="tabBtn-members" class="tab" onclick="switchTab('members', this)">Owners &amp; Barbers</button>
         <button id="tabBtn-appointments" class="tab" onclick="switchTab('appointments', this)">All Bookings</button>
         <button id="tabBtn-customers" class="tab" onclick="switchTab('customers', this)">Customers</button>
         <button id="tabBtn-revenue" class="tab" onclick="switchTab('revenue', this)">Revenue</button>
-      </div>
+      </nav>
 
       <div id="tab-clients">
         <div class="card">
@@ -322,7 +452,7 @@
       </div>
 
       <div id="tab-members" class="hidden">
-        <div class="card">
+        <div id="addMemberCard" class="card">
           <h2>Assign Shop Owner or Barber</h2>
           <p class="muted" style="margin-top:0;">Normally you only need to add the <strong>Shop Owner</strong> here; owners can manage their own shop later.</p>
           <label for="memberBusiness">Client Shop</label>
@@ -378,15 +508,19 @@
       <div id="tab-revenue" class="hidden">
         <div class="card">
           <div class="row between" style="margin-bottom:10px;">
-            <h2 style="margin:0;">Paid Revenue Breakdown</h2>
+            <div>
+              <h2 style="margin:0;">Paid Revenue Breakdown</h2>
+              <div class="muted" id="revenueSummaryNote"></div>
+            </div>
             <button class="secondary" onclick="loadAll()">Refresh</button>
           </div>
           <div id="revenueList"></div>
         </div>
       </div>
-    </div>
+    </main>
   </div>
 
+  <!-- Slide-out Admin Drawer -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="toggleDrawer(false)"></div>
   <aside id="drawerMenu" class="drawer hidden" aria-label="Admin menu">
     <div class="row between" style="margin-bottom:14px;">
@@ -400,14 +534,14 @@
       <button class="danger" style="width:100%;" onclick="signOut()">Sign Out</button>
     </div>
 
-    <button class="drawer-item" onclick="drawerJump('clients')">Client Shops</button>
-    <button class="drawer-item" onclick="drawerJump('members')">Owners &amp; Barbers</button>
-    <button class="drawer-item" onclick="drawerJump('appointments')">All Bookings</button>
-    <button class="drawer-item" onclick="drawerJump('customers')">Customers</button>
-    <button class="drawer-item" onclick="drawerJump('revenue')">Revenue</button>
+    <button class="drawer-item on" data-nav="clients" onclick="drawerJump('clients')">Client Shops</button>
+    <button class="drawer-item" data-nav="members" onclick="drawerJump('members')">Owners &amp; Barbers</button>
+    <button class="drawer-item" data-nav="appointments" onclick="drawerJump('appointments')">All Bookings</button>
+    <button class="drawer-item" data-nav="customers" onclick="drawerJump('customers')">Customers</button>
+    <button class="drawer-item" data-nav="revenue" onclick="drawerJump('revenue')">Revenue</button>
     <button class="drawer-item" onclick="focusDrawerQr()">QR Code</button>
 
-    <div class="card" style="margin-top:12px;">
+    <div id="drawerAddShopCard" class="card" style="margin-top:12px;">
       <h2>Register New Client Shop</h2>
       <label for="shopName">Shop Name</label>
       <input id="shopName" type="text" placeholder="e.g. Fresh Fades Hair" oninput="autoSlug()" />
@@ -425,7 +559,7 @@
       <select id="qrShopSelect" onchange="syncQrSlugFromSelect()"></select>
       <label for="qrSlugInput">QR Shop Slug</label>
       <div class="row" style="margin-bottom:8px;">
-        <input id="qrSlugInput" type="text" placeholder="e.g. holiday-season-s-barber" style="margin-bottom:0; flex:1;" />
+        <input id="qrSlugInput" type="text" placeholder="e.g. holiday-seasons-barbershop" style="margin-bottom:0; flex:1;" />
         <button class="secondary" onclick="renderQrForSlug()">Load</button>
       </div>
 
@@ -482,6 +616,14 @@
       return a.status === "completed" && a.payment_status === "paid";
     }
 
+    function todayIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
     function toggleDrawer(open) {
       const backdrop = document.getElementById("drawerBackdrop");
       const drawer = document.getElementById("drawerMenu");
@@ -494,9 +636,7 @@
         backdrop.classList.remove("hidden");
         drawer.classList.remove("hidden");
         drawer.scrollTop = 0;
-        if (businesses.length) {
-          syncQrSlugFromSelect();
-        }
+        if (businesses.length) syncQrSlugFromSelect();
       } else if (!open && isCurrentlyOpen) {
         backdrop.classList.add("hidden");
         drawer.classList.add("hidden");
@@ -511,10 +651,21 @@
       openMetric(tabName);
     }
 
+    function openAddShopDrawer() {
+      toggleDrawer(true);
+      const card = document.getElementById("drawerAddShopCard");
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      setTimeout(() => document.getElementById("shopName")?.focus(), 180);
+    }
+
     function focusDrawerQr() {
       toggleDrawer(true);
       const card = document.getElementById("drawerQrCard");
       if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function focusMemberForm() {
+      setTimeout(() => document.getElementById("memberName")?.focus(), 180);
     }
 
     function autoSlug() {
@@ -529,10 +680,11 @@
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
         const tabBtn = document.getElementById("tabBtn-" + t);
         if (tabBtn) tabBtn.classList.toggle("active", t === name);
+        const kpiBtn = document.getElementById("kpiBtn-" + t);
+        if (kpiBtn) kpiBtn.classList.toggle("selected", t === name);
       });
-      ["clients", "members", "appointments", "customers", "revenue"].forEach(k => {
-        const kpiBtn = document.getElementById("kpiBtn-" + k);
-        if (kpiBtn) kpiBtn.classList.toggle("selected", k === name);
+      document.querySelectorAll(".drawer-item[data-nav]").forEach(d => {
+        d.classList.toggle("on", d.dataset.nav === name);
       });
       if (btn) {
         document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
@@ -547,7 +699,7 @@
     }
 
     function buildBookUrl(slug) {
-      const base = window.location.origin + window.location.pathname.replace(/admin\.html$/i, "book.html");
+      const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, "book.html");
       return `${base}?shop=${encodeURIComponent(slug)}`;
     }
 
@@ -622,14 +774,11 @@
       const slug = document.getElementById("qrSlugInput").value.trim() || "shop";
       const link = document.createElement("a");
       link.download = `${slug}-qr.png`;
-
       if (qrMode === "canvas") {
-        const canvas = document.getElementById("qrCanvas");
-        link.href = canvas.toDataURL("image/png");
+        link.href = document.getElementById("qrCanvas").toDataURL("image/png");
         link.click();
         return;
       }
-
       const img = document.getElementById("qrImg");
       if (img && img.src) {
         link.href = img.src;
@@ -679,7 +828,6 @@
       const email = document.getElementById("loginEmail").value.trim();
       const password = document.getElementById("loginPassword").value;
       if (!email || !password) return showMsg("Enter both email and password.", true);
-
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return showMsg(error.message, true);
       await checkSession();
@@ -714,6 +862,7 @@
       appointments = aRes.data || [];
       customers = cRes.error ? [] : (cRes.data || []);
 
+      renderOverview();
       renderKPIs();
       renderClients();
       renderQrSelector();
@@ -723,15 +872,90 @@
       renderRevenue();
     }
 
+    function renderOverview() {
+      const today = todayIsoDate();
+      document.getElementById("todayLabel").textContent = today;
+
+      const activeToday = appointments.filter(a => a.date === today && !a.deleted_by_staff && a.status !== "cancelled");
+      const paidToday = activeToday.filter(isPaidCompleted);
+      document.getElementById("todayBookingsNum").textContent = activeToday.length;
+      document.getElementById("todayRevenueNum").textContent = "R" + paidToday.reduce((s, a) => s + Number(a.price || 0), 0).toFixed(0);
+
+      const apptsBox = document.getElementById("todayApptsList");
+      const preview = activeToday.slice(0, 3);
+      apptsBox.innerHTML = preview.length
+        ? preview.map(a => `
+            <div class="preview-row">
+              <div class="row" style="gap:8px;min-width:0;">
+                <span class="dot"></span>
+                <strong>${escapeHtml(String(a.start_time || "").slice(0, 5))}</strong>
+                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(a.customer_name)}</span>
+              </div>
+              <span class="muted" style="white-space:nowrap;">${escapeHtml(a.service_name)}</span>
+            </div>
+          `).join("")
+        : `<div class="muted">No active bookings scheduled for today.</div>`;
+
+      const topBox = document.getElementById("topShopCard");
+      if (!businesses.length) {
+        topBox.innerHTML = `<div class="muted">No active shops yet.</div>`;
+        return;
+      }
+
+      const ranked = businesses.map(b => {
+        const shopAppts = appointments.filter(a => a.business_id === b.id);
+        const shopStaff = members.filter(m => m.business_id === b.id && m.role !== "platform_admin").length;
+        const paidRev = shopAppts.filter(isPaidCompleted).reduce((s, a) => s + Number(a.price || 0), 0);
+        return { b, count: shopAppts.length, staff: shopStaff, paidRev };
+      }).sort((x, y) => y.paidRev - x.paidRev || y.count - x.count);
+
+      const top = ranked[0];
+      topBox.innerHTML = `
+        <button class="top-shop-card" onclick="openMetric('clients')">
+          <div class="row between">
+            <div>
+              <strong style="font-size:15px;">${escapeHtml(top.b.name)}</strong>
+              <div class="muted" style="margin-top:4px;"><span class="badge ${escapeHtml(top.b.status)}">${escapeHtml(top.b.status)}</span></div>
+            </div>
+            <span class="kpi-chev" style="color:var(--muted);">›</span>
+          </div>
+          <div class="top-shop-stats">
+            <div><b>${top.staff}</b><span>Staff</span></div>
+            <div><b>${top.count}</b><span>Bookings</span></div>
+            <div><b>R${top.paidRev.toFixed(0)}</b><span>Revenue</span></div>
+          </div>
+        </button>
+      `;
+    }
+
     function renderKPIs() {
       document.getElementById("kpiShops").textContent = businesses.length;
       document.getElementById("kpiMembers").textContent = members.filter(m => m.role !== "platform_admin").length;
       document.getElementById("kpiAppts").textContent = appointments.length;
       document.getElementById("kpiCustomers").textContent = customers.length;
-      const rev = appointments
-        .filter(isPaidCompleted)
-        .reduce((sum, a) => sum + Number(a.price || 0), 0);
-      document.getElementById("kpiRevenue").textContent = "R" + rev.toFixed(0);
+
+      const now = new Date();
+      const dayMs = 86400000;
+      const d7 = new Date(now.getTime() - 7 * dayMs).toISOString().slice(0, 10);
+      const d14 = new Date(now.getTime() - 14 * dayMs).toISOString().slice(0, 10);
+
+      const paidAll = appointments.filter(isPaidCompleted);
+      const totalRev = paidAll.reduce((sum, a) => sum + Number(a.price || 0), 0);
+      const cur7 = paidAll.filter(a => a.date >= d7).reduce((s, a) => s + Number(a.price || 0), 0);
+      const prev7 = paidAll.filter(a => a.date >= d14 && a.date < d7).reduce((s, a) => s + Number(a.price || 0), 0);
+
+      document.getElementById("kpiRevenue").textContent = "R" + totalRev.toFixed(0);
+      const deltaEl = document.getElementById("revenueDelta");
+      if (prev7 === 0) {
+        deltaEl.textContent = cur7 > 0 ? "↑ New 7d" : "0%";
+        deltaEl.className = "delta-pill";
+      } else {
+        const pct = Math.round(((cur7 - prev7) / prev7) * 100);
+        deltaEl.textContent = (pct >= 0 ? `↑ +${pct}%` : `↓ ${pct}%`);
+        deltaEl.className = pct >= 0 ? "delta-pill" : "delta-pill down";
+      }
+      document.getElementById("revenueSummaryNote").textContent =
+        `Total all-time paid: R${totalRev.toFixed(0)} · Last 7d: R${cur7.toFixed(0)} · Prior 7d: R${prev7.toFixed(0)}`;
     }
 
     function renderClients() {
@@ -938,13 +1162,8 @@
       }
 
       const { error } = await sb.from("business_members").insert([{
-        business_id,
-        role,
-        name,
-        email,
-        phone: phone || null,
-        chair: chair || null,
-        is_active: true
+        business_id, role, name, email,
+        phone: phone || null, chair: chair || null, is_active: true
       }]);
 
       if (error) return showMsg(error.message, true);
@@ -959,12 +1178,9 @@
 
     async function deleteMember(id, name) {
       clearMsg();
-      const ok = confirm(`Remove "${name}" from registered owners & staff?`);
-      if (!ok) return;
-
+      if (!confirm(`Remove "${name}" from registered owners & staff?`)) return;
       const { error } = await sb.from("business_members").delete().eq("id", id);
       if (error) return showMsg("Could not delete member: " + error.message, true);
-
       showMsg(`Removed ${name}.`);
       await loadAll();
     }
@@ -975,12 +1191,9 @@
       if (!target || !target.deleted_by_staff) {
         return showMsg("Permanent delete is only allowed after staff marks the booking as deleted.", true);
       }
-      const ok = confirm(`Permanently delete booking for "${customerName}"? This cannot be undone.`);
-      if (!ok) return;
-
+      if (!confirm(`Permanently delete booking for "${customerName}"? This cannot be undone.`)) return;
       const { error } = await sb.from("appointments").delete().eq("id", id);
       if (error) return showMsg("Could not permanently delete appointment: " + error.message, true);
-
       showMsg(`Permanently deleted booking for ${customerName}.`);
       await loadAll();
     }
@@ -990,17 +1203,13 @@
       if (qrBtn) {
         toggleDrawer(true);
         renderQrForSlug(qrBtn.dataset.slug);
-        const card = document.getElementById("drawerQrCard");
-        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("drawerQrCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
-
       const bizBtn = e.target.closest(".del-biz-btn");
       if (bizBtn) return deleteBusiness(bizBtn.dataset.id, bizBtn.dataset.name, bizBtn.dataset.slug);
-
       const memBtn = e.target.closest(".del-member-btn");
       if (memBtn) return deleteMember(memBtn.dataset.id, memBtn.dataset.name);
-
       const apptBtn = e.target.closest(".del-appt-btn");
       if (apptBtn) return deleteAppointmentPermanent(apptBtn.dataset.id, apptBtn.dataset.customer);
     });
