@@ -45,7 +45,7 @@
     .brand-lockup { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand-mark {
       width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto;
-      background: #f8fafc; border: 1px solid var(--border);
+      background: #ffffff; border: 1px solid var(--border);
       display: grid; place-items: center; padding: 5px;
       box-shadow: 0 4px 12px rgba(11, 60, 140, 0.12);
     }
@@ -266,22 +266,25 @@
     <header class="topbar">
       <div class="brand-lockup">
         <div class="brand-mark" aria-hidden="true">
-          <!-- Pace Anchor geometric chevron mark -->
+          <!-- Pace Anchor 3D chevron mark (top, left, bottom-right) -->
           <svg viewBox="0 0 100 100" fill="none">
-            <defs>
-              <linearGradient id="paBlue1" x1="0" y1="0" x2="100" y2="100">
-                <stop offset="0%" stop-color="#2563eb"/>
-                <stop offset="100%" stop-color="#0b2a5c"/>
-              </linearGradient>
-              <linearGradient id="paBlue2" x1="100" y1="0" x2="0" y2="100">
-                <stop offset="0%" stop-color="#3b82f6"/>
-                <stop offset="100%" stop-color="#102a54"/>
-              </linearGradient>
-            </defs>
-            <path d="M50 8 L64 22 L50 36 L68 54 L58 64 L36 42 Z" fill="url(#paBlue1)" transform="rotate(135 50 32) scale(0.82) translate(10 4)"/>
-            <path d="M44 12 H58 V38 L78 52 L68 62 L44 46 Z" fill="url(#paBlue2)"/>
-            <path d="M12 48 L36 32 L36 48 L22 57 L36 66 L36 80 L12 64 Z" fill="url(#paBlue1)"/>
-            <path d="M52 54 L88 64 L80 78 L58 70 L50 92 L38 86 Z" fill="url(#paBlue2)"/>
+            <!-- Top chevron -->
+            <polygon points="56,6 64,11 38,32 38,47 30,42 30,27" fill="#0f295a"/>
+            <polygon points="56,6 83,24 75,30 56,17 38,32 30,27" fill="#2563eb"/>
+            <polygon points="56,17 75,30 75,45 56,32 38,47 38,32" fill="#173f88"/>
+            <polygon points="75,30 83,24 83,39 75,45" fill="#0b1f45"/>
+
+            <!-- Left chevron -->
+            <polygon points="8,36 16,31 46,50 46,66 38,71 38,55" fill="#0f295a"/>
+            <polygon points="8,36 38,55 38,71 8,52" fill="#2563eb"/>
+            <polygon points="16,31 46,50 38,55 8,36" fill="#3b82f6"/>
+            <polygon points="38,71 46,66 24,80 16,75" fill="#133470"/>
+
+            <!-- Bottom-right chevron -->
+            <polygon points="52,55 60,50 90,69 82,74 52,55" fill="#3b82f6"/>
+            <polygon points="52,55 82,74 82,91 52,72" fill="#1d4ed8"/>
+            <polygon points="52,72 60,67 60,95 52,90" fill="#0b1f45"/>
+            <polygon points="82,74 90,69 90,86 82,91" fill="#133470"/>
           </svg>
         </div>
         <div>
