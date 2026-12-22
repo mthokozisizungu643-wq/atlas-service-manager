@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Atlas Service Manager — Super Admin</title>
+  <title>Pace Anchor Service Manager — Super Admin</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <style>
@@ -31,45 +31,31 @@
     html, body { margin: 0; background: var(--bg); color: var(--text); }
     body { padding: calc(14px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom)); }
     body.drawer-open {
-      position: fixed;
-      left: 0;
-      right: 0;
-      width: 100%;
-      overflow: hidden;
-      touch-action: none;
+      position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; touch-action: none;
     }
     .container { max-width: 960px; margin: 0 auto; }
 
-    /* Top Header */
+    /* Header */
     .topbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 13px 16px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     }
     .brand-lockup { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand-mark {
-      width: 44px; height: 44px; border-radius: 13px; flex: 0 0 auto;
-      background: linear-gradient(155deg, #1d6fe8, #0b3c8c);
-      color: #fff; font-weight: 900; font-size: 22px;
-      display: grid; place-items: center;
-      box-shadow: 0 6px 14px rgba(11, 60, 140, 0.25);
+      width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto;
+      background: #f8fafc; border: 1px solid var(--border);
+      display: grid; place-items: center; padding: 5px;
+      box-shadow: 0 4px 12px rgba(11, 60, 140, 0.12);
     }
-    .topbar h1 { margin: 0; font-size: 19px; letter-spacing: -0.02em; }
-    .topbar .muted { font-size: 12.5px; }
+    .brand-mark svg { width: 100%; height: 100%; display: block; }
+    .topbar h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; line-height: 1.15; }
+    .topbar .muted { font-size: 12px; }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; margin-bottom: 14px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
     h1, h2, h3 { margin: 0 0 8px 0; }
@@ -79,36 +65,27 @@
     .between { justify-content: space-between; }
 
     .pill {
-      background: var(--surface-soft);
-      color: var(--blue-deep);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      word-break: break-all;
+      background: var(--surface-soft); color: var(--blue-deep); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; word-break: break-all;
     }
 
-    /* Hero Overview Banner */
+    /* Hero Overview */
     .hero-overview {
-      position: relative;
-      overflow: hidden;
-      border-radius: 22px;
-      padding: 20px;
-      margin-bottom: 14px;
+      position: relative; overflow: hidden; border-radius: 22px; padding: 20px; margin-bottom: 14px;
       color: #ffffff;
       background: linear-gradient(125deg, #0b3c8c 0%, #1659cf 56%, #1e40af 100%);
       box-shadow: 0 12px 28px rgba(11, 60, 140, 0.24);
     }
     .hero-content { position: relative; z-index: 2; max-width: 72%; }
-    .hero-eyebrow { font-size: 12px; opacity: 0.85; font-weight: 600; margin-bottom: 12px; }
+    .hero-eyebrow { font-size: 12px; opacity: 0.85; font-weight: 600; margin-bottom: 14px; }
     .hero-metrics { display: flex; gap: 26px; flex-wrap: wrap; }
     .hero-metric { display: flex; align-items: center; gap: 11px; }
     .hero-icon {
-      width: 40px; height: 40px; border-radius: 12px;
+      width: 42px; height: 42px; border-radius: 12px; flex: 0 0 auto;
       background: rgba(255, 255, 255, 0.16);
-      display: grid; place-items: center; font-size: 18px;
+      display: grid; place-items: center;
     }
+    .hero-icon svg { width: 22px; height: 22px; }
     .hero-num { font-size: 26px; font-weight: 800; line-height: 1.05; }
     .hero-lbl { font-size: 12px; opacity: 0.88; margin-top: 2px; }
     .hero-art {
@@ -116,34 +93,32 @@
       width: 175px; height: 155px; opacity: 0.92; pointer-events: none; z-index: 1;
     }
 
-    /* 2-column KPI Grid */
+    /* 2x2 KPI Grid */
     .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px; margin-bottom: 14px;
     }
     .kpi-tile {
       width: 100%; border: none; border-radius: 18px; padding: 16px;
       color: #fff; text-align: left; cursor: pointer;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      transition: transform 0.12s ease;
     }
     .kpi-tile:active { transform: scale(0.985); }
-    .kpi-tile.selected { outline: 3px solid #93c5fd; outline-offset: 1px; }
     .kpi-tile.k-clients { background: linear-gradient(135deg, #1659cf, #2563eb); }
     .kpi-tile.k-members { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
     .kpi-tile.k-appts { background: linear-gradient(135deg, #0b4ea2, #1d6fe8); }
     .kpi-tile.k-customers { background: linear-gradient(135deg, #1d4ed8, #0284c7); }
     .kpi-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .kpi-badge-ico {
-      width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto;
-      background: rgba(255, 255, 255, 0.18); display: grid; place-items: center; font-size: 16px;
+      width: 38px; height: 38px; border-radius: 11px; flex: 0 0 auto;
+      background: rgba(255, 255, 255, 0.18); display: grid; place-items: center;
     }
+    .kpi-badge-ico svg { width: 20px; height: 20px; }
     .kpi-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kpi-num { font-size: 26px; font-weight: 800; line-height: 1; margin-top: 4px; }
-    .kpi-chev { font-size: 20px; opacity: 0.85; font-weight: 700; }
+    .kpi-chev { font-size: 22px; opacity: 0.85; font-weight: 700; line-height: 1; }
 
     /* Dark Revenue Banner */
     .revenue-banner {
@@ -153,7 +128,6 @@
       display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
       box-shadow: 0 10px 24px rgba(12, 20, 36, 0.18);
     }
-    .revenue-banner.selected { outline: 3px solid #60a5fa; outline-offset: 1px; }
     .rev-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
     .rev-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .rev-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
@@ -165,13 +139,8 @@
       background: rgba(248, 113, 113, 0.18); color: #fca5a5; border-color: rgba(248, 113, 113, 0.35);
     }
 
-    /* Split Preview Row */
-    .preview-grid {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 12px;
-      margin-bottom: 14px;
-    }
+    /* Preview Grid */
+    .preview-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-bottom: 14px; }
     .preview-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
       padding: 9px 10px; border-radius: 12px; background: var(--surface-soft);
@@ -194,11 +163,12 @@
     .quick-btn {
       background: var(--surface-soft); color: var(--text); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px 10px; font-size: 13px; font-weight: 700;
-      display: flex; align-items: center; justify-content: center; gap: 7px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
     }
+    .quick-btn svg { width: 17px; height: 17px; color: var(--blue-deep); flex: 0 0 auto; }
     .quick-btn:hover { border-color: #93c5fd; background: #e8f1fc; }
 
-    /* Controls */
+    /* Inputs & Buttons */
     input, select {
       width: 100%; background: #f8fafc; border: 1px solid var(--border); color: var(--text);
       padding: 11px 12px; border-radius: 12px; font-size: 15px; margin-bottom: 10px;
@@ -222,6 +192,17 @@
       font-size: 20px; border-radius: 13px;
     }
 
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-bottom: 12px; padding: 8px 13px; font-size: 13px;
+    }
+    .title-ico { display: inline-flex; align-items: center; gap: 8px; }
+    .title-ico svg { width: 18px; height: 18px; color: var(--blue-deep); }
+
     .badge {
       display: inline-block; padding: 3px 9px; border-radius: 999px;
       font-size: 11px; font-weight: 700; text-transform: uppercase;
@@ -241,10 +222,6 @@
     .msg.ok { display: block; background: var(--green-bg); color: var(--green-text); border: 1px solid #86efac; }
     .msg.err { display: block; background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5; }
     .hidden { display: none !important; }
-
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
-    .tab { background: var(--surface); border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
-    .tab.active { background: linear-gradient(135deg, var(--blue-deep), var(--blue)); color: #fff; border-color: transparent; }
     code { background: var(--surface-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; color: var(--blue-deep); border: 1px solid var(--border); }
 
     /* Drawer */
@@ -253,21 +230,21 @@
       z-index: 90; touch-action: none; overscroll-behavior: none;
     }
     .drawer {
-      position: fixed; top: 0; right: 0; width: min(380px, 92vw); height: 100dvh;
+      position: fixed; top: 0; right: 0; width: min(350px, 88vw); height: 100dvh;
       background: var(--surface); border-left: 1px solid var(--border); z-index: 100;
-      padding: calc(18px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
       overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
       box-shadow: -10px 0 30px rgba(15, 23, 42, 0.14);
     }
     .drawer-item {
-      width: 100%; text-align: left; margin-bottom: 8px;
+      width: 100%; text-align: left; margin-bottom: 8px; padding: 13px 14px; font-size: 14.5px;
       background: var(--surface-soft); color: var(--text); border: 1px solid var(--border);
     }
     .drawer-item.on { background: var(--blue-deep); color: #fff; border-color: transparent; }
 
     .qr-card-inner {
       background: #f8fbff; border: 1px solid var(--border); border-radius: 14px;
-      padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 8px;
+      padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 8px;
     }
     .qr-card-inner canvas, .qr-card-inner img {
       width: 204px; height: 204px; background: #fff; padding: 10px;
@@ -288,9 +265,27 @@
   <div class="container">
     <header class="topbar">
       <div class="brand-lockup">
-        <div class="brand-mark" aria-hidden="true">A</div>
+        <div class="brand-mark" aria-hidden="true">
+          <!-- Pace Anchor geometric chevron mark -->
+          <svg viewBox="0 0 100 100" fill="none">
+            <defs>
+              <linearGradient id="paBlue1" x1="0" y1="0" x2="100" y2="100">
+                <stop offset="0%" stop-color="#2563eb"/>
+                <stop offset="100%" stop-color="#0b2a5c"/>
+              </linearGradient>
+              <linearGradient id="paBlue2" x1="100" y1="0" x2="0" y2="100">
+                <stop offset="0%" stop-color="#3b82f6"/>
+                <stop offset="100%" stop-color="#102a54"/>
+              </linearGradient>
+            </defs>
+            <path d="M50 8 L64 22 L50 36 L68 54 L58 64 L36 42 Z" fill="url(#paBlue1)" transform="rotate(135 50 32) scale(0.82) translate(10 4)"/>
+            <path d="M44 12 H58 V38 L78 52 L68 62 L44 46 Z" fill="url(#paBlue2)"/>
+            <path d="M12 48 L36 32 L36 48 L22 57 L36 66 L36 80 L12 64 Z" fill="url(#paBlue1)"/>
+            <path d="M52 54 L88 64 L80 78 L58 70 L50 92 L38 86 Z" fill="url(#paBlue2)"/>
+          </svg>
+        </div>
         <div>
-          <h1>Atlas Service Manager</h1>
+          <h1>Pace Anchor Service Manager</h1>
           <div class="muted">Platform Super-Admin Console</div>
         </div>
       </div>
@@ -303,158 +298,231 @@
       <h2>Super-Admin Sign In</h2>
       <p class="muted" style="margin-top:0;">Sign in with your Supabase Auth <code>platform_admin</code> account.</p>
       <label for="loginEmail">Email</label>
-      <input id="loginEmail" type="email" placeholder="owner@atlas.co.za" />
+      <input id="loginEmail" type="email" placeholder="you@paceanchor.co.za" />
       <label for="loginPassword">Password</label>
       <input id="loginPassword" type="password" placeholder="Enter your password" />
       <button style="width:100%;" onclick="signIn()">Sign In</button>
     </div>
 
     <main id="appView" class="hidden">
-      <!-- Today's Overview Hero -->
-      <section class="hero-overview" aria-label="Today's Overview">
-        <div class="hero-content">
-          <h2 style="font-size:21px; margin-bottom:2px;">Today's Overview</h2>
-          <div class="hero-eyebrow">Across all barber shops · <span id="todayLabel"></span></div>
-          <div class="hero-metrics">
-            <div class="hero-metric">
-              <div class="hero-icon" aria-hidden="true">📅</div>
-              <div>
-                <div id="todayBookingsNum" class="hero-num">0</div>
-                <div class="hero-lbl">Today's Bookings</div>
+      <button id="backBtn" class="secondary back-btn hidden" onclick="go('dashboard')">‹ Back to Dashboard</button>
+
+      <!-- DEDICATED VIEW: DASHBOARD (Ends cleanly at Quick Actions) -->
+      <section id="s-dashboard">
+        <div class="hero-overview" aria-label="Today's Overview">
+          <div class="hero-content">
+            <h2 style="font-size:21px; margin-bottom:2px;">Today's Overview</h2>
+            <div class="hero-eyebrow">Across all barber shops · <span id="todayLabel"></span></div>
+            <div class="hero-metrics">
+              <div class="hero-metric">
+                <div class="hero-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                </div>
+                <div>
+                  <div id="todayBookingsNum" class="hero-num">0</div>
+                  <div class="hero-lbl">Today's Bookings</div>
+                </div>
+              </div>
+              <div class="hero-metric">
+                <div class="hero-icon" aria-hidden="true">
+                  <!-- Crisp Money / Banknote & Dollar Icon -->
+                  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>
+                  </svg>
+                </div>
+                <div>
+                  <div id="todayRevenueNum" class="hero-num">R0</div>
+                  <div class="hero-lbl">Today's Revenue</div>
+                </div>
               </div>
             </div>
-            <div class="hero-metric">
-              <div class="hero-icon" aria-hidden="true">🪙</div>
+          </div>
+          <svg class="hero-art" viewBox="0 0 180 160" fill="none" aria-hidden="true">
+            <rect x="114" y="18" width="26" height="96" rx="13" fill="#ffffff" fill-opacity="0.18" />
+            <path d="M114 38L140 54M114 60L140 76M114 82L140 98" stroke="#ef4444" stroke-width="6" stroke-opacity="0.65" />
+            <rect x="109" y="12" width="36" height="10" rx="5" fill="#ffffff" fill-opacity="0.35" />
+            <rect x="109" y="112" width="36" height="10" rx="5" fill="#ffffff" fill-opacity="0.35" />
+            <path d="M40 132H106M73 102V132M52 72H94L88 104H58L52 72Z" stroke="#ffffff" stroke-opacity="0.38" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <div class="kpi-grid">
+          <button class="kpi-tile k-clients" onclick="go('shops')">
+            <div class="kpi-left">
+              <div class="kpi-badge-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 20v-6h6v6"/>
+                </svg>
+              </div>
               <div>
-                <div id="todayRevenueNum" class="hero-num">R0</div>
-                <div class="hero-lbl">Today's Revenue</div>
+                <div class="kpi-title">Client Shops</div>
+                <div id="kpiShops" class="kpi-num">0</div>
               </div>
             </div>
-          </div>
-        </div>
-        <svg class="hero-art" viewBox="0 0 180 160" fill="none" aria-hidden="true">
-          <rect x="114" y="18" width="26" height="96" rx="13" fill="#ffffff" fill-opacity="0.18" />
-          <path d="M114 38L140 54M114 60L140 76M114 82L140 98" stroke="#ef4444" stroke-width="6" stroke-opacity="0.65" />
-          <rect x="109" y="12" width="36" height="10" rx="5" fill="#ffffff" fill-opacity="0.35" />
-          <rect x="109" y="112" width="36" height="10" rx="5" fill="#ffffff" fill-opacity="0.35" />
-          <path d="M40 132H106M73 102V132M52 72H94L88 104H58L52 72Z" stroke="#ffffff" stroke-opacity="0.38" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-      </section>
+            <div class="kpi-chev">›</div>
+          </button>
 
-      <!-- 2x2 KPI Tiles -->
-      <section class="kpi-grid" aria-label="Platform metrics">
-        <button id="kpiBtn-clients" class="kpi-tile k-clients selected" onclick="openMetric('clients')">
+          <button class="kpi-tile k-members" onclick="go('team')">
+            <div class="kpi-left">
+              <div class="kpi-badge-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+              </div>
+              <div>
+                <div class="kpi-title">Team Members</div>
+                <div id="kpiMembers" class="kpi-num">0</div>
+              </div>
+            </div>
+            <div class="kpi-chev">›</div>
+          </button>
+
+          <button class="kpi-tile k-appts" onclick="go('bookings')">
+            <div class="kpi-left">
+              <div class="kpi-badge-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+              </div>
+              <div>
+                <div class="kpi-title">Appointments</div>
+                <div id="kpiAppts" class="kpi-num">0</div>
+              </div>
+            </div>
+            <div class="kpi-chev">›</div>
+          </button>
+
+          <button class="kpi-tile k-customers" onclick="go('customers')">
+            <div class="kpi-left">
+              <div class="kpi-badge-ico" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+              <div>
+                <div class="kpi-title">Customers</div>
+                <div id="kpiCustomers" class="kpi-num">0</div>
+              </div>
+            </div>
+            <div class="kpi-chev">›</div>
+          </button>
+        </div>
+
+        <button class="revenue-banner" onclick="go('revenue')">
           <div class="kpi-left">
-            <div class="kpi-badge-ico" aria-hidden="true">🏪</div>
+            <div class="kpi-badge-ico" style="width:42px;height:42px;" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
             <div>
-              <div class="kpi-title">Client Shops</div>
-              <div id="kpiShops" class="kpi-num">0</div>
+              <div style="font-size:16px;font-weight:700;">Paid Revenue</div>
+              <div class="rev-sub">All shops · Rolling 7 days (vs prior 7d)</div>
             </div>
           </div>
-          <div class="kpi-chev" aria-hidden="true">›</div>
-        </button>
-
-        <button id="kpiBtn-members" class="kpi-tile k-members" onclick="openMetric('members')">
-          <div class="kpi-left">
-            <div class="kpi-badge-ico" aria-hidden="true">👥</div>
-            <div>
-              <div class="kpi-title">Team Members</div>
-              <div id="kpiMembers" class="kpi-num">0</div>
-            </div>
+          <div class="rev-right">
+            <div id="kpiRevenue" class="rev-amount">R0</div>
+            <span id="revenueDelta" class="delta-pill">0%</span>
           </div>
-          <div class="kpi-chev" aria-hidden="true">›</div>
         </button>
 
-        <button id="kpiBtn-appointments" class="kpi-tile k-appts" onclick="openMetric('appointments')">
-          <div class="kpi-left">
-            <div class="kpi-badge-ico" aria-hidden="true">🗓️</div>
-            <div>
-              <div class="kpi-title">Appointments</div>
-              <div id="kpiAppts" class="kpi-num">0</div>
+        <div class="preview-grid">
+          <div class="card" style="margin-bottom:0;">
+            <div class="row between" style="margin-bottom:10px;">
+              <h2 class="title-ico" style="margin:0;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                Today's Appointments
+              </h2>
+              <button class="secondary" style="padding:5px 10px;font-size:12px;" onclick="go('bookings')">View All ›</button>
             </div>
+            <div id="todayApptsList"></div>
           </div>
-          <div class="kpi-chev" aria-hidden="true">›</div>
-        </button>
 
-        <button id="kpiBtn-customers" class="kpi-tile k-customers" onclick="openMetric('customers')">
-          <div class="kpi-left">
-            <div class="kpi-badge-ico" aria-hidden="true">👤</div>
-            <div>
-              <div class="kpi-title">Customers</div>
-              <div id="kpiCustomers" class="kpi-num">0</div>
-            </div>
-          </div>
-          <div class="kpi-chev" aria-hidden="true">›</div>
-        </button>
-      </section>
-
-      <!-- Dark Weekly Revenue Card -->
-      <button id="kpiBtn-revenue" class="revenue-banner" onclick="openMetric('revenue')">
-        <div class="kpi-left">
-          <div class="kpi-badge-ico" style="width:42px;height:42px;font-size:19px;" aria-hidden="true">🪙</div>
-          <div>
-            <div style="font-size:16px;font-weight:700;">Paid Revenue</div>
-            <div class="rev-sub">All shops · Rolling 7 days (vs prior 7d)</div>
+          <div class="card" style="margin-bottom:0;">
+            <h2 class="title-ico" style="margin-bottom:10px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              Top Shop
+            </h2>
+            <div id="topShopCard"></div>
           </div>
         </div>
-        <div class="rev-right">
-          <div id="kpiRevenue" class="rev-amount">R0</div>
-          <span id="revenueDelta" class="delta-pill">0%</span>
-        </div>
-      </button>
 
-      <!-- Today's Appointments & Top Shop -->
-      <section class="preview-grid">
-        <div class="card" style="margin-bottom:0;">
-          <div class="row between" style="margin-bottom:10px;">
-            <h2 style="margin:0;">📅 Today's Appointments</h2>
-            <button class="secondary" style="padding:5px 10px;font-size:12px;" onclick="openMetric('appointments')">View All ›</button>
+        <div class="card" style="margin-top:14px;">
+          <h2 class="title-ico" style="margin-bottom:10px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Quick Actions
+          </h2>
+          <div class="quick-grid">
+            <button class="quick-btn" onclick="go('addShop')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/></svg>
+              Add Shop
+            </button>
+            <button class="quick-btn" onclick="go('addMember')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+              Add Team Member
+            </button>
+            <button class="quick-btn" onclick="go('revenue')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              View Reports
+            </button>
           </div>
-          <div id="todayApptsList"></div>
-        </div>
-
-        <div class="card" style="margin-bottom:0;">
-          <h2 style="margin-bottom:10px;">🏆 Top Shop</h2>
-          <div id="topShopCard"></div>
         </div>
       </section>
 
-      <!-- Quick Actions -->
-      <section class="card" style="margin-top:14px;">
-        <h2 style="margin-bottom:10px;">⚡ Quick Actions</h2>
-        <div class="quick-grid">
-          <button class="quick-btn" onclick="openAddShopDrawer()">🏪 Add Shop</button>
-          <button class="quick-btn" onclick="openMetric('members'); focusMemberForm();">➕ Add Team Member</button>
-          <button class="quick-btn" onclick="openMetric('revenue')">📊 View Reports</button>
-        </div>
-      </section>
-
-      <!-- Workspace Tabs -->
-      <nav class="tabs" aria-label="Admin sections">
-        <button id="tabBtn-clients" class="tab active" onclick="switchTab('clients', this)">Clients</button>
-        <button id="tabBtn-members" class="tab" onclick="switchTab('members', this)">Owners &amp; Barbers</button>
-        <button id="tabBtn-appointments" class="tab" onclick="switchTab('appointments', this)">All Bookings</button>
-        <button id="tabBtn-customers" class="tab" onclick="switchTab('customers', this)">Customers</button>
-        <button id="tabBtn-revenue" class="tab" onclick="switchTab('revenue', this)">Revenue</button>
-      </nav>
-
-      <div id="tab-clients">
+      <!-- DEDICATED VIEW: CLIENT SHOPS -->
+      <section id="s-shops" class="hidden">
         <div class="card">
-          <div class="row between" style="margin-bottom:10px;">
+          <div class="section-head">
             <div>
-              <h2 style="margin:0;">Active Client Shops</h2>
-              <div class="muted">Need to onboard a shop? Open ☰ Menu → Register New Client Shop.</div>
+              <h2 style="margin:0;">Client Shops</h2>
+              <div class="muted">Active client list, slugs, and quick actions.</div>
             </div>
-            <button class="secondary" onclick="loadAll()">Refresh</button>
+            <div class="row">
+              <button onclick="go('addShop')">+ Add Shop</button>
+              <button class="secondary" onclick="loadAll()">Refresh</button>
+            </div>
           </div>
           <div id="clientsList"></div>
         </div>
-      </div>
+      </section>
 
-      <div id="tab-members" class="hidden">
-        <div id="addMemberCard" class="card">
+      <!-- DEDICATED VIEW: REGISTER NEW CLIENT SHOP -->
+      <section id="s-addShop" class="hidden">
+        <div class="card">
+          <h2>Register New Client Shop</h2>
+          <p class="muted" style="margin-top:0;">Creates a new active client shop and generates its QR booking link slug.</p>
+          <label for="shopName">Shop Name</label>
+          <input id="shopName" type="text" placeholder="e.g. Fresh Fades Hair" oninput="autoSlug()" />
+          <label for="shopSlug">Shop Slug (used for QR booking link)</label>
+          <input id="shopSlug" type="text" placeholder="e.g. fresh-fades-hair" />
+          <button style="width:100%;" onclick="createBusiness()">Add Client Shop</button>
+        </div>
+      </section>
+
+      <!-- DEDICATED VIEW: OWNERS & BARBERS -->
+      <section id="s-team" class="hidden">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 style="margin:0;">Owners &amp; Barbers</h2>
+              <div class="muted">Registered shop owners and staff members.</div>
+            </div>
+            <div class="row">
+              <button onclick="go('addMember')">+ Assign Owner or Barber</button>
+              <button class="secondary" onclick="loadAll()">Refresh</button>
+            </div>
+          </div>
+          <div id="membersList"></div>
+        </div>
+      </section>
+
+      <!-- DEDICATED VIEW: ADD TEAM MEMBER -->
+      <section id="s-addMember" class="hidden">
+        <div class="card">
           <h2>Assign Shop Owner or Barber</h2>
-          <p class="muted" style="margin-top:0;">Normally you only need to add the <strong>Shop Owner</strong> here; owners can manage their own shop later.</p>
+          <p class="muted" style="margin-top:0;">Normally you only need to add the <strong>Shop Owner</strong> here; owners can manage their own shop team later.</p>
           <label for="memberBusiness">Client Shop</label>
           <select id="memberBusiness"></select>
           <label for="memberRole">Role</label>
@@ -470,31 +538,28 @@
           <input id="memberPhone" type="tel" placeholder="e.g. 0821234567" />
           <label for="memberChair">Chair / Station (optional)</label>
           <input id="memberChair" type="text" placeholder="e.g. Chair 1" />
-          <button onclick="addMember()">Save Member</button>
+          <button style="width:100%;" onclick="addMember()">Save Member</button>
         </div>
+      </section>
 
+      <!-- DEDICATED VIEW: ALL BOOKINGS -->
+      <section id="s-bookings" class="hidden">
         <div class="card">
-          <div class="row between" style="margin-bottom:10px;">
-            <h2 style="margin:0;">Registered Owners &amp; Staff</h2>
-            <button class="secondary" onclick="loadAll()">Refresh</button>
-          </div>
-          <div id="membersList"></div>
-        </div>
-      </div>
-
-      <div id="tab-appointments" class="hidden">
-        <div class="card">
-          <div class="row between" style="margin-bottom:10px;">
-            <h2 style="margin:0;">Cross-Client Appointments</h2>
+          <div class="section-head">
+            <div>
+              <h2 style="margin:0;">Cross-Client Appointments</h2>
+              <div class="muted">All bookings across every shop. Staff-deleted rows can be permanently removed here.</div>
+            </div>
             <button class="secondary" onclick="loadAll()">Refresh</button>
           </div>
           <div id="apptsList"></div>
         </div>
-      </div>
+      </section>
 
-      <div id="tab-customers" class="hidden">
+      <!-- DEDICATED VIEW: CUSTOMERS -->
+      <section id="s-customers" class="hidden">
         <div class="card">
-          <div class="row between" style="margin-bottom:10px;">
+          <div class="section-head">
             <div>
               <h2 style="margin:0;">Customers Directory</h2>
               <div class="muted">Names, phone numbers, and optional emails captured from bookings.</div>
@@ -503,11 +568,12 @@
           </div>
           <div id="customersList"></div>
         </div>
-      </div>
+      </section>
 
-      <div id="tab-revenue" class="hidden">
+      <!-- DEDICATED VIEW: REVENUE -->
+      <section id="s-revenue" class="hidden">
         <div class="card">
-          <div class="row between" style="margin-bottom:10px;">
+          <div class="section-head">
             <div>
               <h2 style="margin:0;">Paid Revenue Breakdown</h2>
               <div class="muted" id="revenueSummaryNote"></div>
@@ -516,11 +582,40 @@
           </div>
           <div id="revenueList"></div>
         </div>
-      </div>
+      </section>
+
+      <!-- DEDICATED VIEW: QR CODE -->
+      <section id="s-qr" class="hidden">
+        <div class="card">
+          <div class="section-head">
+            <h2 style="margin:0;">Shop Selector &amp; QR Link</h2>
+            <button class="secondary" onclick="syncQrSlugFromSelect()">Reload Shop</button>
+          </div>
+          <label for="qrShopSelect">Client Shop</label>
+          <select id="qrShopSelect" onchange="syncQrSlugFromSelect()"></select>
+          <label for="qrSlugInput">QR Shop Slug</label>
+          <div class="row" style="margin-bottom:8px;">
+            <input id="qrSlugInput" type="text" placeholder="e.g. holiday-seasons-barbershop" style="margin-bottom:0; flex:1;" />
+            <button class="secondary" onclick="renderQrForSlug()">Load</button>
+          </div>
+
+          <div id="qrPanel" class="qr-card-inner hidden">
+            <canvas id="qrCanvas" width="204" height="204"></canvas>
+            <img id="qrImg" class="hidden" alt="Shop QR Code" crossorigin="anonymous" />
+            <div class="qr-dest-label">Customer QR Destination</div>
+            <div id="qrDestText" class="qr-dest-url"></div>
+            <div class="row" style="width:100%; justify-content:center;">
+              <button class="secondary" onclick="copyQrLink()">Copy Link</button>
+              <button class="secondary" onclick="downloadQrPng()">Download QR</button>
+            </div>
+          </div>
+          <div id="qrEmptyNote" class="muted" style="margin-top:8px;">Select a shop to manage its QR code.</div>
+        </div>
+      </section>
     </main>
   </div>
 
-  <!-- Slide-out Admin Drawer -->
+  <!-- Slide-out Navigation Drawer -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="toggleDrawer(false)"></div>
   <aside id="drawerMenu" class="drawer hidden" aria-label="Admin menu">
     <div class="row between" style="margin-bottom:14px;">
@@ -531,50 +626,18 @@
     <div class="list-item">
       <div class="muted" style="margin-bottom:6px;">Signed in as</div>
       <div id="adminEmail" class="pill" style="margin-bottom:10px;"></div>
-      <button class="danger" style="width:100%;" onclick="signOut()">Sign Out</button>
     </div>
 
-    <button class="drawer-item on" data-nav="clients" onclick="drawerJump('clients')">Client Shops</button>
-    <button class="drawer-item" data-nav="members" onclick="drawerJump('members')">Owners &amp; Barbers</button>
-    <button class="drawer-item" data-nav="appointments" onclick="drawerJump('appointments')">All Bookings</button>
-    <button class="drawer-item" data-nav="customers" onclick="drawerJump('customers')">Customers</button>
-    <button class="drawer-item" data-nav="revenue" onclick="drawerJump('revenue')">Revenue</button>
-    <button class="drawer-item" onclick="focusDrawerQr()">QR Code</button>
-
-    <div id="drawerAddShopCard" class="card" style="margin-top:12px;">
-      <h2>Register New Client Shop</h2>
-      <label for="shopName">Shop Name</label>
-      <input id="shopName" type="text" placeholder="e.g. Fresh Fades Hair" oninput="autoSlug()" />
-      <label for="shopSlug">Shop Slug (used for QR booking link)</label>
-      <input id="shopSlug" type="text" placeholder="e.g. fresh-fades-hair" />
-      <button style="width:100%;" onclick="createBusiness()">Add Client Shop</button>
-    </div>
-
-    <div id="drawerQrCard" class="card">
-      <div class="row between" style="margin-bottom:6px;">
-        <h2 style="margin:0;">Shop Selector &amp; QR Link</h2>
-        <button class="secondary" onclick="syncQrSlugFromSelect()">Reload Shop</button>
-      </div>
-      <label for="qrShopSelect">Client Shop</label>
-      <select id="qrShopSelect" onchange="syncQrSlugFromSelect()"></select>
-      <label for="qrSlugInput">QR Shop Slug</label>
-      <div class="row" style="margin-bottom:8px;">
-        <input id="qrSlugInput" type="text" placeholder="e.g. holiday-seasons-barbershop" style="margin-bottom:0; flex:1;" />
-        <button class="secondary" onclick="renderQrForSlug()">Load</button>
-      </div>
-
-      <div id="qrPanel" class="qr-card-inner hidden">
-        <canvas id="qrCanvas" width="204" height="204"></canvas>
-        <img id="qrImg" class="hidden" alt="Shop QR Code" crossorigin="anonymous" />
-        <div class="qr-dest-label">Customer QR Destination</div>
-        <div id="qrDestText" class="qr-dest-url"></div>
-        <div class="row" style="width:100%; justify-content:center;">
-          <button class="secondary" onclick="copyQrLink()">Copy Link</button>
-          <button class="secondary" onclick="downloadQrPng()">Download QR</button>
-        </div>
-      </div>
-      <div id="qrEmptyNote" class="muted" style="margin-top:8px;">Select or delete a shop to manage its QR code.</div>
-    </div>
+    <button class="drawer-item on" data-s="dashboard" onclick="go('dashboard')">Dashboard</button>
+    <button class="drawer-item" data-s="shops" onclick="go('shops')">Client Shops</button>
+    <button class="drawer-item" data-s="team" onclick="go('team')">Owners &amp; Barbers</button>
+    <button class="drawer-item" data-s="bookings" onclick="go('bookings')">All Bookings</button>
+    <button class="drawer-item" data-s="customers" onclick="go('customers')">Customers</button>
+    <button class="drawer-item" data-s="revenue" onclick="go('revenue')">Revenue</button>
+    <button class="drawer-item" data-s="qr" onclick="go('qr')">QR Code</button>
+    <button class="drawer-item" data-s="addShop" onclick="go('addShop')">Register New Client Shop</button>
+    <button class="drawer-item" onclick="loadAll();toggleDrawer(false)">Refresh Data</button>
+    <button class="danger" style="width:100%;margin-top:8px;" onclick="signOut()">Sign Out</button>
   </aside>
 
   <script>
@@ -586,11 +649,14 @@
     let members = [];
     let appointments = [];
     let customers = [];
-    let currentTab = "clients";
+    let currentScreen = "dashboard";
     let adminChannel = null;
     let activeQrUrl = "";
     let qrMode = "canvas";
     let savedScrollY = 0;
+
+    const screens = ["dashboard", "shops", "addShop", "team", "addMember", "bookings", "customers", "revenue", "qr"];
+    const parentHighlight = { addMember: "team" };
 
     function showMsg(text, isErr = false) {
       const el = document.getElementById("statusMsg");
@@ -606,10 +672,7 @@
 
     function escapeHtml(str) {
       return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function isPaidCompleted(a) {
@@ -618,26 +681,22 @@
 
     function todayIsoDate() {
       const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
     }
 
     function toggleDrawer(open) {
       const backdrop = document.getElementById("drawerBackdrop");
       const drawer = document.getElementById("drawerMenu");
-      const isCurrentlyOpen = !drawer.classList.contains("hidden");
+      const isOpen = !drawer.classList.contains("hidden");
 
-      if (open && !isCurrentlyOpen) {
+      if (open && !isOpen) {
         savedScrollY = window.scrollY || window.pageYOffset || 0;
         document.body.style.top = `-${savedScrollY}px`;
         document.body.classList.add("drawer-open");
         backdrop.classList.remove("hidden");
         drawer.classList.remove("hidden");
         drawer.scrollTop = 0;
-        if (businesses.length) syncQrSlugFromSelect();
-      } else if (!open && isCurrentlyOpen) {
+      } else if (!open && isOpen) {
         backdrop.classList.add("hidden");
         drawer.classList.add("hidden");
         document.body.classList.remove("drawer-open");
@@ -646,56 +705,25 @@
       }
     }
 
-    function drawerJump(tabName) {
+    function go(name) {
+      clearMsg();
       toggleDrawer(false);
-      openMetric(tabName);
-    }
-
-    function openAddShopDrawer() {
-      toggleDrawer(true);
-      const card = document.getElementById("drawerAddShopCard");
-      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-      setTimeout(() => document.getElementById("shopName")?.focus(), 180);
-    }
-
-    function focusDrawerQr() {
-      toggleDrawer(true);
-      const card = document.getElementById("drawerQrCard");
-      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function focusMemberForm() {
-      setTimeout(() => document.getElementById("memberName")?.focus(), 180);
+      currentScreen = name;
+      screens.forEach(s => {
+        document.getElementById("s-" + s).classList.toggle("hidden", s !== name);
+      });
+      document.getElementById("backBtn").classList.toggle("hidden", name === "dashboard");
+      const highlight = parentHighlight[name] || name;
+      document.querySelectorAll(".drawer-item[data-s]").forEach(btn => {
+        btn.classList.toggle("on", btn.dataset.s === highlight);
+      });
+      if (name === "qr" && businesses.length) syncQrSlugFromSelect();
+      window.scrollTo(0, 0);
     }
 
     function autoSlug() {
       const name = document.getElementById("shopName").value;
-      const slug = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      document.getElementById("shopSlug").value = slug;
-    }
-
-    function switchTab(name, btn) {
-      currentTab = name;
-      ["clients", "members", "appointments", "customers", "revenue"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
-        const tabBtn = document.getElementById("tabBtn-" + t);
-        if (tabBtn) tabBtn.classList.toggle("active", t === name);
-        const kpiBtn = document.getElementById("kpiBtn-" + t);
-        if (kpiBtn) kpiBtn.classList.toggle("selected", t === name);
-      });
-      document.querySelectorAll(".drawer-item[data-nav]").forEach(d => {
-        d.classList.toggle("on", d.dataset.nav === name);
-      });
-      if (btn) {
-        document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-      }
-    }
-
-    function openMetric(name) {
-      switchTab(name);
-      const target = document.getElementById("tab-" + name);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("shopSlug").value = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     }
 
     function buildBookUrl(slug) {
@@ -719,7 +747,6 @@
     async function renderQrForSlug(overrideSlug) {
       const slug = (overrideSlug ?? document.getElementById("qrSlugInput").value).trim();
       if (!slug) return clearQrUi();
-
       const match = businesses.find(b => b.slug === slug && b.status === "active");
       if (!match) {
         clearQrUi();
@@ -737,9 +764,7 @@
       document.getElementById("qrEmptyNote").classList.add("hidden");
 
       try {
-        if (!window.QRCode || typeof window.QRCode.toCanvas !== "function") {
-          throw new Error("QRCode library unavailable");
-        }
+        if (!window.QRCode || typeof window.QRCode.toCanvas !== "function") throw new Error("QRCode unavailable");
         await window.QRCode.toCanvas(canvas, url, { width: 204, margin: 1 });
         qrMode = "canvas";
         canvas.classList.remove("hidden");
@@ -790,10 +815,7 @@
     async function checkSession() {
       const { data: { session } } = await sb.auth.getSession();
       if (!session) {
-        if (adminChannel) {
-          await sb.removeChannel(adminChannel);
-          adminChannel = null;
-        }
+        if (adminChannel) { await sb.removeChannel(adminChannel); adminChannel = null; }
         toggleDrawer(false);
         document.getElementById("loginView").classList.remove("hidden");
         document.getElementById("appView").classList.add("hidden");
@@ -811,14 +833,16 @@
 
       if (error || !adminRow) {
         await sb.auth.signOut();
-        showMsg("Access denied: this account is not a platform_admin.", true);
-        return;
+        return showMsg("Access denied: this account is not a platform_admin.", true);
       }
 
       document.getElementById("adminEmail").textContent = session.user.email;
       document.getElementById("loginView").classList.add("hidden");
-      document.getElementById("appView").classList.remove("hidden");
+      const appView = document.getElementById("appView");
+      const firstShow = appView.classList.contains("hidden");
+      appView.classList.remove("hidden");
       document.getElementById("menuToggleBtn").classList.remove("hidden");
+      if (firstShow) go("dashboard");
       await loadAll();
       subscribeRealtime();
     }
@@ -835,10 +859,7 @@
 
     async function signOut() {
       toggleDrawer(false);
-      if (adminChannel) {
-        await sb.removeChannel(adminChannel);
-        adminChannel = null;
-      }
+      if (adminChannel) { await sb.removeChannel(adminChannel); adminChannel = null; }
       await sb.auth.signOut();
       clearQrUi();
       clearMsg();
@@ -875,15 +896,13 @@
     function renderOverview() {
       const today = todayIsoDate();
       document.getElementById("todayLabel").textContent = today;
-
       const activeToday = appointments.filter(a => a.date === today && !a.deleted_by_staff && a.status !== "cancelled");
       const paidToday = activeToday.filter(isPaidCompleted);
       document.getElementById("todayBookingsNum").textContent = activeToday.length;
       document.getElementById("todayRevenueNum").textContent = "R" + paidToday.reduce((s, a) => s + Number(a.price || 0), 0).toFixed(0);
 
-      const apptsBox = document.getElementById("todayApptsList");
       const preview = activeToday.slice(0, 3);
-      apptsBox.innerHTML = preview.length
+      document.getElementById("todayApptsList").innerHTML = preview.length
         ? preview.map(a => `
             <div class="preview-row">
               <div class="row" style="gap:8px;min-width:0;">
@@ -897,10 +916,7 @@
         : `<div class="muted">No active bookings scheduled for today.</div>`;
 
       const topBox = document.getElementById("topShopCard");
-      if (!businesses.length) {
-        topBox.innerHTML = `<div class="muted">No active shops yet.</div>`;
-        return;
-      }
+      if (!businesses.length) { topBox.innerHTML = `<div class="muted">No active shops yet.</div>`; return; }
 
       const ranked = businesses.map(b => {
         const shopAppts = appointments.filter(a => a.business_id === b.id);
@@ -911,7 +927,7 @@
 
       const top = ranked[0];
       topBox.innerHTML = `
-        <button class="top-shop-card" onclick="openMetric('clients')">
+        <button class="top-shop-card" onclick="go('shops')">
           <div class="row between">
             <div>
               <strong style="font-size:15px;">${escapeHtml(top.b.name)}</strong>
@@ -934,11 +950,9 @@
       document.getElementById("kpiAppts").textContent = appointments.length;
       document.getElementById("kpiCustomers").textContent = customers.length;
 
-      const now = new Date();
-      const dayMs = 86400000;
+      const now = new Date(), dayMs = 86400000;
       const d7 = new Date(now.getTime() - 7 * dayMs).toISOString().slice(0, 10);
       const d14 = new Date(now.getTime() - 14 * dayMs).toISOString().slice(0, 10);
-
       const paidAll = appointments.filter(isPaidCompleted);
       const totalRev = paidAll.reduce((sum, a) => sum + Number(a.price || 0), 0);
       const cur7 = paidAll.filter(a => a.date >= d7).reduce((s, a) => s + Number(a.price || 0), 0);
@@ -951,7 +965,7 @@
         deltaEl.className = "delta-pill";
       } else {
         const pct = Math.round(((cur7 - prev7) / prev7) * 100);
-        deltaEl.textContent = (pct >= 0 ? `↑ +${pct}%` : `↓ ${pct}%`);
+        deltaEl.textContent = pct >= 0 ? `↑ +${pct}%` : `↓ ${pct}%`;
         deltaEl.className = pct >= 0 ? "delta-pill" : "delta-pill down";
       }
       document.getElementById("revenueSummaryNote").textContent =
@@ -961,7 +975,7 @@
     function renderClients() {
       const list = document.getElementById("clientsList");
       const sel = document.getElementById("memberBusiness");
-      const prevSelected = sel.value;
+      const prev = sel.value;
 
       if (!businesses.length) {
         list.innerHTML = `<div class="muted">No client shops yet.</div>`;
@@ -970,14 +984,12 @@
       }
 
       sel.innerHTML = businesses.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join("");
-      if (prevSelected && businesses.some(b => b.id === prevSelected)) sel.value = prevSelected;
+      if (prev && businesses.some(b => b.id === prev)) sel.value = prev;
 
       list.innerHTML = businesses.map(b => {
         const shopMembers = members.filter(m => m.business_id === b.id && m.role !== "platform_admin");
         const apptCount = appointments.filter(a => a.business_id === b.id).length;
-        const shopRev = appointments
-          .filter(a => a.business_id === b.id && isPaidCompleted(a))
-          .reduce((s, a) => s + Number(a.price || 0), 0);
+        const shopRev = appointments.filter(a => a.business_id === b.id && isPaidCompleted(a)).reduce((s, a) => s + Number(a.price || 0), 0);
         return `
           <div class="list-item">
             <div class="row between">
@@ -991,9 +1003,7 @@
                 <button class="danger del-biz-btn" data-id="${escapeHtml(b.id)}" data-name="${escapeHtml(b.name)}" data-slug="${escapeHtml(b.slug)}">Delete</button>
               </div>
             </div>
-            <div class="muted" style="margin-top:8px;">
-              Staff: ${shopMembers.length} · Bookings: ${apptCount} · Paid Revenue: R${shopRev.toFixed(0)}
-            </div>
+            <div class="muted" style="margin-top:8px;">Staff: ${shopMembers.length} · Bookings: ${apptCount} · Paid Revenue: R${shopRev.toFixed(0)}</div>
           </div>
         `;
       }).join("");
@@ -1001,28 +1011,18 @@
 
     function renderQrSelector() {
       const qrSel = document.getElementById("qrShopSelect");
-      const currentSlug = document.getElementById("qrSlugInput").value.trim();
-
-      if (!businesses.length) {
-        qrSel.innerHTML = `<option value="">No active shops</option>`;
-        clearQrUi();
-        return;
-      }
-
+      const curSlug = document.getElementById("qrSlugInput").value.trim();
+      if (!businesses.length) { qrSel.innerHTML = `<option value="">No active shops</option>`; clearQrUi(); return; }
       qrSel.innerHTML = businesses.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} (${escapeHtml(b.slug)})</option>`).join("");
-      const activeMatch = businesses.find(b => b.slug === currentSlug) || businesses[0];
-      qrSel.value = activeMatch.id;
-      renderQrForSlug(activeMatch.slug);
+      const match = businesses.find(b => b.slug === curSlug) || businesses[0];
+      qrSel.value = match.id;
+      if (currentScreen === "qr") renderQrForSlug(match.slug);
     }
 
     function renderMembers() {
       const list = document.getElementById("membersList");
       const nonAdmins = members.filter(m => m.role !== "platform_admin");
-      if (!nonAdmins.length) {
-        list.innerHTML = `<div class="muted">No owners or barbers registered yet.</div>`;
-        return;
-      }
-
+      if (!nonAdmins.length) { list.innerHTML = `<div class="muted">No owners or barbers registered yet.</div>`; return; }
       list.innerHTML = nonAdmins.map(m => `
         <div class="list-item">
           <div class="row between">
@@ -1042,29 +1042,21 @@
 
     function renderAppointments() {
       const list = document.getElementById("apptsList");
-      if (!appointments.length) {
-        list.innerHTML = `<div class="muted">No bookings across clients yet.</div>`;
-        return;
-      }
-
+      if (!appointments.length) { list.innerHTML = `<div class="muted">No bookings across clients yet.</div>`; return; }
       list.innerHTML = appointments.map(a => {
-        const isDeletedByStaff = Boolean(a.deleted_by_staff);
-        const badgeClass = isDeletedByStaff ? "deleted" : a.status;
-        const badgeText = isDeletedByStaff ? "deleted" : a.status;
-        const deletedMeta = isDeletedByStaff
-          ? ` · Marked deleted by staff${a.deleted_by_staff_at ? " (" + escapeHtml(a.deleted_by_staff_at.slice(0, 16).replace("T", " ")) + ")" : ""}`
-          : "";
-
+        const isDel = Boolean(a.deleted_by_staff);
+        const badge = isDel ? "deleted" : a.status;
+        const meta = isDel ? ` · Marked deleted by staff${a.deleted_by_staff_at ? " (" + escapeHtml(a.deleted_by_staff_at.slice(0, 16).replace("T", " ")) + ")" : ""}` : "";
         return `
           <div class="list-item">
             <div class="row between">
               <div>
                 <strong>${escapeHtml(a.customer_name)}</strong> · ${escapeHtml(a.service_name)}
-                <div class="muted">${escapeHtml(a.businesses?.name || "Shop")} · ${escapeHtml(a.date)} at ${escapeHtml(a.start_time)} · R${Number(a.price || 0).toFixed(0)} · ${escapeHtml(a.payment_status || "pending")}${deletedMeta}</div>
+                <div class="muted">${escapeHtml(a.businesses?.name || "Shop")} · ${escapeHtml(a.date)} at ${escapeHtml(a.start_time)} · R${Number(a.price || 0).toFixed(0)} · ${escapeHtml(a.payment_status || "pending")}${meta}</div>
               </div>
               <div class="row">
-                <span class="badge ${escapeHtml(badgeClass)}">${escapeHtml(badgeText)}</span>
-                ${isDeletedByStaff ? `<button class="x-del del-appt-btn" title="Permanently delete" aria-label="Permanently delete" data-id="${escapeHtml(a.id)}" data-customer="${escapeHtml(a.customer_name)}">×</button>` : ""}
+                <span class="badge ${escapeHtml(badge)}">${escapeHtml(badge)}</span>
+                ${isDel ? `<button class="x-del del-appt-btn" title="Permanently delete" data-id="${escapeHtml(a.id)}" data-customer="${escapeHtml(a.customer_name)}">×</button>` : ""}
               </div>
             </div>
           </div>
@@ -1074,43 +1066,29 @@
 
     function renderCustomers() {
       const list = document.getElementById("customersList");
-      if (!customers.length) {
-        list.innerHTML = `<div class="muted">No customer records yet.</div>`;
-        return;
-      }
-
+      if (!customers.length) { list.innerHTML = `<div class="muted">No customer records yet.</div>`; return; }
       list.innerHTML = customers.map(c => `
         <div class="list-item">
-          <div class="row between">
-            <div>
-              <strong>${escapeHtml(c.customer_name || "Customer")}</strong>
-              <div class="muted">Phone: ${escapeHtml(c.customer_phone || "—")} · Email: ${escapeHtml(c.customer_email || "Not provided")}</div>
-              <div class="muted">Bookings: ${Number(c.bookings_count || 0)} · Last booking: ${escapeHtml(c.last_booking_date || "—")}</div>
-            </div>
-          </div>
+          <strong>${escapeHtml(c.customer_name || "Customer")}</strong>
+          <div class="muted">Phone: ${escapeHtml(c.customer_phone || "—")} · Email: ${escapeHtml(c.customer_email || "Not provided")}</div>
+          <div class="muted">Bookings: ${Number(c.bookings_count || 0)} · Last booking: ${escapeHtml(c.last_booking_date || "—")}</div>
         </div>
       `).join("");
     }
 
     function renderRevenue() {
       const list = document.getElementById("revenueList");
-      if (!businesses.length) {
-        list.innerHTML = `<div class="muted">No client shops yet.</div>`;
-        return;
-      }
-
+      if (!businesses.length) { list.innerHTML = `<div class="muted">No client shops yet.</div>`; return; }
       list.innerHTML = businesses.map(b => {
-        const paidCompleted = appointments.filter(a => a.business_id === b.id && isPaidCompleted(a));
-        const total = paidCompleted.reduce((sum, a) => sum + Number(a.price || 0), 0);
+        const paid = appointments.filter(a => a.business_id === b.id && isPaidCompleted(a));
+        const total = paid.reduce((sum, a) => sum + Number(a.price || 0), 0);
         return `
-          <div class="list-item">
-            <div class="row between">
-              <div>
-                <strong>${escapeHtml(b.name)}</strong>
-                <div class="muted">${paidCompleted.length} completed &amp; paid booking(s)</div>
-              </div>
-              <strong>R${total.toFixed(0)}</strong>
+          <div class="list-item row between">
+            <div>
+              <strong>${escapeHtml(b.name)}</strong>
+              <div class="muted">${paid.length} completed &amp; paid booking(s)</div>
             </div>
+            <strong>R${total.toFixed(0)}</strong>
           </div>
         `;
       }).join("");
@@ -1121,25 +1099,20 @@
       const name = document.getElementById("shopName").value.trim();
       const slug = document.getElementById("shopSlug").value.trim();
       if (!name || !slug) return showMsg("Enter both shop name and slug.", true);
-
       const { error } = await sb.from("businesses").insert([{ name, slug, status: "active" }]);
       if (error) return showMsg(error.message, true);
-
       document.getElementById("shopName").value = "";
       document.getElementById("shopSlug").value = "";
-      toggleDrawer(false);
-      showMsg(`Added client shop: ${name}`);
       await loadAll();
+      go("shops");
+      showMsg(`Added client shop: ${name}`);
     }
 
     async function deleteBusiness(id, name, slug) {
       clearMsg();
-      const ok = confirm(`Delete client shop "${name}"? This also removes its linked members, services, appointments, and QR booking link.`);
-      if (!ok) return;
-
+      if (!confirm(`Delete client shop "${name}"? This also removes its linked members, services, appointments, and QR booking link.`)) return;
       const { error } = await sb.from("businesses").delete().eq("id", id);
       if (error) return showMsg("Could not delete shop: " + error.message, true);
-
       if (document.getElementById("qrSlugInput").value.trim() === slug) {
         document.getElementById("qrSlugInput").value = "";
         clearQrUi();
@@ -1156,24 +1129,17 @@
       const email = document.getElementById("memberEmail").value.trim().toLowerCase();
       const phone = document.getElementById("memberPhone").value.trim();
       const chair = document.getElementById("memberChair").value.trim();
-
-      if (!business_id || !name || !email) {
-        return showMsg("Select a shop and enter name and email.", true);
-      }
+      if (!business_id || !name || !email) return showMsg("Select a shop and enter name and email.", true);
 
       const { error } = await sb.from("business_members").insert([{
-        business_id, role, name, email,
-        phone: phone || null, chair: chair || null, is_active: true
+        business_id, role, name, email, phone: phone || null, chair: chair || null, is_active: true
       }]);
-
       if (error) return showMsg(error.message, true);
 
-      document.getElementById("memberName").value = "";
-      document.getElementById("memberEmail").value = "";
-      document.getElementById("memberPhone").value = "";
-      document.getElementById("memberChair").value = "";
-      showMsg(`Saved ${role} profile for ${name} (${email}).`);
+      ["memberName", "memberEmail", "memberPhone", "memberChair"].forEach(id => document.getElementById(id).value = "");
       await loadAll();
+      go("team");
+      showMsg(`Saved ${role} profile for ${name} (${email}).`);
     }
 
     async function deleteMember(id, name) {
@@ -1201,9 +1167,8 @@
     document.addEventListener("click", (e) => {
       const qrBtn = e.target.closest(".qr-shop-btn");
       if (qrBtn) {
-        toggleDrawer(true);
+        go("qr");
         renderQrForSlug(qrBtn.dataset.slug);
-        document.getElementById("drawerQrCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
       const bizBtn = e.target.closest(".del-biz-btn");
@@ -1224,9 +1189,7 @@
     }
 
     sb.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") {
-        checkSession();
-      }
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") checkSession();
     });
 
     checkSession();
