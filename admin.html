@@ -46,10 +46,12 @@
     .brand-mark {
       width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto;
       background: #ffffff; border: 1px solid var(--border);
-      display: grid; place-items: center; padding: 5px;
+      display: grid; place-items: center; padding: 4px; overflow: hidden;
       box-shadow: 0 4px 12px rgba(11, 60, 140, 0.12);
     }
-    .brand-mark svg { width: 100%; height: 100%; display: block; }
+    .brand-mark img, .brand-mark svg {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+    }
     .topbar h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; line-height: 1.15; }
     .topbar .muted { font-size: 12px; }
 
@@ -266,26 +268,20 @@
     <header class="topbar">
       <div class="brand-lockup">
         <div class="brand-mark" aria-hidden="true">
-          <!-- Pace Anchor 3D chevron mark (top, left, bottom-right) -->
-          <svg viewBox="0 0 100 100" fill="none">
-            <!-- Top chevron -->
-            <polygon points="56,6 64,11 38,32 38,47 30,42 30,27" fill="#0f295a"/>
-            <polygon points="56,6 83,24 75,30 56,17 38,32 30,27" fill="#2563eb"/>
-            <polygon points="56,17 75,30 75,45 56,32 38,47 38,32" fill="#173f88"/>
-            <polygon points="75,30 83,24 83,39 75,45" fill="#0b1f45"/>
-
-            <!-- Left chevron -->
-            <polygon points="8,36 16,31 46,50 46,66 38,71 38,55" fill="#0f295a"/>
-            <polygon points="8,36 38,55 38,71 8,52" fill="#2563eb"/>
-            <polygon points="16,31 46,50 38,55 8,36" fill="#3b82f6"/>
-            <polygon points="38,71 46,66 24,80 16,75" fill="#133470"/>
-
-            <!-- Bottom-right chevron -->
-            <polygon points="52,55 60,50 90,69 82,74 52,55" fill="#3b82f6"/>
-            <polygon points="52,55 82,74 82,91 52,72" fill="#1d4ed8"/>
-            <polygon points="52,72 60,67 60,95 52,90" fill="#0b1f45"/>
-            <polygon points="82,74 90,69 90,86 82,91" fill="#133470"/>
-          </svg>
+          <img
+            src="./pace-anchor-logo.png"
+            alt=""
+            onerror="this.replaceWith(document.getElementById('brandFallbackSvg').content.cloneNode(true))"
+          />
+          <template id="brandFallbackSvg">
+            <svg viewBox="0 0 100 100" fill="none">
+              <g stroke="#1d6fe8" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="38,32 56,18 76,32" />
+                <polyline points="32,72 18,54 32,36" />
+                <polyline points="68,72 56,56 82,70" />
+              </g>
+            </svg>
+          </template>
         </div>
         <div>
           <h1>Pace Anchor Service Manager</h1>
@@ -330,7 +326,6 @@
               </div>
               <div class="hero-metric">
                 <div class="hero-icon" aria-hidden="true">
-                  <!-- Crisp Money / Banknote & Dollar Icon -->
                   <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>
                   </svg>
