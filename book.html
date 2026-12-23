@@ -132,7 +132,7 @@
       margin-bottom: 12px;
     }
 
-    /* Wheel time picker from book-demo.html */
+    /* Wheel time picker */
     .chips { display: flex; gap: 8px; margin-bottom: 8px; }
     .chips button { flex: 1; padding: 9px 4px; font-size: 13px; }
     .wheelbox {
@@ -190,6 +190,7 @@
     }
     .badge.pending { background: var(--amber-bg); color: var(--amber-text); }
     .badge.confirmed { background: var(--green-bg); color: var(--green-text); }
+    .badge.inactive { background: var(--red-bg); color: var(--red-text); }
 
     .msg { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: none; }
     .msg.ok { display: block; background: var(--green-bg); color: var(--green-text); border: 1px solid #86efac; }
@@ -286,7 +287,7 @@
         <h2 style="margin:0;">Your Details</h2>
         <button class="secondary" type="button" onclick="openBookingsFromMenu()">My Bookings</button>
       </div>
-      <p class="muted" style="margin-top:0;">Name and phone are required. Email is optional. Open <strong>☰ Menu</strong> to sign in and view current or past bookings.</p>
+      <p class="muted" style="margin-top:0;">Name and phone are required. Email is optional. Tap <strong>My Bookings</strong> anytime to create an account or sign in.</p>
 
       <label for="customerName">Your Name (required)</label>
       <input id="customerName" type="text" placeholder="e.g. Sipho" />
@@ -312,6 +313,7 @@
 
       <label for="barberSelect">Choose Barber or Owner</label>
       <select id="barberSelect" onchange="onBarberOrDateChange()"></select>
+      <div id="barberStatusNote" class="muted" style="margin:-4px 0 10px 0;"></div>
 
       <label for="serviceSelect">Service</label>
       <select id="serviceSelect" onchange="updateSummary()"></select>
@@ -360,7 +362,7 @@
         </div>
       </div>
       <div id="receiptBody" class="summary-box" style="margin-top:10px;"></div>
-      <div class="muted">Status: <strong>Awaiting confirmation</strong>. Open <strong>☰ Menu → My Bookings</strong> anytime to check status.</div>
+      <div class="muted">Status: <strong>Awaiting confirmation</strong>. Tap <strong>My Bookings</strong> to create an account or sign in and track this booking.</div>
       <div class="fine-print">Screenshot this receipt for proof at the shop.</div>
     </section>
 
@@ -379,18 +381,30 @@
       <div id="historyList" class="muted">Loading your bookings…</div>
     </section>
 
-    <!-- SIGN IN VIEW (OPENED FROM MENU) -->
-    <section id="signInCard" class="card hidden">
+    <!-- CREATE ACCOUNT / SIGN IN VIEW (OPENED FROM MY BOOKINGS OR MENU) -->
+    <section id="authCard" class="card hidden">
       <div class="row between" style="margin-bottom:6px;">
-        <h2 style="margin:0;">Sign In to View Bookings</h2>
-        <button class="secondary" type="button" onclick="showSection('entry')">Back</button>
+        <h2 id="authTitle" style="margin:0;">Create Account to View Bookings</h2>
+        <button class="secondary" type="button" onclick="backFromBookings()">Back</button>
       </div>
-      <p class="muted" style="margin-top:0;">Sign in with your customer account email and password to see your current and past bookings.</p>
-      <label for="authEmail">Account Email</label>
+      <p id="authSubtitle" class="muted" style="margin-top:0;">
+        Create a customer account with your real email and password to view your current and past bookings.
+      </p>
+      <div id="savedRefBanner" class="summary-box hidden">
+        <div class="muted">Latest booking reference saved on this device:</div>
+        <div style="margin-top:4px;"><code id="savedRefCode"></code></div>
+      </div>
+
+      <label for="authEmail">Email Address</label>
       <input id="authEmail" type="email" placeholder="you@example.com" />
+
       <label for="authPassword">Password</label>
-      <input id="authPassword" type="password" placeholder="Your password" />
-      <button class="wide" type="button" onclick="signInCustomer()">Sign In</button>
+      <input id="authPassword" type="password" placeholder="Choose a password (min 6 chars)" />
+
+      <button id="authSubmitBtn" class="wide" type="button" onclick="submitCustomerAuth()">Create Account</button>
+      <div class="row between" style="margin-top:10px;">
+        <button id="authModeToggleBtn" class="secondary" type="button" onclick="toggleAuthMode()">Already have an account? Sign In</button>
+      </div>
     </section>
   </div>
 
@@ -407,7 +421,7 @@
     <button class="secondary" type="button" onclick="toggleDrawer(false); continueOrEntry();">Book Appointment</button>
     <button class="secondary" type="button" onclick="toggleDrawer(false); openBookingsFromMenu();">My Bookings (Current &amp; Past)</button>
     <button class="secondary" type="button" onclick="toggleDrawer(false); showSection('entry');">Your Details</button>
-    <button id="drawerAuthBtn" class="secondary" type="button" onclick="toggleDrawer(false); handleAuthMenuAction();">Sign In</button>
+    <button id="drawerAuthBtn" class="secondary" type="button" onclick="toggleDrawer(false); handleAuthMenuAction();">Create Account / Sign In</button>
   </aside>
 
   <script>
@@ -423,11 +437,12 @@
     });
 
     let currentShop = null;
-    let barbers = [];
+    let teamMembers = [];
     let services = [];
     let bookedSlotsSet = new Set();
     let selectedSlot = "12:00";
     let currentUser = null;
+    let authMode = "signup"; // "signup" | "signin"
     let wheelTimer = null;
 
     function getLocalTodayStr() {
@@ -464,16 +479,75 @@
       return (new URLSearchParams(window.location.search).get("shop") || "").trim().toLowerCase();
     }
 
+    function refStorageKey() {
+      return `pa_last_booking_ref_${currentShop?.slug || getSlug() || "default"}`;
+    }
+
+    function saveLastBookingRef(id) {
+      if (!id) return;
+      try { localStorage.setItem(refStorageKey(), String(id)); } catch (_) {}
+      refreshSavedRefBanner();
+    }
+
+    function getLastBookingRef() {
+      try { return localStorage.getItem(refStorageKey()) || ""; } catch (_) { return ""; }
+    }
+
+    function refreshSavedRefBanner() {
+      const ref = getLastBookingRef();
+      const box = document.getElementById("savedRefBanner");
+      const code = document.getElementById("savedRefCode");
+      if (ref) {
+        code.textContent = ref;
+        box.classList.remove("hidden");
+      } else {
+        box.classList.add("hidden");
+      }
+    }
+
     function toggleDrawer(open) {
       document.getElementById("drawer").classList.toggle("hidden", !open);
       document.getElementById("shade").classList.toggle("hidden", !open);
     }
 
     function showSection(name) {
-      ["entry", "booking", "receipt", "bookings", "signIn"].forEach(s => {
+      ["entry", "booking", "receipt", "bookings", "auth"].forEach(s => {
         document.getElementById(s + "Card").classList.toggle("hidden", s !== name);
       });
+      if (name === "auth") {
+        setAuthMode(authMode);
+        refreshSavedRefBanner();
+      }
       window.scrollTo(0, 0);
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode === "signin" ? "signin" : "signup";
+      const isSignup = authMode === "signup";
+      document.getElementById("authTitle").textContent = isSignup
+        ? "Create Account to View Bookings"
+        : "Sign In to View Bookings";
+      document.getElementById("authSubtitle").textContent = isSignup
+        ? "Create a customer account with your real email and password to view your current and past bookings."
+        : "Sign in with your customer account email and password to see your current and past bookings.";
+      document.getElementById("authPassword").placeholder = isSignup
+        ? "Choose a password (min 6 chars)"
+        : "Your password";
+      document.getElementById("authSubmitBtn").textContent = isSignup ? "Create Account" : "Sign In";
+      document.getElementById("authModeToggleBtn").textContent = isSignup
+        ? "Already have an account? Sign In"
+        : "Need an account? Create Account";
+
+      const typedEmail = document.getElementById("customerEmail").value.trim();
+      const authEmailInput = document.getElementById("authEmail");
+      if (typedEmail && !authEmailInput.value.trim()) {
+        authEmailInput.value = typedEmail;
+      }
+    }
+
+    function toggleAuthMode() {
+      clearMsg();
+      setAuthMode(authMode === "signup" ? "signin" : "signup");
     }
 
     function continueOrEntry() {
@@ -490,7 +564,8 @@
     function openBookingsFromMenu() {
       clearMsg();
       if (!currentUser) {
-        showSection("signIn");
+        setAuthMode("signup");
+        showSection("auth");
         return;
       }
       showSection("bookings");
@@ -505,7 +580,8 @@
 
     async function handleAuthMenuAction() {
       if (!currentUser) {
-        showSection("signIn");
+        setAuthMode("signup");
+        showSection("auth");
         return;
       }
       await sb.auth.signOut();
@@ -524,10 +600,12 @@
         statusEl.textContent = `Signed in as ${currentUser.email}`;
         authBtn.textContent = "Sign Out";
         emailLine.textContent = `Signed in as ${currentUser.email} · Current & past bookings`;
-        document.getElementById("customerEmail").value = currentUser.email || "";
+        if (!document.getElementById("customerEmail").value.trim()) {
+          document.getElementById("customerEmail").value = currentUser.email || "";
+        }
       } else {
         statusEl.textContent = "Guest mode · Not signed in";
-        authBtn.textContent = "Sign In";
+        authBtn.textContent = "Create Account / Sign In";
         emailLine.textContent = "Current & past reservations";
       }
     }
@@ -541,20 +619,49 @@
       }
     }
 
-    async function signInCustomer() {
+    async function submitCustomerAuth() {
       clearMsg();
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
-      if (!email || !password) return showMsg("Enter email and password to sign in.", true);
+      if (!email || !password) {
+        return showMsg("Enter your email and password.", true);
+      }
 
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) return showMsg(error.message, true);
+      const btn = document.getElementById("authSubmitBtn");
+      btn.disabled = true;
 
-      currentUser = data.user;
-      updateAuthUI();
-      showSection("bookings");
-      await loadMyBookings();
-      showMsg("Signed in. Showing your current and past bookings.");
+      try {
+        if (authMode === "signup") {
+          const { data, error } = await sb.auth.signUp({ email, password });
+          if (error) return showMsg(error.message, true);
+
+          document.getElementById("customerEmail").value = email;
+          if (data?.session?.user) {
+            currentUser = data.user;
+            updateAuthUI();
+            showSection("bookings");
+            await loadMyBookings();
+            showMsg("Account created! Showing your bookings.");
+          } else {
+            setAuthMode("signin");
+            showSection("auth");
+            showMsg("Account created. Check your email to confirm (if required), then sign in.");
+          }
+          return;
+        }
+
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) return showMsg(error.message, true);
+
+        currentUser = data.user;
+        document.getElementById("customerEmail").value = email;
+        updateAuthUI();
+        showSection("bookings");
+        await loadMyBookings();
+        showMsg("Signed in. Showing your current and past bookings.");
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     async function loadMyBookings() {
@@ -572,12 +679,17 @@
       }
 
       const rows = Array.isArray(data) ? data : [];
+      const savedRef = getLastBookingRef();
+      const refNote = savedRef
+        ? `<div class="muted" style="margin-bottom:10px;">Saved receipt reference on this device: <code>${esc(savedRef)}</code></div>`
+        : "";
+
       if (!rows.length) {
-        listEl.innerHTML = `<div class="muted">No bookings found for ${esc(currentUser.email)}.</div>`;
+        listEl.innerHTML = `${refNote}<div class="muted">No bookings linked yet for ${esc(currentUser.email)}. If you booked before creating an account, use the same email when booking or show your saved reference at the shop.</div>`;
         return;
       }
 
-      listEl.innerHTML = rows.map(r => {
+      listEl.innerHTML = refNote + rows.map(r => {
         const isConfirmed = r.status === "confirmed";
         const badgeClass = isConfirmed ? "confirmed" : "pending";
         const statusLabel = isConfirmed ? "Confirmed" : "Awaiting confirmation";
@@ -618,7 +730,19 @@
       showSection("entry");
     }
 
+    function isMemberBookable(member) {
+      return Boolean(member && member.is_active !== false && member.booking_enabled !== false);
+    }
+
+    function getSelectedMember() {
+      const id = document.getElementById("barberSelect").value;
+      if (!id) return null;
+      return teamMembers.find(m => m.id === id) || null;
+    }
+
     function getSlotBlockReason(slotTime) {
+      const member = getSelectedMember();
+      if (member && !isMemberBookable(member)) return "Inactive";
       if (bookedSlotsSet.has(slotTime)) return "Booked";
       const now = new Date();
       const nowHm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
@@ -658,28 +782,26 @@
       document.getElementById("shopHeading").textContent = shop.name;
       document.getElementById("shopMeta").textContent = `${shop.status} · Booking Link`;
 
-      const [mRes, sRes] = await Promise.all([
-        sb.from("business_members")
-          .select("id, name, role, chair, is_active")
-          .eq("business_id", shop.id)
-          .eq("is_active", true)
-          .in("role", ["owner", "barber"])
-          .order("role", { ascending: false })
-          .order("name"),
+      const [teamRes, sRes] = await Promise.all([
+        sb.rpc("get_booking_team", { p_business_id: shop.id }),
         sb.from("services")
           .select("id, barber_id, name, duration, price")
           .eq("business_id", shop.id)
           .order("name")
       ]);
 
-      barbers = mRes.data || [];
+      teamMembers = Array.isArray(teamRes.data) ? teamRes.data : [];
       services = sRes.data || [];
 
       const barberSel = document.getElementById("barberSelect");
       const opts = [`<option value="">Any Available Barber or Owner</option>`];
-      for (const m of barbers) {
+      for (const m of teamMembers) {
         const roleLabel = m.role === "owner" ? "Owner" : "Barber";
-        opts.push(`<option value="${esc(m.id)}">${esc(m.name)} (${roleLabel})${m.chair ? " · " + esc(m.chair) : ""}</option>`);
+        const bookable = isMemberBookable(m);
+        const suffix = bookable ? "" : " · Inactive (Bookings Paused)";
+        opts.push(
+          `<option value="${esc(m.id)}" data-bookable="${bookable ? "1" : "0"}">${esc(m.name)} (${roleLabel})${m.chair ? " · " + esc(m.chair) : ""}${suffix}</option>`
+        );
       }
       barberSel.innerHTML = opts.join("");
 
@@ -708,7 +830,15 @@
         dateInput.value = todayStr;
       }
 
-      const barberId = document.getElementById("barberSelect").value || null;
+      const member = getSelectedMember();
+      const statusNote = document.getElementById("barberStatusNote");
+      if (member && !isMemberBookable(member)) {
+        statusNote.innerHTML = `<span class="badge inactive">Inactive</span> Bookings are currently paused for ${esc(member.name)}.`;
+      } else {
+        statusNote.textContent = "";
+      }
+
+      const barberId = member?.id || null;
       const { data, error } = await sb.rpc("get_slot_counts", {
         p_business_id: currentShop.id,
         p_barber_id: barberId,
@@ -770,6 +900,7 @@
       const bSel = document.getElementById("barberSelect");
       const sSel = document.getElementById("serviceSelect");
       const sOpt = sSel.options[sSel.selectedIndex];
+      const member = getSelectedMember();
 
       const barberText = bSel.value ? bSel.options[bSel.selectedIndex].text : "Any available barber or owner";
       const svcName = sOpt ? sOpt.dataset.name : "Walk-In / Standard Cut";
@@ -784,6 +915,11 @@
       document.getElementById("summaryDuration").textContent = `${dur} min`;
 
       const submitBtn = document.getElementById("submitBtn");
+      if (member && !isMemberBookable(member)) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = `${member.name} is inactive for bookings`;
+        return;
+      }
       submitBtn.disabled = Boolean(reason);
       submitBtn.textContent = reason ? `${selectedSlot} is ${reason.toLowerCase()}` : `Confirm ${selectedSlot} Booking`;
     }
@@ -791,6 +927,12 @@
     async function submitBooking() {
       clearMsg();
       if (!currentShop) return showMsg("Shop is not loaded.", true);
+
+      const member = getSelectedMember();
+      if (member && !isMemberBookable(member)) {
+        updateSummary();
+        return showMsg(`${member.name} is currently inactive for bookings. Pick another barber or owner.`, true);
+      }
 
       const wheel = document.getElementById("wheel");
       const idx = Math.max(0, Math.min(SLOTS.length - 1, Math.round(wheel.scrollTop / ROW_HEIGHT)));
@@ -815,7 +957,12 @@
         return showMsg(`${selectedSlot} is ${reason.toLowerCase()}. Pick another slot on the wheel.`, true);
       }
 
-      const barberId = document.getElementById("barberSelect").value || barbers[0]?.id || null;
+      const bookableFallback = teamMembers.find(m => isMemberBookable(m))?.id || null;
+      const barberId = member ? member.id : bookableFallback;
+      if (!barberId) {
+        return showMsg("No active barber or owner is available for bookings right now.", true);
+      }
+
       const sSel = document.getElementById("serviceSelect");
       const sOpt = sSel.options[sSel.selectedIndex];
       const serviceName = sOpt ? sOpt.dataset.name : "Walk-In / Standard Cut";
@@ -853,7 +1000,9 @@
           p_phone: customerPhone
         });
         const receipt = Array.isArray(receiptRows) && receiptRows[0] ? receiptRows[0] : null;
-        const barberName = barbers.find(b => b.id === barberId)?.name || "Shop Queue";
+        const refId = receipt?.id || inserted.id;
+        saveLastBookingRef(refId);
+        const barberName = teamMembers.find(b => b.id === barberId)?.name || "Shop Queue";
 
         document.getElementById("receiptBody").innerHTML = `
           <div><strong>${esc(currentShop.name)}</strong></div>
@@ -861,7 +1010,7 @@
           <div class="muted">Customer: ${esc(receipt?.customer_name || customerName)} · ${esc(customerPhone)}</div>
           <div class="muted">Service: ${esc(receipt?.service_name || serviceName)} · R${Number(receipt?.price ?? price).toFixed(0)}</div>
           <div class="muted">When: ${esc(receipt?.date || bookingDate)} at ${esc(receipt?.start_time || selectedSlot)} · Assigned: ${esc(barberName)}</div>
-          <div class="muted" style="margin-top:6px;">Reference: <code>${esc(receipt?.id || inserted.id)}</code></div>
+          <div class="muted" style="margin-top:6px;">Reference: <code>${esc(refId)}</code></div>
         `;
         showSection("receipt");
         await refreshSlotCounts();
