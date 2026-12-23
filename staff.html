@@ -197,10 +197,10 @@
       font-weight: 700;
       text-transform: uppercase;
     }
-    .badge.completed { background: var(--green-bg); color: var(--green-text); }
+    .badge.completed, .badge.active { background: var(--green-bg); color: var(--green-text); }
     .badge.confirmed { background: var(--sky-bg); color: var(--sky-text); }
     .badge.pending { background: var(--amber-bg); color: var(--amber-text); }
-    .badge.cancelled { background: var(--red-bg); color: var(--red-text); }
+    .badge.cancelled, .badge.inactive { background: var(--red-bg); color: var(--red-text); }
 
     .msg { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: none; }
     .msg.ok { display: block; background: var(--green-bg); color: var(--green-text); border: 1px solid #86efac; }
@@ -462,6 +462,7 @@
         <div id="pendingList"></div>
         <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
         <h3>Shop Team</h3>
+        <p class="muted" style="margin-top:0;">Pause or resume customer bookings for any barber or owner on the spot.</p>
         <div id="teamList"></div>
       </section>
     </main>
@@ -510,6 +511,7 @@
 
     let currentUser = null;
     let memberProfile = null;
+    let isPlatformAdminUser = false;
     let allShops = [];
     let teamMembers = [];
     let pendingBarbers = [];
@@ -729,7 +731,8 @@
               name: displayName,
               email: userEmail,
               role: "barber",
-              is_active: false
+              is_active: false,
+              booking_enabled: true
             }])
             .select("*, businesses!business_members_business_id_fkey(id, name, slug)")
             .single();
@@ -739,6 +742,7 @@
 
         const activeRows = rows.filter(r => r.is_active);
         const isAdmin = activeRows.some(r => r.role === "platform_admin");
+        isPlatformAdminUser = isAdmin;
         const ownerRows = activeRows.filter(r => r.role === "owner" && r.business_id);
 
         document.getElementById("loginView").classList.add("hidden");
@@ -809,6 +813,7 @@
         .eq("user_id", currentUser.id)
         .eq("is_active", true);
       const isAdmin = (rows || []).some(r => r.role === "platform_admin");
+      isPlatformAdminUser = isAdmin;
       const matched = (rows || []).find(r => r.business_id === shopId) || {
         ...memberProfile,
         business_id: shopId,
@@ -832,6 +837,7 @@
 
     async function enterShopWorkspace(profile, activeRows, isAdmin) {
       memberProfile = profile;
+      isPlatformAdminUser = Boolean(isAdmin);
       const shopObj = allShops.find(s => s.id === profile.business_id) || profile.businesses || null;
       const shopName = shopObj?.name || "Pace Anchor Platform";
 
@@ -872,6 +878,7 @@
         .eq("user_id", currentUser.id)
         .eq("is_active", true);
       const isAdmin = (rows || []).some(r => r.role === "platform_admin");
+      isPlatformAdminUser = isAdmin;
       const matched = (rows || []).find(r => r.business_id === shopId) || {
         ...memberProfile,
         business_id: shopId,
@@ -883,7 +890,7 @@
     async function refreshAll() {
       if (!memberProfile) return;
       const bizId = memberProfile.business_id;
-      const isOwnerOrAdmin = memberProfile.role === "owner" || memberProfile.role === "platform_admin";
+      const isOwnerOrAdmin = memberProfile.role === "owner" || memberProfile.role === "platform_admin" || isPlatformAdminUser;
       if (memberProfile.role === "barber" && (!bizId || !memberProfile.is_active)) return;
 
       const mQuery = bizId
@@ -895,7 +902,7 @@
         : sb.from("services").select("*").order("name");
 
       let aQuery = sb.from("appointments").select("*").order("date", { ascending: false }).order("start_time");
-      if (memberProfile.role === "barber") aQuery = aQuery.eq("barber_id", memberProfile.id);
+      if (memberProfile.role === "barber" && !isPlatformAdminUser) aQuery = aQuery.eq("barber_id", memberProfile.id);
       else if (bizId && isOwnerOrAdmin) aQuery = aQuery.eq("business_id", bizId);
 
       const pendingQuery = isOwnerOrAdmin
@@ -907,7 +914,7 @@
         return showMsg((mRes.error || sRes.error || aRes.error || pRes.error).message, true);
       }
 
-      teamMembers = mRes.data || [];
+      teamMembers = (mRes.data || []).map(m => ({ ...m, booking_enabled: m.booking_enabled !== false }));
       services = sRes.data || [];
       appointments = aRes.data || [];
       pendingBarbers = (pRes.data || []).filter(p => !bizId || !p.requested_business_id || p.requested_business_id === bizId);
@@ -925,7 +932,7 @@
       const opts = barbers.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.role)})</option>`).join("");
       document.getElementById("bookBarber").innerHTML = opts;
       document.getElementById("svcBarber").innerHTML = opts;
-      if (memberProfile.role === "barber") {
+      if (memberProfile.role === "barber" && !isPlatformAdminUser) {
         document.getElementById("bookBarber").value = memberProfile.id;
         document.getElementById("svcBarber").value = memberProfile.id;
       }
@@ -1079,6 +1086,18 @@
       await refreshAll();
     }
 
+    async function toggleMemberBooking(memberId, name, currentlyEnabled) {
+      clearMsg();
+      const nextEnabled = !currentlyEnabled;
+      const { error } = await sb.rpc("set_member_booking_enabled", {
+        p_member_id: memberId,
+        p_booking_enabled: nextEnabled
+      });
+      if (error) return showMsg("Could not update booking status: " + error.message, true);
+      showMsg(`${nextEnabled ? "Resumed" : "Paused"} bookings for ${name}.`);
+      await refreshAll();
+    }
+
     function renderPendingBarbers() {
       const el = document.getElementById("pendingList");
       if (!pendingBarbers.length) {
@@ -1103,13 +1122,30 @@
     }
 
     function renderTeam() {
+      const canToggle = memberProfile?.role === "owner" || memberProfile?.role === "platform_admin" || isPlatformAdminUser;
       document.getElementById("teamList").innerHTML = teamMembers.length
-        ? teamMembers.map(m => `
-          <div class="list-item">
-            <strong>${esc(m.name)}</strong> · <span class="pill">${esc(m.role)}</span>
-            <div class="muted">${esc(m.email)}${m.chair ? " · " + esc(m.chair) : ""} · ${m.is_active ? "Active" : "Inactive"}</div>
-          </div>
-        `).join("")
+        ? teamMembers.map(m => {
+          const bookingEnabled = m.booking_enabled !== false;
+          const badgeClass = bookingEnabled ? "active" : "inactive";
+          const badgeText = bookingEnabled ? "Bookings Active" : "Bookings Paused";
+          const toggleBtn = canToggle && m.role !== "platform_admin"
+            ? `<button class="${bookingEnabled ? "secondary" : "danger"}" onclick="toggleMemberBooking('${esc(m.id)}', '${esc(m.name)}', ${bookingEnabled})">${bookingEnabled ? "Pause Bookings" : "Resume Bookings"}</button>`
+            : "";
+          return `
+            <div class="list-item">
+              <div class="row between">
+                <div>
+                  <strong>${esc(m.name)}</strong> · <span class="pill">${esc(m.role)}</span>
+                  <div class="muted">${esc(m.email)}${m.chair ? " · " + esc(m.chair) : ""} · Account ${m.is_active ? "Active" : "Inactive"}</div>
+                </div>
+                <div class="row">
+                  <span class="badge ${badgeClass}">${badgeText}</span>
+                  ${toggleBtn}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join("")
         : `<div class="muted">No team members yet.</div>`;
     }
 
