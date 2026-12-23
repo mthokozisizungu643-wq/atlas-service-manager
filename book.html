@@ -287,7 +287,7 @@
         <h2 style="margin:0;">Your Details</h2>
         <button class="secondary" type="button" onclick="openBookingsFromMenu()">My Bookings</button>
       </div>
-      <p class="muted" style="margin-top:0;">Name and phone are required. Email is optional. Tap <strong>My Bookings</strong> anytime to create an account or sign in.</p>
+      <p id="entryHelperText" class="muted" style="margin-top:0;">Name and phone are required. Email is optional. Tap <strong>My Bookings</strong> anytime to create an account or sign in.</p>
 
       <label for="customerName">Your Name (required)</label>
       <input id="customerName" type="text" placeholder="e.g. Sipho" />
@@ -442,8 +442,10 @@
     let bookedSlotsSet = new Set();
     let selectedSlot = "12:00";
     let currentUser = null;
+    let savedProfile = null;
     let authMode = "signup"; // "signup" | "signin"
     let wheelTimer = null;
+    let autoEnteredBookingForUser = null;
 
     function getLocalTodayStr() {
       const d = new Date();
@@ -586,9 +588,79 @@
       }
       await sb.auth.signOut();
       currentUser = null;
+      savedProfile = null;
+      autoEnteredBookingForUser = null;
       updateAuthUI();
       showSection("entry");
       showMsg("Signed out.");
+    }
+
+    function syncLockedCustomerLine() {
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      const email = document.getElementById("customerEmail").value.trim();
+      if (name || phone || email) {
+        document.getElementById("lockedCustomerLine").textContent =
+          `${name || "Customer"}${phone ? " · " + phone : ""}${email ? " · " + email : " · Email optional"}`;
+      }
+    }
+
+    async function loadCustomerProfile() {
+      if (!currentUser) {
+        savedProfile = null;
+        document.getElementById("entryHelperText").innerHTML =
+          "Name and phone are required. Email is optional. Tap <strong>My Bookings</strong> anytime to create an account or sign in.";
+        return;
+      }
+
+      const { data, error } = await sb.rpc("get_my_customer_profile");
+      const row = !error && Array.isArray(data) ? data[0] : data;
+
+      savedProfile = {
+        full_name: String(row?.full_name || currentUser.user_metadata?.full_name || "").trim(),
+        phone: String(row?.phone || currentUser.user_metadata?.phone || "").trim(),
+        email: String(row?.email || currentUser.email || "").trim()
+      };
+
+      const nameEl = document.getElementById("customerName");
+      const phoneEl = document.getElementById("customerPhone");
+      const emailEl = document.getElementById("customerEmail");
+
+      if (savedProfile.full_name && !nameEl.value.trim()) nameEl.value = savedProfile.full_name;
+      if (savedProfile.phone && !phoneEl.value.trim()) phoneEl.value = savedProfile.phone;
+      if (savedProfile.email && !emailEl.value.trim()) emailEl.value = savedProfile.email;
+
+      syncLockedCustomerLine();
+
+      if (savedProfile.full_name && savedProfile.phone) {
+        document.getElementById("entryHelperText").innerHTML =
+          `Saved details loaded for <strong>${esc(savedProfile.email || currentUser.email)}</strong>. Tap <strong>Continue to Chair &amp; Time</strong> or edit below.`;
+      } else {
+        document.getElementById("entryHelperText").innerHTML =
+          `Signed in as <strong>${esc(currentUser.email)}</strong>. Add your name and phone once—we'll save them to your profile.`;
+      }
+    }
+
+    async function saveCustomerProfile(name, phone, email) {
+      if (!currentUser) return;
+      const cleanName = String(name || "").trim();
+      const cleanPhone = String(phone || "").trim();
+      const cleanEmail = String(email || currentUser.email || "").trim();
+      if (!cleanName && !cleanPhone) return;
+
+      const { data, error } = await sb.rpc("upsert_my_customer_profile", {
+        p_full_name: cleanName,
+        p_phone: cleanPhone,
+        p_email: cleanEmail || null
+      });
+      if (!error) {
+        const row = Array.isArray(data) ? data[0] : data;
+        savedProfile = {
+          full_name: String(row?.full_name || cleanName).trim(),
+          phone: String(row?.phone || cleanPhone).trim(),
+          email: String(row?.email || cleanEmail).trim()
+        };
+      }
     }
 
     function updateAuthUI() {
@@ -614,6 +686,24 @@
       const { data } = await sb.auth.getSession();
       currentUser = data?.session?.user || null;
       updateAuthUI();
+      await loadCustomerProfile();
+
+      const name = document.getElementById("customerName").value.trim();
+      const phone = document.getElementById("customerPhone").value.trim();
+      if (
+        currentUser &&
+        currentShop &&
+        name &&
+        phone &&
+        autoEnteredBookingForUser !== currentUser.id &&
+        !document.getElementById("entryCard").classList.contains("hidden")
+      ) {
+        autoEnteredBookingForUser = currentUser.id;
+        syncLockedCustomerLine();
+        showSection("booking");
+        onBarberOrDateChange();
+      }
+
       if (currentUser && !document.getElementById("bookingsCard").classList.contains("hidden")) {
         await loadMyBookings();
       }
@@ -632,13 +722,28 @@
 
       try {
         if (authMode === "signup") {
-          const { data, error } = await sb.auth.signUp({ email, password });
+          const typedName = document.getElementById("customerName").value.trim();
+          const typedPhone = document.getElementById("customerPhone").value.trim();
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                full_name: typedName || undefined,
+                phone: typedPhone || undefined
+              }
+            }
+          });
           if (error) return showMsg(error.message, true);
 
           document.getElementById("customerEmail").value = email;
           if (data?.session?.user) {
             currentUser = data.user;
             updateAuthUI();
+            if (typedName || typedPhone) {
+              await saveCustomerProfile(typedName, typedPhone, email);
+            }
+            await loadCustomerProfile();
             showSection("bookings");
             await loadMyBookings();
             showMsg("Account created! Showing your bookings.");
@@ -656,6 +761,7 @@
         currentUser = data.user;
         document.getElementById("customerEmail").value = email;
         updateAuthUI();
+        await loadCustomerProfile();
         showSection("bookings");
         await loadMyBookings();
         showMsg("Signed in. Showing your current and past bookings.");
@@ -708,7 +814,7 @@
       }).join("");
     }
 
-    function continueToBooking() {
+    async function continueToBooking() {
       clearMsg();
       if (!currentShop) return showMsg("Shop is not active.", true);
 
@@ -719,9 +825,11 @@
       if (!name) return showMsg("Please enter your name.", true);
       if (!phone) return showMsg("Please enter your phone or WhatsApp number.", true);
 
-      document.getElementById("lockedCustomerLine").textContent =
-        `${name} · ${phone}${email ? " · " + email : " · Email optional"}`;
+      if (currentUser) {
+        await saveCustomerProfile(name, phone, email);
+      }
 
+      syncLockedCustomerLine();
       showSection("booking");
       onBarberOrDateChange();
     }
@@ -1032,6 +1140,9 @@
     sb.auth.onAuthStateChange((_event, session) => {
       currentUser = session?.user || null;
       updateAuthUI();
+      if (currentUser) {
+        loadCustomerProfile();
+      }
     });
 
     loadShop();
