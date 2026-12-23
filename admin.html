@@ -275,24 +275,9 @@
                 <stop offset="100%" stop-color="#0b3c8c" />
               </linearGradient>
             </defs>
-            <!-- Top chevron bracket -->
-            <path
-              d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z"
-              transform="rotate(-120 60 60)"
-              fill="url(#paChevronGrad)"
-            />
-            <!-- Left chevron bracket -->
-            <path
-              d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z"
-              transform="rotate(0 60 60)"
-              fill="url(#paChevronGrad)"
-            />
-            <!-- Bottom-right chevron bracket -->
-            <path
-              d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z"
-              transform="rotate(120 60 60)"
-              fill="url(#paChevronGrad)"
-            />
+            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(-120 60 60)" fill="url(#paChevronGrad)" />
+            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(0 60 60)" fill="url(#paChevronGrad)" />
+            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(120 60 60)" fill="url(#paChevronGrad)" />
           </svg>
         </div>
         <div>
@@ -318,7 +303,7 @@
     <main id="appView" class="hidden">
       <button id="backBtn" class="secondary back-btn hidden" onclick="go('dashboard')">‹ Back to Dashboard</button>
 
-      <!-- DEDICATED VIEW: DASHBOARD (Ends cleanly at Quick Actions) -->
+      <!-- DEDICATED VIEW: DASHBOARD -->
       <section id="s-dashboard">
         <div class="hero-overview" aria-label="Today's Overview">
           <div class="hero-content">
@@ -517,7 +502,7 @@
           <div class="section-head">
             <div>
               <h2 style="margin:0;">Owners &amp; Barbers</h2>
-              <div class="muted">Registered shop owners and staff members.</div>
+              <div class="muted">Registered shop owners and staff members. Pause or resume customer bookings on the spot.</div>
             </div>
             <div class="row">
               <button onclick="go('addMember')">+ Assign Owner or Barber</button>
@@ -884,12 +869,10 @@
 
       if (!explicitFk.error) return explicitFk;
 
-      const plain = await sb
+      return sb
         .from("business_members")
         .select("*")
         .order("created_at", { ascending: false });
-
-      return plain;
     }
 
     async function loadAll() {
@@ -908,6 +891,7 @@
       const bizById = new Map(businesses.map(b => [b.id, b]));
       members = (mRes.data || []).map(m => ({
         ...m,
+        booking_enabled: m.booking_enabled !== false,
         businesses: m.businesses || (m.business_id ? bizById.get(m.business_id) || null : null)
       }));
       appointments = aRes.data || [];
@@ -1053,21 +1037,30 @@
       const list = document.getElementById("membersList");
       const nonAdmins = members.filter(m => m.role !== "platform_admin");
       if (!nonAdmins.length) { list.innerHTML = `<div class="muted">No owners or barbers registered yet.</div>`; return; }
-      list.innerHTML = nonAdmins.map(m => `
-        <div class="list-item">
-          <div class="row between">
-            <div>
-              <strong>${escapeHtml(m.name)}</strong>
-              <div class="muted">${escapeHtml(m.email)}${m.phone ? " · " + escapeHtml(m.phone) : ""}</div>
-              <div class="muted">${escapeHtml(m.businesses?.name || "Unassigned")}${m.chair ? " · " + escapeHtml(m.chair) : ""} · ${m.is_active ? "Active" : "Inactive"}</div>
-            </div>
-            <div class="row">
-              <span class="badge ${escapeHtml(m.role)}">${escapeHtml(m.role)}</span>
-              <button class="danger del-member-btn" data-id="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Delete</button>
+      list.innerHTML = nonAdmins.map(m => {
+        const bookingEnabled = m.booking_enabled !== false;
+        const bookingBadgeClass = bookingEnabled ? "active" : "inactive";
+        const bookingBadgeLabel = bookingEnabled ? "Bookings Active" : "Bookings Paused";
+        const toggleBtnClass = bookingEnabled ? "secondary toggle-booking-btn" : "danger toggle-booking-btn";
+        const toggleBtnLabel = bookingEnabled ? "Pause Bookings" : "Resume Bookings";
+        return `
+          <div class="list-item">
+            <div class="row between">
+              <div>
+                <strong>${escapeHtml(m.name)}</strong>
+                <div class="muted">${escapeHtml(m.email)}${m.phone ? " · " + escapeHtml(m.phone) : ""}</div>
+                <div class="muted">${escapeHtml(m.businesses?.name || "Unassigned")}${m.chair ? " · " + escapeHtml(m.chair) : ""} · Account ${m.is_active ? "Active" : "Inactive"}</div>
+              </div>
+              <div class="row">
+                <span class="badge ${escapeHtml(m.role)}">${escapeHtml(m.role)}</span>
+                <span class="badge ${bookingBadgeClass}">${bookingBadgeLabel}</span>
+                <button class="${toggleBtnClass}" data-id="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}" data-enabled="${bookingEnabled ? "1" : "0"}">${toggleBtnLabel}</button>
+                <button class="danger del-member-btn" data-id="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Delete</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function renderAppointments() {
@@ -1162,7 +1155,7 @@
       if (!business_id || !name || !email) return showMsg("Select a shop and enter name and email.", true);
 
       const { error } = await sb.from("business_members").insert([{
-        business_id, role, name, email, phone: phone || null, chair: chair || null, is_active: true
+        business_id, role, name, email, phone: phone || null, chair: chair || null, is_active: true, booking_enabled: true
       }]);
       if (error) return showMsg(error.message, true);
 
@@ -1170,6 +1163,18 @@
       await loadAll();
       go("team");
       showMsg(`Saved ${role} profile for ${name} (${email}).`);
+    }
+
+    async function toggleMemberBooking(id, name, currentlyEnabled) {
+      clearMsg();
+      const nextEnabled = !currentlyEnabled;
+      const { error } = await sb.rpc("set_member_booking_enabled", {
+        p_member_id: id,
+        p_booking_enabled: nextEnabled
+      });
+      if (error) return showMsg("Could not update booking status: " + error.message, true);
+      showMsg(`${nextEnabled ? "Resumed" : "Paused"} bookings for ${name}.`);
+      await loadAll();
     }
 
     async function deleteMember(id, name) {
@@ -1200,6 +1205,14 @@
         go("qr");
         renderQrForSlug(qrBtn.dataset.slug);
         return;
+      }
+      const toggleBtn = e.target.closest(".toggle-booking-btn");
+      if (toggleBtn) {
+        return toggleMemberBooking(
+          toggleBtn.dataset.id,
+          toggleBtn.dataset.name,
+          toggleBtn.dataset.enabled === "1"
+        );
       }
       const bizBtn = e.target.closest(".del-biz-btn");
       if (bizBtn) return deleteBusiness(bizBtn.dataset.id, bizBtn.dataset.name, bizBtn.dataset.slug);
