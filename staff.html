@@ -1048,6 +1048,7 @@
     }
 
     async function addService() {
+      clearMsg();
       const payload = {
         business_id: memberProfile.business_id,
         barber_id: document.getElementById("svcBarber").value,
@@ -1063,10 +1064,51 @@
       await refreshAll();
     }
 
+    function canRemoveService(service) {
+      if (!memberProfile) return false;
+      if (isPlatformAdminUser || memberProfile.role === "platform_admin" || memberProfile.role === "owner") {
+        return true;
+      }
+      if (memberProfile.role === "barber") {
+        return service.barber_id === memberProfile.id;
+      }
+      return false;
+    }
+
+    async function deleteService(serviceId, serviceName) {
+      clearMsg();
+      const target = services.find(s => s.id === serviceId);
+      if (!target || !canRemoveService(target)) {
+        return showMsg("You can only remove services assigned to you (or ask the shop owner).", true);
+      }
+      if (!confirm(`Remove service "${serviceName}"?`)) return;
+
+      const { error } = await sb.from("services").delete().eq("id", serviceId);
+      if (error) return showMsg("Could not remove service: " + error.message, true);
+      showMsg(`Removed service "${serviceName}".`);
+      await refreshAll();
+    }
+
     function renderServices() {
       const map = Object.fromEntries(teamMembers.map(m => [m.id, m.name]));
       document.getElementById("servicesList").innerHTML = services.length
-        ? services.map(s => `<div class="list-item"><strong>${esc(s.name)}</strong> · R${Number(s.price).toFixed(0)} (${s.duration}m)<div class="muted">Barber: ${esc(map[s.barber_id] || "Staff")}</div></div>`).join("")
+        ? services.map(s => {
+          const allowed = canRemoveService(s);
+          const removeBtn = allowed
+            ? `<button class="danger" onclick="deleteService('${esc(s.id)}', '${esc(s.name)}')">Remove</button>`
+            : "";
+          return `
+            <div class="list-item">
+              <div class="row between">
+                <div>
+                  <strong>${esc(s.name)}</strong> · R${Number(s.price).toFixed(0)} (${s.duration}m)
+                  <div class="muted">Barber: ${esc(map[s.barber_id] || "Staff")}</div>
+                </div>
+                ${removeBtn}
+              </div>
+            </div>
+          `;
+        }).join("")
         : `<div class="muted">No services configured yet.</div>`;
     }
 
@@ -1154,6 +1196,7 @@
       channel = sb.channel("staff-appts")
         .on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, () => refreshAll())
         .on("postgres_changes", { event: "*", schema: "public", table: "business_members" }, () => refreshAll())
+        .on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => refreshAll())
         .subscribe(status => {
           document.getElementById("syncPill").textContent = "Realtime: " + status;
         });
