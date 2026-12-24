@@ -332,7 +332,7 @@
       <label for="bookingDate">Date (past dates blocked)</label>
       <input id="bookingDate" type="date" onchange="onBarberOrDateChange()" />
 
-      <label>Pick a Time (15-minute wheel · 1 booking per slot)</label>
+      <label>Pick a Time (20-minute wheel · 1 booking per slot)</label>
       <div class="chips">
         <button class="secondary" type="button" onclick="jumpToTime('08:00')">Morning</button>
         <button class="secondary" type="button" onclick="jumpToTime('12:00')">Afternoon</button>
@@ -430,11 +430,18 @@
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const ROW_HEIGHT = 48;
-    const SLOTS = Array.from({ length: 49 }, (_, i) => {
-      const h = 8 + Math.floor(i / 4);
-      const m = (i % 4) * 15;
-      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
-    });
+    const SLOT_STEP_MINUTES = 20;
+    const SLOTS = (() => {
+      const list = [];
+      const startMinutes = 8 * 60;
+      const endMinutes = 20 * 60;
+      for (let mins = startMinutes; mins <= endMinutes; mins += SLOT_STEP_MINUTES) {
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        list.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+      }
+      return list;
+    })();
 
     let currentShop = null;
     let teamMembers = [];
