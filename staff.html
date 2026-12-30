@@ -28,101 +28,55 @@
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; background: var(--bg); color: var(--text); }
-    body {
-      padding: calc(14px + env(safe-area-inset-top)) 14px calc(104px + env(safe-area-inset-bottom));
-    }
+    body { padding: calc(14px + env(safe-area-inset-top)) 14px calc(108px + env(safe-area-inset-bottom)); }
     .container { max-width: 960px; margin: 0 auto; }
 
-    /* Header matching admin.html */
     .topbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 13px 16px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 13px 16px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     }
     .brand-lockup { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand-mark {
       width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto;
-      background: #f8fbff; border: 1px solid var(--border);
-      display: grid; place-items: center; padding: 6px; overflow: hidden;
+      background: #ffffff; border: 1px solid var(--border);
+      display: grid; place-items: center; padding: 5px; overflow: hidden;
       box-shadow: 0 4px 12px rgba(11, 60, 140, 0.12);
     }
-    .brand-mark svg { width: 100%; height: 100%; display: block; }
+    .brand-mark img, .brand-mark svg { width: 100%; height: 100%; object-fit: contain; display: block; }
     .topbar h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; line-height: 1.15; }
-    .topbar .muted { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+    .topbar .muted { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 230px; }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px; margin-bottom: 14px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
-    h1, h2, h3 { margin: 0 0 8px 0; }
+    h1, h2, h3 { margin: 0 0 8px; }
     h2 { font-size: 16px; letter-spacing: -0.01em; }
     .muted { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .between { justify-content: space-between; }
-
     .pill {
-      background: var(--surface-soft);
-      color: var(--blue-deep);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
+      background: var(--surface-soft); color: var(--blue-deep); border: 1px solid var(--border);
+      padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap;
     }
 
-    /* Hero Banner */
     .hero-overview {
-      position: relative;
-      overflow: hidden;
-      border-radius: 22px;
-      padding: 18px 20px;
-      margin-bottom: 14px;
-      color: #ffffff;
+      border-radius: 22px; padding: 18px 20px; margin-bottom: 14px; color: #fff;
       background: linear-gradient(125deg, #0b3c8c 0%, #1659cf 56%, #1e40af 100%);
       box-shadow: 0 12px 28px rgba(11, 60, 140, 0.22);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .hero-eyebrow { font-size: 12px; opacity: 0.88; font-weight: 600; }
 
-    /* KPI Grid */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
     .kpi-tile {
-      width: 100%;
-      border: none;
-      border-radius: 18px;
-      padding: 15px 16px;
-      color: #fff;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      width: 100%; border: none; border-radius: 18px; padding: 15px 16px; color: #fff; text-align: left;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-      transition: transform 0.12s ease;
     }
-    .kpi-tile:active { transform: scale(0.985); }
     .kpi-tile.k-appts { background: linear-gradient(135deg, #1659cf, #2563eb); }
     .kpi-tile.k-done { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
     .kpi-tile.k-cancel { background: linear-gradient(135deg, #0b4ea2, #1d6fe8); }
@@ -131,147 +85,77 @@
     .kpi-chev { font-size: 22px; opacity: 0.85; font-weight: 700; }
 
     .revenue-banner {
-      width: 100%;
-      border: none;
-      border-radius: 20px;
-      padding: 16px 18px;
-      margin-bottom: 14px;
-      color: #fff;
-      cursor: pointer;
-      text-align: left;
+      width: 100%; border: none; border-radius: 20px; padding: 16px 18px;
+      color: #fff; cursor: pointer; text-align: left; grid-column: 1 / -1;
       background: linear-gradient(135deg, #0c1424 0%, #172540 100%);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
       box-shadow: 0 10px 24px rgba(12, 20, 36, 0.18);
     }
     .rev-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-    .rev-amount { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+    .rev-amount { font-size: 28px; font-weight: 800; }
 
     input, select, textarea {
-      width: 100%;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 12px;
-      border-radius: 12px;
-      font-size: 15px;
-      margin-bottom: 10px;
-    }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid rgba(29, 111, 232, 0.25);
-      border-color: var(--blue);
+      width: 100%; background: #f8fafc; border: 1px solid var(--border); color: var(--text);
+      padding: 11px 12px; border-radius: 12px; font-size: 15px; margin-bottom: 10px;
     }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-
     button {
       background: linear-gradient(135deg, var(--blue-deep), var(--blue));
-      color: #ffffff;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
-      font-weight: 600;
-      cursor: pointer;
+      color: #fff; border: none; padding: 10px 14px; border-radius: 12px;
+      font-size: 13.5px; font-weight: 600; cursor: pointer;
     }
     button.secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
     button.danger { background: var(--red-bg); color: var(--red-text); border: 1px solid #fecaca; }
+    button.warn { background: var(--amber-bg); color: var(--amber-text); border: 1px solid #fcd34d; }
 
     .auth-toggle { display: flex; gap: 8px; margin-bottom: 14px; }
     .auth-toggle button { flex: 1; }
-
     .list-item {
-      background: #f8fbff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+      background: #f8fbff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 10px;
     }
     .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
     }
     .badge.completed, .badge.active { background: var(--green-bg); color: var(--green-text); }
     .badge.confirmed { background: var(--sky-bg); color: var(--sky-text); }
     .badge.pending { background: var(--amber-bg); color: var(--amber-text); }
-    .badge.cancelled, .badge.inactive { background: var(--red-bg); color: var(--red-text); }
+    .badge.cancelled, .badge.inactive, .badge.no_show { background: var(--red-bg); color: var(--red-text); }
 
     .msg { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: none; }
     .msg.ok { display: block; background: var(--green-bg); color: var(--green-text); border: 1px solid #86efac; }
     .msg.err { display: block; background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5; }
     .hidden { display: none !important; }
-    code { background: var(--surface-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; color: var(--blue-deep); border: 1px solid var(--border); }
 
-    /* Bottom Tab Bar */
+    /* Solid bottom nav pinned to GPU layer (no iOS backdrop-filter drift) */
     .bottom-nav {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      z-index: 80;
-      background: #ffffff;
-      border-top: 1px solid var(--border);
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 80;
+      background: #ffffff; border-top: 1px solid var(--border);
       padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
       box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
-      transform: translate3d(0, 0, 0);
-      -webkit-transform: translate3d(0, 0, 0);
-      will-change: transform;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
+      transform: translate3d(0, 0, 0); -webkit-transform: translate3d(0, 0, 0);
+      will-change: transform; backface-visibility: hidden; -webkit-backface-visibility: hidden;
     }
     .bottom-nav-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      gap: 6px;
+      max-width: 960px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
     }
     .nav-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      border-radius: 13px;
-      padding: 8px 6px;
-      font-size: 11.5px;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      border-radius: 13px; padding: 8px 4px; font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
     }
-    .nav-btn svg { width: 18px; height: 18px; }
-    .nav-btn.active {
-      background: var(--surface-soft);
-      color: var(--blue-deep);
-      border-color: var(--border);
-    }
+    .nav-btn svg { width: 19px; height: 19px; }
+    .nav-btn.active { background: var(--surface-soft); color: var(--blue-deep); border-color: var(--border); }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 999;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 999;
     }
     .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      width: 100%;
-      max-width: 680px;
-      max-height: 82vh;
-      overflow-y: auto;
-      padding: 18px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      width: 100%; max-width: 680px; max-height: 82vh; overflow-y: auto; padding: 18px;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
     }
   </style>
@@ -281,61 +165,58 @@
     <header class="topbar">
       <div class="brand-lockup">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 120 120" fill="none">
-            <defs>
-              <linearGradient id="paStaffLogo" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#2563eb" />
-                <stop offset="100%" stop-color="#0b3c8c" />
-              </linearGradient>
-            </defs>
-            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(-120 60 60)" fill="url(#paStaffLogo)" />
-            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(0 60 60)" fill="url(#paStaffLogo)" />
-            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(120 60 60)" fill="url(#paStaffLogo)" />
-          </svg>
+          <img
+            src="./pace-anchor-logo.png"
+            alt="Pace Anchor"
+            onerror="this.replaceWith(document.getElementById('brandFallbackSvg').content.cloneNode(true))"
+          />
+          <template id="brandFallbackSvg">
+            <svg viewBox="0 0 120 120" fill="none">
+              <defs>
+                <linearGradient id="paStaffLogo" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2563eb" />
+                  <stop offset="100%" stop-color="#0b3c8c" />
+                </linearGradient>
+              </defs>
+              <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(-120 60 60)" fill="url(#paStaffLogo)" />
+              <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(0 60 60)" fill="url(#paStaffLogo)" />
+              <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(120 60 60)" fill="url(#paStaffLogo)" />
+            </svg>
+          </template>
         </div>
         <div style="min-width:0;">
-          <h1 id="shopTitle">Pace Anchor Staff App</h1>
+          <h1 id="shopTitle">Pace Anchor Staff</h1>
           <div id="shopSubtitle" class="muted">Owner &amp; Barber Workspace</div>
         </div>
       </div>
       <div id="sessionBar" class="row hidden">
         <span id="rolePill" class="pill"></span>
-        <button class="secondary" onclick="signOut()">Sign Out</button>
       </div>
     </header>
 
     <div id="statusMsg" class="msg"></div>
 
-    <!-- AUTH VIEW (SIGN IN + CREATE ACCOUNT WITH SHOP CHOICE) -->
+    <!-- AUTH VIEW -->
     <div id="loginView" class="card">
       <div class="auth-toggle">
         <button id="modeSignInBtn" onclick="setAuthMode('signin')">Sign In</button>
         <button id="modeSignUpBtn" class="secondary" onclick="setAuthMode('signup')">Create Account</button>
       </div>
-
       <div id="signInForm">
         <h2>Staff Sign In</h2>
-        <p class="muted" style="margin-top:0;">Sign in with your registered owner, barber, or platform admin account. After signing in, you can confirm or switch your shop.</p>
         <label for="emailInput">Email</label>
         <input id="emailInput" type="email" placeholder="owner@shop.com" />
         <label for="passwordInput">Password</label>
         <input id="passwordInput" type="password" placeholder="Your password" />
-        <label for="loginShopSelect">Preferred Shop (optional — for multi-shop owners/admins)</label>
-        <select id="loginShopSelect">
-          <option value="">Auto-detect from profile</option>
-        </select>
         <button style="width:100%;" onclick="signIn()">Sign In</button>
       </div>
-
       <div id="signUpForm" class="hidden">
         <h2>Create Owner / Barber Account</h2>
-        <p class="muted" style="margin-top:0;">If your email matches an <strong>owner</strong> added in <code>admin.html</code>, you'll link to that shop. Otherwise choose the shop you want to request as a <strong>barber</strong> (pending owner approval).</p>
+        <p class="muted" style="margin-top:0;">Choose the shop you're requesting to join.</p>
         <label for="signupShopSelect">Choose Shop</label>
-        <select id="signupShopSelect">
-          <option value="">Loading shops...</option>
-        </select>
-        <label for="signupName">Display Name / Username</label>
-        <input id="signupName" type="text" placeholder="e.g. Jack or Sipho" />
+        <select id="signupShopSelect"><option value="">Loading shops…</option></select>
+        <label for="signupName">Display Name</label>
+        <input id="signupName" type="text" placeholder="e.g. Sipho" />
         <label for="signupEmail">Email</label>
         <input id="signupEmail" type="email" placeholder="you@example.com" />
         <label for="signupPassword">Password (min 6 chars)</label>
@@ -344,37 +225,36 @@
       </div>
     </div>
 
-    <!-- SHOP CHOOSER (FOR MULTI-SHOP OWNERS / ADMINS OR UNASSIGNED BARBERS) -->
+    <!-- SHOP CHOOSER -->
     <div id="shopChooserView" class="card hidden">
-      <h2 id="chooserTitle">Choose a Shop</h2>
-      <p id="chooserDesc" class="muted" style="margin-top:0;">Select the barber shop you want to open.</p>
+      <h2>Choose a Shop</h2>
       <label for="chooserShopSelect">Client Shop</label>
       <select id="chooserShopSelect"></select>
       <div class="row">
-        <button id="chooserConfirmBtn" style="flex:1;" onclick="confirmShopChoice()">Continue</button>
+        <button style="flex:1;" onclick="confirmShopChoice()">Continue</button>
         <button class="secondary" onclick="signOut()">Sign Out</button>
       </div>
     </div>
 
-    <!-- PENDING BARBER APPROVAL GATE -->
+    <!-- PENDING BARBER GATE -->
     <div id="unassignedView" class="card hidden">
       <h2>Waiting for Owner Approval</h2>
-      <p class="muted">You're signed in as <strong id="unassignedEmail"></strong>. Requested shop: <strong id="requestedShopLabel">Not selected</strong>. You have <strong>no shop data access</strong> until the shop owner approves you.</p>
+      <p class="muted">Signed in as <strong id="unassignedEmail"></strong>. Requested shop: <strong id="requestedShopLabel">Not selected</strong>.</p>
       <label for="pendingShopSelect">Request or Change Shop</label>
       <select id="pendingShopSelect"></select>
       <div class="row">
         <button class="secondary" onclick="updateRequestedShop()">Update Shop Request</button>
-        <button class="secondary" onclick="initSession()">Check Approval Status</button>
+        <button class="secondary" onclick="initSession()">Check Approval</button>
         <button class="danger" onclick="signOut()">Sign Out</button>
       </div>
     </div>
 
-    <!-- APP -->
+    <!-- MAIN WORKSPACE -->
     <main id="appView" class="hidden">
       <div class="hero-overview">
         <div>
-          <div class="hero-eyebrow">Active Shop Workspace</div>
-          <h2 id="heroShopName" style="font-size:20px;margin:2px 0 0 0;">Shop</h2>
+          <div class="hero-eyebrow" id="shiftStatusText">Active Shop Workspace</div>
+          <h2 id="heroShopName" style="font-size:20px;margin:2px 0 0;">Shop</h2>
         </div>
         <div class="row">
           <select id="activeShopSwitch" class="hidden" style="width:auto;margin:0;background:#fff;color:#0f172a;" onchange="switchActiveShop(this.value)"></select>
@@ -385,89 +265,103 @@
 
       <div class="kpi-grid">
         <button class="kpi-tile k-appts" onclick="openKpiModal('appointments')">
-          <div>
-            <div class="kpi-title">Appointments</div>
-            <div id="kpiAppts" class="kpi-num">0</div>
-          </div>
+          <div><div class="kpi-title">Appointments</div><div id="kpiAppts" class="kpi-num">0</div></div>
           <span class="kpi-chev">›</span>
         </button>
-
         <button class="kpi-tile k-done" onclick="openKpiModal('completed')">
-          <div>
-            <div class="kpi-title">Completed</div>
-            <div id="kpiCompleted" class="kpi-num">0</div>
-          </div>
+          <div><div class="kpi-title">Completed</div><div id="kpiCompleted" class="kpi-num">0</div></div>
           <span class="kpi-chev">›</span>
         </button>
-
         <button class="kpi-tile k-cancel" onclick="openKpiModal('cancelled')">
-          <div>
-            <div class="kpi-title">Cancelled</div>
-            <div id="kpiCancelled" class="kpi-num">0</div>
-          </div>
+          <div><div class="kpi-title">Cancelled / No-Show</div><div id="kpiCancelled" class="kpi-num">0</div></div>
           <span class="kpi-chev">›</span>
         </button>
-
-        <button class="revenue-banner" style="grid-column: 1 / -1; margin-bottom:0;" onclick="openKpiModal('revenue')">
-          <div>
-            <div style="font-size:15px;font-weight:700;">Paid Revenue</div>
-            <div class="rev-sub">Completed &amp; paid · Selected date · Tap to view</div>
-          </div>
+        <button class="revenue-banner" onclick="openKpiModal('revenue')">
+          <div><div style="font-size:15px;font-weight:700;">Paid Revenue</div><div class="rev-sub">Completed &amp; paid · Selected date</div></div>
           <div id="kpiRevenue" class="rev-amount">R0</div>
         </button>
       </div>
 
+      <!-- TAB: SCHEDULE -->
       <section id="tab-schedule" class="card">
         <div class="row between" style="margin-bottom:10px;">
-          <h2 style="margin:0;">Appointments</h2>
+          <h2 style="margin:0;">Schedule</h2>
           <span id="syncPill" class="pill">Realtime: Connecting</span>
         </div>
         <div id="appointmentsList"></div>
       </section>
 
+      <!-- TAB: SIMPLIFIED 2-FIELD WALK-IN BOOK -->
       <section id="tab-book" class="card hidden">
-        <h2>Create Appointment</h2>
-        <label for="bookBarber">Barber</label>
-        <select id="bookBarber" onchange="populateServiceOptions()"></select>
+        <h2>Quick Walk-In</h2>
+        <p class="muted" style="margin-top:0;">Automatically assigns your chair and the current SAST time (<strong id="liveWalkInClock"></strong>).</p>
         <label for="bookService">Service</label>
         <select id="bookService"></select>
         <label for="bookCustomer">Customer Name</label>
         <input id="bookCustomer" type="text" placeholder="e.g. Thabo" />
-        <label for="bookPhone">Customer Phone</label>
-        <input id="bookPhone" type="tel" placeholder="e.g. 0820000000" />
-        <label for="bookDate">Date</label>
-        <input id="bookDate" type="date" />
-        <label for="bookTime">Time</label>
-        <input id="bookTime" type="time" value="10:00" />
-        <label for="bookNotes">Notes</label>
-        <input id="bookNotes" type="text" placeholder="Fade height, beard trim, etc." />
-        <button style="width:100%;" onclick="createAppointment()">Save Appointment</button>
+        <button style="width:100%;padding:14px;font-size:15px;" onclick="createWalkIn()">Seat Walk-In Now</button>
       </section>
 
+      <!-- TAB: SERVICES (10–80 min increments) -->
       <section id="tab-services" class="card hidden">
         <h2>Add Service</h2>
         <label for="svcBarber">Assign to Barber</label>
         <select id="svcBarber"></select>
         <label for="svcName">Service Name</label>
         <input id="svcName" type="text" placeholder="e.g. Skin Fade" />
-        <label for="svcDuration">Duration (minutes)</label>
-        <input id="svcDuration" type="number" value="30" />
+        <label for="svcDuration">Duration (10-minute steps)</label>
+        <select id="svcDuration">
+          <option value="10">10 min</option>
+          <option value="20">20 min</option>
+          <option value="30" selected>30 min</option>
+          <option value="40">40 min</option>
+          <option value="50">50 min</option>
+          <option value="60">60 min</option>
+          <option value="70">70 min</option>
+          <option value="80">80 min</option>
+        </select>
         <label for="svcPrice">Price (ZAR)</label>
-        <input id="svcPrice" type="number" value="120" />
+        <input id="svcPrice" type="number" min="0" value="120" />
         <button style="width:100%;" onclick="addService()">Add Service</button>
         <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
         <h3>Services List</h3>
         <div id="servicesList"></div>
       </section>
 
-      <section id="tab-team" class="card hidden">
-        <h2>Pending Barber Approvals</h2>
-        <p class="muted" style="margin-top:0;">Barbers who requested this shop appear here until you approve or reject them.</p>
-        <div id="pendingList"></div>
-        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
-        <h3>Shop Team</h3>
-        <p class="muted" style="margin-top:0;">Pause or resume customer bookings for any barber or owner on the spot.</p>
-        <div id="teamList"></div>
+      <!-- TAB: SETTINGS (Sign Out, Pause Bookings, Owner-Only End Shift, Team & Approvals) -->
+      <section id="tab-settings" class="card hidden">
+        <h2>Settings &amp; Shift Controls</h2>
+
+        <div class="list-item">
+          <div class="row between">
+            <div>
+              <strong id="mySettingsName">My Chair</strong>
+              <div class="muted" id="mySettingsEmail"></div>
+            </div>
+            <button id="myPauseBtn" class="secondary" onclick="toggleMyBooking()">Pause My Bookings</button>
+          </div>
+        </div>
+
+        <div id="ownerShiftCard" class="list-item hidden">
+          <div class="row between">
+            <div>
+              <strong>Shop Shift Control (Owner Only)</strong>
+              <div class="muted" id="ownerShiftDesc">Shop is open for customer bookings today.</div>
+            </div>
+            <button id="endShiftBtn" class="danger" onclick="toggleShopShift()">End Shift for Today</button>
+          </div>
+        </div>
+
+        <div id="ownerTeamBlock" class="hidden">
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+          <h3>Pending Barber Approvals</h3>
+          <div id="pendingList"></div>
+          <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+          <h3>Shop Team</h3>
+          <div id="teamList"></div>
+        </div>
+
+        <button class="danger" style="width:100%;margin-top:12px;" onclick="signOut()">Sign Out</button>
       </section>
     </main>
   </div>
@@ -481,27 +375,24 @@
       </button>
       <button class="nav-btn" data-tab="book" onclick="switchTab('book', this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-        Book
+        Walk-In
       </button>
       <button class="nav-btn" data-tab="services" onclick="switchTab('services', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l6 6-6 6"/><path d="M18 3l-6 6 6 6"/><line x1="12" y1="15" x2="12" y2="21"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/></svg>
         Services
       </button>
-      <button id="teamTabBtn" class="nav-btn hidden" data-tab="team" onclick="switchTab('team', this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
-        Team
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Settings
       </button>
     </div>
   </nav>
 
   <!-- KPI MODAL -->
-  <div id="kpiModal" class="modal-backdrop hidden" onclick="handleBackdropClick(event)">
+  <div id="kpiModal" class="modal-backdrop hidden" onclick="if(event.target.id==='kpiModal') closeKpiModal()">
     <div class="modal-card">
       <div class="row between" style="margin-bottom:12px;">
-        <div>
-          <h2 id="kpiModalTitle" style="margin:0;">Details</h2>
-          <div id="kpiModalSubtitle" class="muted"></div>
-        </div>
+        <div><h2 id="kpiModalTitle" style="margin:0;">Details</h2><div id="kpiModalSubtitle" class="muted"></div></div>
         <button class="secondary" onclick="closeKpiModal()">Close</button>
       </div>
       <div id="kpiModalBody"></div>
@@ -513,10 +404,25 @@
     const SUPABASE_KEY = "sb_publishable_S717rBBQRH7hseezyKwazA_0bY5cyar";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+    const SA_TZ = "Africa/Johannesburg";
+    const pad = n => String(n).padStart(2, "0");
+    function sastNow() {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: SA_TZ, year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(new Date());
+      const get = k => parts.find(p => p.type === k)?.value || "00";
+      const h = Number(get("hour")) % 24, m = Number(get("minute"));
+      return { date: `${get("year")}-${get("month")}-${get("day")}`, h, m, hhmm: `${pad(h)}:${pad(m)}` };
+    }
+    const todayStr = sastNow().date;
+    document.getElementById("dateFilter").value = todayStr;
+
     let currentUser = null;
     let memberProfile = null;
     let isPlatformAdminUser = false;
     let allShops = [];
+    let currentShopObj = null;
     let teamMembers = [];
     let pendingBarbers = [];
     let services = [];
@@ -524,27 +430,14 @@
     let channel = null;
     let isBooting = false;
     let activeKpiType = null;
-    let chooserMode = "owner";
 
-    const todayStr = new Date().toISOString().slice(0, 10);
-    document.getElementById("dateFilter").value = todayStr;
-    document.getElementById("bookDate").value = todayStr;
-
-    function esc(s) {
-      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
+    const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     function showMsg(text, isErr = false) {
       const el = document.getElementById("statusMsg");
       el.textContent = text;
       el.className = "msg " + (isErr ? "err" : "ok");
     }
-
-    function clearMsg() {
-      const el = document.getElementById("statusMsg");
-      el.className = "msg";
-      el.textContent = "";
-    }
+    function clearMsg() { document.getElementById("statusMsg").className = "msg"; }
 
     function setAuthMode(mode) {
       const isSignIn = mode === "signin";
@@ -556,125 +449,86 @@
     }
 
     function switchTab(name, btn) {
-      ["schedule", "book", "services", "team"].forEach(t => {
+      ["schedule", "book", "services", "settings"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== name);
       });
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
       if (btn) btn.classList.add("active");
+      if (name === "book") {
+        const n = sastNow();
+        document.getElementById("liveWalkInClock").textContent = `${n.date} ${n.hhmm} SAST`;
+      }
       window.scrollTo(0, 0);
     }
 
-    function handleBackdropClick(e) {
-      if (e.target.id === "kpiModal") closeKpiModal();
-    }
-
-    function closeKpiModal() {
-      activeKpiType = null;
-      document.getElementById("kpiModal").classList.add("hidden");
-    }
-
+    function closeKpiModal() { activeKpiType = null; document.getElementById("kpiModal").classList.add("hidden"); }
     function getDayAppointments() {
-      const selectedDate = document.getElementById("dateFilter").value;
-      return selectedDate ? appointments.filter(a => a.date === selectedDate) : appointments;
+      const d = document.getElementById("dateFilter").value;
+      return d ? appointments.filter(a => a.date === d) : appointments;
     }
 
     function openKpiModal(type) {
       activeKpiType = type;
-      const selectedDate = document.getElementById("dateFilter").value || "all dates";
+      const d = document.getElementById("dateFilter").value || "all dates";
       const dayAppts = getDayAppointments();
-      const memberMap = Object.fromEntries(teamMembers.map(m => [m.id, m.name]));
-
-      let title = "Appointments";
-      let items = [];
+      const map = Object.fromEntries(teamMembers.map(m => [m.id, m.name]));
+      let title = "Appointments", items = [];
       if (type === "appointments") {
-        title = "Active Schedule Appointments";
-        items = dayAppts.filter(a => !a.deleted_by_staff && a.status !== "completed" && a.status !== "cancelled");
+        title = "Active Schedule";
+        items = dayAppts.filter(a => !a.deleted_by_staff && !["completed", "cancelled", "no_show"].includes(a.status));
       } else if (type === "completed") {
-        title = "Completed Appointments";
+        title = "Completed";
         items = dayAppts.filter(a => a.status === "completed");
       } else if (type === "cancelled") {
-        title = "Cancelled Appointments";
-        items = dayAppts.filter(a => a.status === "cancelled" || a.deleted_by_staff);
-      } else if (type === "revenue") {
-        title = "Paid Revenue Breakdown";
+        title = "Cancelled / No-Show";
+        items = dayAppts.filter(a => a.status === "cancelled" || a.status === "no_show" || a.deleted_by_staff);
+      } else {
+        title = "Paid Revenue";
         items = dayAppts.filter(a => a.status === "completed" && a.payment_status === "paid");
       }
-
-      const total = items.reduce((sum, a) => sum + Number(a.price || 0), 0);
+      const total = items.reduce((s, a) => s + Number(a.price || 0), 0);
       document.getElementById("kpiModalTitle").textContent = title;
-      document.getElementById("kpiModalSubtitle").textContent =
-        type === "revenue"
-          ? `${selectedDate} · ${items.length} paid booking(s) · Total: R${total.toFixed(0)}`
-          : `${selectedDate} · ${items.length} booking(s)`;
-
-      const body = document.getElementById("kpiModalBody");
-      body.innerHTML = items.length
-        ? items.map(a => `
-            <div class="list-item">
-              <div class="row between">
-                <div>
-                  <strong>${esc(a.customer_name)}</strong> · ${esc(a.service_name)}
-                  <div class="muted">${esc(a.date)} ${esc(a.start_time)} · Barber: ${esc(memberMap[a.barber_id] || "Staff")} · R${Number(a.price || 0).toFixed(0)} · ${esc(a.payment_status)}</div>
-                  ${a.customer_phone ? `<div class="muted">Tel: ${esc(a.customer_phone)}</div>` : ""}
-                </div>
-                <span class="badge ${esc(a.status)}">${esc(a.deleted_by_staff ? "deleted" : a.status)}</span>
-              </div>
-            </div>
-          `).join("")
-        : `<div class="muted">No records in this view for ${esc(selectedDate)}.</div>`;
-
+      document.getElementById("kpiModalSubtitle").textContent = `${d} · ${items.length} booking(s)` + (type === "revenue" ? ` · Total: R${total.toFixed(0)}` : "");
+      document.getElementById("kpiModalBody").innerHTML = items.length
+        ? items.map(a => `<div class="list-item row between"><div><strong>${esc(a.customer_name)}</strong> · ${esc(a.service_name)}<div class="muted">${esc(a.start_time)}${a.end_time ? "–" + esc(a.end_time) : ""} · ${esc(map[a.barber_id] || "Staff")} · R${Number(a.price || 0).toFixed(0)}</div></div><span class="badge ${esc(a.status)}">${esc(a.deleted_by_staff ? "deleted" : a.status)}</span></div>`).join("")
+        : `<div class="muted">No records for ${esc(d)}.</div>`;
       document.getElementById("kpiModal").classList.remove("hidden");
     }
 
     async function loadPublicShops() {
-      const { data } = await sb.from("businesses").select("id, name, slug").eq("status", "active").order("name");
+      const { data } = await sb.from("businesses").select("id, name, slug, is_closed, closed_date").eq("status", "active").order("name");
       allShops = data || [];
-      const loginOpts = `<option value="">Auto-detect from profile</option>` + allShops.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
-      const shopOpts = allShops.length
-        ? allShops.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")
-        : `<option value="">No active shops available</option>`;
-
-      document.getElementById("loginShopSelect").innerHTML = loginOpts;
-      document.getElementById("signupShopSelect").innerHTML = shopOpts;
-      document.getElementById("pendingShopSelect").innerHTML = shopOpts;
+      const opts = allShops.length ? allShops.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("") : `<option value="">No active shops</option>`;
+      document.getElementById("signupShopSelect").innerHTML = opts;
+      document.getElementById("pendingShopSelect").innerHTML = opts;
     }
 
     async function signIn() {
       clearMsg();
       const email = document.getElementById("emailInput").value.trim().toLowerCase();
       const password = document.getElementById("passwordInput").value;
-      const preferredShopId = document.getElementById("loginShopSelect").value || null;
       if (!email || !password) return showMsg("Enter both email and password.", true);
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return showMsg(error.message, true);
-      await initSession("", preferredShopId);
+      await initSession();
     }
 
     async function signUp() {
       clearMsg();
-      const requestedShopId = document.getElementById("signupShopSelect").value || null;
+      const reqShop = document.getElementById("signupShopSelect").value || null;
       const name = document.getElementById("signupName").value.trim();
       const email = document.getElementById("signupEmail").value.trim().toLowerCase();
       const password = document.getElementById("signupPassword").value;
-      if (!name || !email || password.length < 6) {
-        return showMsg("Enter your name, valid email, and a password (6+ characters).", true);
-      }
-
-      const { data, error } = await sb.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name: name, requested_business_id: requestedShopId } }
-      });
+      if (!name || !email || password.length < 6) return showMsg("Enter name, email, and 6+ char password.", true);
+      const { data, error } = await sb.auth.signUp({ email, password, options: { data: { full_name: name, requested_business_id: reqShop } } });
       if (error) return showMsg(error.message, true);
-
       if (!data.session) {
         showMsg("Account created! Confirm your email if prompted, then sign in.");
         setAuthMode("signin");
         document.getElementById("emailInput").value = email;
         return;
       }
-
-      await initSession(name, requestedShopId);
+      await initSession(name, reqShop);
     }
 
     async function signOut() {
@@ -691,56 +545,36 @@
         const { data: { session } } = await sb.auth.getSession();
         if (!session) return;
         currentUser = session.user;
-
         const userEmail = (currentUser.email || "").trim().toLowerCase();
         const displayName = preferredName || currentUser.user_metadata?.full_name || userEmail.split("@")[0];
-        const requestedShop = preferredShopId || currentUser.user_metadata?.requested_business_id || null;
+        const reqShop = preferredShopId || currentUser.user_metadata?.requested_business_id || null;
 
-        let { data: byUid } = await sb
-          .from("business_members")
-          .select("*, businesses!business_members_business_id_fkey(id, name, slug)")
-          .eq("user_id", currentUser.id)
-          .limit(10);
-
+        let { data: byUid } = await sb.from("business_members")
+          .select("*, businesses!business_members_business_id_fkey(id, name, slug, is_closed, closed_date)")
+          .eq("user_id", currentUser.id).limit(10);
         let rows = byUid || [];
 
         if (!rows.length && userEmail) {
-          const { data: byEmailRows } = await sb
-            .from("business_members")
-            .select("*, businesses!business_members_business_id_fkey(id, name, slug)")
-            .ilike("email", userEmail)
-            .eq("is_active", true)
-            .limit(10);
-
-          const ownerRow = (byEmailRows || []).find(r => r.role === "owner") || (byEmailRows || [])[0] || null;
+          const { data: byEmail } = await sb.from("business_members")
+            .select("*, businesses!business_members_business_id_fkey(id, name, slug, is_closed, closed_date)")
+            .ilike("email", userEmail).eq("is_active", true).limit(10);
+          const ownerRow = (byEmail || []).find(r => r.role === "owner") || (byEmail || [])[0] || null;
           if (ownerRow && (!ownerRow.user_id || ownerRow.user_id === currentUser.id)) {
-            const { data: linked, error: linkErr } = await sb
-              .from("business_members")
+            const { data: linked } = await sb.from("business_members")
               .update({ user_id: currentUser.id, name: ownerRow.name || displayName })
               .eq("id", ownerRow.id)
-              .select("*, businesses!business_members_business_id_fkey(id, name, slug)")
+              .select("*, businesses!business_members_business_id_fkey(id, name, slug, is_closed, closed_date)")
               .single();
-            if (linkErr) return showMsg("Owner email matched, but linking failed: " + linkErr.message, true);
-            rows = [linked];
+            if (linked) rows = [linked];
           }
         }
 
         if (!rows.length && userEmail) {
-          const { data: created, error: insErr } = await sb
-            .from("business_members")
-            .insert([{
-              user_id: currentUser.id,
-              business_id: null,
-              requested_business_id: requestedShop,
-              name: displayName,
-              email: userEmail,
-              role: "barber",
-              is_active: false,
-              booking_enabled: true
-            }])
-            .select("*, businesses!business_members_business_id_fkey(id, name, slug)")
-            .single();
-          if (insErr) return showMsg("Could not create barber profile: " + insErr.message, true);
+          const { data: created, error: insErr } = await sb.from("business_members").insert([{
+            user_id: currentUser.id, business_id: null, requested_business_id: reqShop,
+            name: displayName, email: userEmail, role: "barber", is_active: false, booking_enabled: true
+          }]).select("*, businesses!business_members_business_id_fkey(id, name, slug, is_closed, closed_date)").single();
+          if (insErr) return showMsg(insErr.message, true);
           rows = [created];
         }
 
@@ -752,98 +586,62 @@
         document.getElementById("loginView").classList.add("hidden");
         document.getElementById("sessionBar").classList.remove("hidden");
 
-        if ((isAdmin || ownerRows.length > 1) && preferredShopId) {
-          const chosen = activeRows.find(r => r.business_id === preferredShopId) || activeRows[0];
-          await enterShopWorkspace(chosen, activeRows, isAdmin);
-          return;
-        }
-
         if (isAdmin && allShops.length) {
-          chooserMode = "admin";
           memberProfile = activeRows[0];
           document.getElementById("rolePill").textContent = "PLATFORM_ADMIN";
-          document.getElementById("chooserTitle").textContent = "Choose Shop to Manage";
-          document.getElementById("chooserDesc").textContent = "Select which client shop workspace you want to open.";
           document.getElementById("chooserShopSelect").innerHTML = allShops.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
           document.getElementById("shopChooserView").classList.remove("hidden");
           return;
         }
 
         if (ownerRows.length > 1) {
-          chooserMode = "owner";
           memberProfile = ownerRows[0];
           document.getElementById("rolePill").textContent = "OWNER";
-          document.getElementById("chooserTitle").textContent = "Choose Your Shop";
-          document.getElementById("chooserDesc").textContent = "You own multiple shops. Pick one to open.";
           document.getElementById("chooserShopSelect").innerHTML = ownerRows.map(r => `<option value="${esc(r.business_id)}">${esc(r.businesses?.name || r.business_id)}</option>`).join("");
           document.getElementById("shopChooserView").classList.remove("hidden");
           return;
         }
 
         const chosen = activeRows[0] || rows[0];
-        if (!chosen) return showMsg("Could not load a profile for this account.", true);
-
-        const isPendingBarber = chosen.role === "barber" && (!chosen.business_id || !chosen.is_active);
-        if (isPendingBarber) {
+        if (!chosen) return showMsg("Could not load profile.", true);
+        if (chosen.role === "barber" && (!chosen.business_id || !chosen.is_active)) {
           memberProfile = chosen;
           document.getElementById("rolePill").textContent = "PENDING BARBER";
-          document.getElementById("appView").classList.add("hidden");
-          document.getElementById("bottomNav").classList.add("hidden");
           document.getElementById("unassignedView").classList.remove("hidden");
           document.getElementById("unassignedEmail").textContent = userEmail;
-          const reqShop = allShops.find(s => s.id === chosen.requested_business_id);
-          document.getElementById("requestedShopLabel").textContent = reqShop ? reqShop.name : "Not selected";
-          if (chosen.requested_business_id) {
-            document.getElementById("pendingShopSelect").value = chosen.requested_business_id;
-          }
-          document.getElementById("shopTitle").textContent = "Pace Anchor Staff App";
-          document.getElementById("shopSubtitle").textContent = `${chosen.name} · Pending Owner Approval`;
+          document.getElementById("requestedShopLabel").textContent = allShops.find(s => s.id === chosen.requested_business_id)?.name || "Not selected";
+          if (chosen.requested_business_id) document.getElementById("pendingShopSelect").value = chosen.requested_business_id;
           return;
         }
-
         await enterShopWorkspace(chosen, activeRows, isAdmin);
-      } finally {
-        isBooting = false;
-      }
+      } finally { isBooting = false; }
     }
 
     async function confirmShopChoice() {
       const shopId = document.getElementById("chooserShopSelect").value;
       if (!shopId) return;
       document.getElementById("shopChooserView").classList.add("hidden");
-      const { data: rows } = await sb
-        .from("business_members")
-        .select("*, businesses!business_members_business_id_fkey(id, name, slug)")
-        .eq("user_id", currentUser.id)
-        .eq("is_active", true);
+      const { data: rows } = await sb.from("business_members")
+        .select("*, businesses!business_members_business_id_fkey(id, name, slug, is_closed, closed_date)")
+        .eq("user_id", currentUser.id).eq("is_active", true);
       const isAdmin = (rows || []).some(r => r.role === "platform_admin");
-      isPlatformAdminUser = isAdmin;
-      const matched = (rows || []).find(r => r.business_id === shopId) || {
-        ...memberProfile,
-        business_id: shopId,
-        businesses: allShops.find(s => s.id === shopId) || null
-      };
+      const matched = (rows || []).find(r => r.business_id === shopId) || { ...memberProfile, business_id: shopId, businesses: allShops.find(s => s.id === shopId) };
       await enterShopWorkspace(matched, rows || [], isAdmin);
     }
 
     async function updateRequestedShop() {
-      if (!memberProfile) return;
       const shopId = document.getElementById("pendingShopSelect").value || null;
-      const { error } = await sb
-        .from("business_members")
-        .update({ requested_business_id: shopId })
-        .eq("id", memberProfile.id);
-      if (error) return showMsg("Could not update shop request: " + error.message, true);
-      const shop = allShops.find(s => s.id === shopId);
-      document.getElementById("requestedShopLabel").textContent = shop ? shop.name : "Not selected";
-      showMsg("Shop request updated. Wait for the owner to approve.");
+      const { error } = await sb.from("business_members").update({ requested_business_id: shopId }).eq("id", memberProfile.id);
+      if (error) return showMsg(error.message, true);
+      document.getElementById("requestedShopLabel").textContent = allShops.find(s => s.id === shopId)?.name || "Not selected";
+      showMsg("Shop request updated.");
     }
 
     async function enterShopWorkspace(profile, activeRows, isAdmin) {
       memberProfile = profile;
       isPlatformAdminUser = Boolean(isAdmin);
-      const shopObj = allShops.find(s => s.id === profile.business_id) || profile.businesses || null;
-      const shopName = shopObj?.name || "Pace Anchor Platform";
+      currentShopObj = allShops.find(s => s.id === profile.business_id) || profile.businesses || null;
+      const shopName = currentShopObj?.name || "Pace Anchor";
 
       document.getElementById("shopChooserView").classList.add("hidden");
       document.getElementById("unassignedView").classList.add("hidden");
@@ -854,76 +652,78 @@
       document.getElementById("shopTitle").textContent = shopName;
       document.getElementById("heroShopName").textContent = shopName;
       document.getElementById("shopSubtitle").textContent = `${profile.name} · ${profile.email}`;
+      document.getElementById("mySettingsName").textContent = `${profile.name} (${profile.role})`;
+      document.getElementById("mySettingsEmail").textContent = profile.email;
 
-      const switcher = document.getElementById("activeShopSwitch");
-      const switchableShops = isAdmin
-        ? allShops
-        : activeRows.filter(r => r.business_id).map(r => ({ id: r.business_id, name: r.businesses?.name || r.business_id }));
+      const isOwnerOrAdmin = isAdmin || profile.role === "owner";
+      document.getElementById("ownerShiftCard").classList.toggle("hidden", !isOwnerOrAdmin);
+      document.getElementById("ownerTeamBlock").classList.toggle("hidden", !isOwnerOrAdmin);
 
-      if (switchableShops.length > 1) {
-        switcher.innerHTML = switchableShops.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
-        switcher.value = profile.business_id;
-        switcher.classList.remove("hidden");
-      } else {
-        switcher.classList.add("hidden");
-      }
-
-      const canManageTeam = isAdmin || profile.role === "owner";
-      document.getElementById("teamTabBtn").classList.toggle("hidden", !canManageTeam);
+      const sw = document.getElementById("activeShopSwitch");
+      const list = isAdmin ? allShops : activeRows.filter(r => r.business_id).map(r => ({ id: r.business_id, name: r.businesses?.name || r.business_id }));
+      if (list.length > 1) {
+        sw.innerHTML = list.map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+        sw.value = profile.business_id;
+        sw.classList.remove("hidden");
+      } else { sw.classList.add("hidden"); }
 
       await refreshAll();
       subscribeRealtime();
     }
 
     async function switchActiveShop(shopId) {
-      const { data: rows } = await sb
-        .from("business_members")
-        .select("*, businesses!business_members_business_id_fkey(id, name, slug)")
-        .eq("user_id", currentUser.id)
-        .eq("is_active", true);
+      const { data: rows } = await sb.from("business_members")
+        .select("*, businesses!business_members_business_id_fkey(id, name, slug, is_closed, closed_date)")
+        .eq("user_id", currentUser.id).eq("is_active", true);
       const isAdmin = (rows || []).some(r => r.role === "platform_admin");
-      isPlatformAdminUser = isAdmin;
-      const matched = (rows || []).find(r => r.business_id === shopId) || {
-        ...memberProfile,
-        business_id: shopId,
-        businesses: allShops.find(s => s.id === shopId) || null
-      };
+      const matched = (rows || []).find(r => r.business_id === shopId) || { ...memberProfile, business_id: shopId };
       await enterShopWorkspace(matched, rows || [], isAdmin);
     }
 
     async function refreshAll() {
       if (!memberProfile) return;
       const bizId = memberProfile.business_id;
-      const isOwnerOrAdmin = memberProfile.role === "owner" || memberProfile.role === "platform_admin" || isPlatformAdminUser;
-      if (memberProfile.role === "barber" && (!bizId || !memberProfile.is_active)) return;
+      const isOwnerOrAdmin = memberProfile.role === "owner" || isPlatformAdminUser;
 
-      const mQuery = bizId
-        ? sb.from("business_members").select("*").eq("business_id", bizId).order("name")
-        : sb.from("business_members").select("*").order("name");
+      const [shopRes, mRes, sRes, aRes, pRes] = await Promise.all([
+        bizId ? sb.from("businesses").select("id, name, slug, is_closed, closed_date").eq("id", bizId).maybeSingle() : Promise.resolve({ data: null }),
+        sb.from("business_members").select("*").eq("business_id", bizId).order("name"),
+        sb.from("services").select("*").eq("business_id", bizId).order("name"),
+        (memberProfile.role === "barber" && !isPlatformAdminUser)
+          ? sb.from("appointments").select("*").eq("barber_id", memberProfile.id).order("date", { ascending: false }).order("start_time")
+          : sb.from("appointments").select("*").eq("business_id", bizId).order("date", { ascending: false }).order("start_time"),
+        isOwnerOrAdmin
+          ? sb.from("business_members").select("*").eq("role", "barber").is("business_id", null).order("created_at", { ascending: false })
+          : Promise.resolve({ data: [] })
+      ]);
 
-      const sQuery = bizId
-        ? sb.from("services").select("*").eq("business_id", bizId).order("name")
-        : sb.from("services").select("*").order("name");
-
-      let aQuery = sb.from("appointments").select("*").order("date", { ascending: false }).order("start_time");
-      if (memberProfile.role === "barber" && !isPlatformAdminUser) aQuery = aQuery.eq("barber_id", memberProfile.id);
-      else if (bizId && isOwnerOrAdmin) aQuery = aQuery.eq("business_id", bizId);
-
-      const pendingQuery = isOwnerOrAdmin
-        ? sb.from("business_members").select("*").eq("role", "barber").is("business_id", null).order("created_at", { ascending: false })
-        : Promise.resolve({ data: [], error: null });
-
-      const [mRes, sRes, aRes, pRes] = await Promise.all([mQuery, sQuery, aQuery, pendingQuery]);
-      if (mRes.error || sRes.error || aRes.error || pRes.error) {
-        return showMsg((mRes.error || sRes.error || aRes.error || pRes.error).message, true);
-      }
-
+      if (shopRes.data) currentShopObj = shopRes.data;
       teamMembers = (mRes.data || []).map(m => ({ ...m, booking_enabled: m.booking_enabled !== false }));
       services = sRes.data || [];
       appointments = aRes.data || [];
-      pendingBarbers = (pRes.data || []).filter(p => !bizId || !p.requested_business_id || p.requested_business_id === bizId);
+      pendingBarbers = (pRes.data || []).filter(p => !p.requested_business_id || p.requested_business_id === bizId);
 
-      populateBarberDropdowns();
+      // Update shift status indicator
+      const closedToday = Boolean(currentShopObj?.is_closed && (!currentShopObj.closed_date || currentShopObj.closed_date === sastNow().date));
+      document.getElementById("shiftStatusText").textContent = closedToday ? "SHIFT ENDED — SHOP CLOSED TODAY" : "Active Shop Workspace · SAST";
+      document.getElementById("ownerShiftDesc").textContent = closedToday ? "Online bookings are paused until you reopen the shop." : "Shop is open for customer bookings today.";
+      document.getElementById("endShiftBtn").textContent = closedToday ? "Reopen Shop" : "End Shift for Today";
+      document.getElementById("endShiftBtn").className = closedToday ? "" : "danger";
+
+      const myRow = teamMembers.find(m => m.id === memberProfile.id);
+      const myEnabled = (myRow ? myRow.booking_enabled : memberProfile.booking_enabled) !== false;
+      const myBtn = document.getElementById("myPauseBtn");
+      myBtn.textContent = myEnabled ? "Pause My Bookings" : "Resume My Bookings";
+      myBtn.className = myEnabled ? "secondary" : "danger";
+
+      const barbers = teamMembers.filter(m => (m.role === "barber" || m.role === "owner") && m.is_active !== false);
+      document.getElementById("svcBarber").innerHTML = barbers.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.role)})</option>`).join("");
+      if (memberProfile.role === "barber" && !isPlatformAdminUser) document.getElementById("svcBarber").value = memberProfile.id;
+
+      document.getElementById("bookService").innerHTML =
+        `<option value="" data-name="Walk-In Cut" data-price="120" data-dur="30">Walk-In Cut — R120 (30m)</option>` +
+        services.map(s => `<option value="${esc(s.id)}" data-name="${esc(s.name)}" data-price="${s.price}" data-dur="${s.duration}">${esc(s.name)} — R${Number(s.price).toFixed(0)} (${s.duration}m)</option>`).join("");
+
       renderAppointments();
       renderServices();
       renderPendingBarbers();
@@ -931,61 +731,35 @@
       if (activeKpiType) openKpiModal(activeKpiType);
     }
 
-    function populateBarberDropdowns() {
-      const barbers = teamMembers.filter(m => (m.role === "barber" || m.role === "owner") && m.is_active !== false);
-      const opts = barbers.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.role)})</option>`).join("");
-      document.getElementById("bookBarber").innerHTML = opts;
-      document.getElementById("svcBarber").innerHTML = opts;
-      if (memberProfile.role === "barber" && !isPlatformAdminUser) {
-        document.getElementById("bookBarber").value = memberProfile.id;
-        document.getElementById("svcBarber").value = memberProfile.id;
-      }
-      populateServiceOptions();
-    }
-
-    function populateServiceOptions() {
-      const barberId = document.getElementById("bookBarber").value;
-      const matching = services.filter(s => s.barber_id === barberId);
-      const list = matching.length ? matching : services;
-      document.getElementById("bookService").innerHTML =
-        `<option value="">Custom / Walk-in Service</option>` +
-        list.map(s => `<option value="${esc(s.id)}" data-name="${esc(s.name)}" data-price="${s.price}" data-dur="${s.duration}">${esc(s.name)} — R${Number(s.price).toFixed(0)} (${s.duration}m)</option>`).join("");
-    }
-
     function renderAppointments() {
-      const selectedDate = document.getElementById("dateFilter").value;
+      const d = document.getElementById("dateFilter").value;
       const dayAppts = getDayAppointments();
-
-      const activeSchedule = dayAppts.filter(a => !a.deleted_by_staff && a.status !== "completed" && a.status !== "cancelled");
+      const active = dayAppts.filter(a => !a.deleted_by_staff && !["completed", "cancelled", "no_show"].includes(a.status));
       const completed = dayAppts.filter(a => a.status === "completed");
-      const cancelled = dayAppts.filter(a => a.status === "cancelled" || a.deleted_by_staff);
-      const paidRev = completed.filter(a => a.payment_status === "paid").reduce((sum, a) => sum + Number(a.price || 0), 0);
+      const cancelled = dayAppts.filter(a => a.status === "cancelled" || a.status === "no_show" || a.deleted_by_staff);
+      const rev = completed.filter(a => a.payment_status === "paid").reduce((s, a) => s + Number(a.price || 0), 0);
 
-      document.getElementById("kpiAppts").textContent = activeSchedule.length;
+      document.getElementById("kpiAppts").textContent = active.length;
       document.getElementById("kpiCompleted").textContent = completed.length;
       document.getElementById("kpiCancelled").textContent = cancelled.length;
-      document.getElementById("kpiRevenue").textContent = "R" + paidRev.toFixed(0);
+      document.getElementById("kpiRevenue").textContent = "R" + rev.toFixed(0);
 
       const el = document.getElementById("appointmentsList");
-      if (!activeSchedule.length) {
-        el.innerHTML = `<div class="muted">No active appointments for ${esc(selectedDate || "this filter")}.</div>`;
-        return;
-      }
-
-      const memberMap = Object.fromEntries(teamMembers.map(m => [m.id, m.name]));
-      el.innerHTML = activeSchedule.map(a => `
+      if (!active.length) { el.innerHTML = `<div class="muted">No active appointments for ${esc(d)}.</div>`; return; }
+      const map = Object.fromEntries(teamMembers.map(m => [m.id, m.name]));
+      el.innerHTML = active.map(a => `
         <div class="list-item">
           <div class="row between">
             <div>
               <strong>${esc(a.customer_name)}</strong> · ${esc(a.service_name)}
-              <div class="muted">${esc(a.start_time)} · Barber: ${esc(memberMap[a.barber_id] || "Staff")} · R${Number(a.price || 0).toFixed(0)} · ${esc(a.payment_status)}</div>
+              <div class="muted">${esc(a.start_time)}${a.end_time ? "–" + esc(a.end_time) : ""} · ${esc(map[a.barber_id] || "Staff")} · R${Number(a.price || 0).toFixed(0)}</div>
               ${a.customer_phone ? `<div class="muted">Tel: ${esc(a.customer_phone)}</div>` : ""}
             </div>
             <span class="badge ${esc(a.status)}">${esc(a.status)}</span>
           </div>
           <div class="row" style="margin-top:10px;">
-            <button class="secondary" onclick="updateAppt('${esc(a.id)}', 'confirmed', 'pending')">Confirm</button>
             <button onclick="updateAppt('${esc(a.id)}', 'completed', 'paid')">Complete &amp; Paid</button>
+            <button class="warn" onclick="updateAppt('${esc(a.id)}', 'no_show', 'void')">No-Show</button>
             <button class="danger" onclick="cancelAppt('${esc(a.id)}')">Cancel</button>
           </div>
         </div>
@@ -995,58 +769,56 @@
     async function updateAppt(id, status, payment_status) {
       const { error } = await sb.from("appointments").update({ status, payment_status }).eq("id", id);
       if (error) return showMsg(error.message, true);
-      showMsg(`Appointment marked ${status}.`);
+      showMsg(`Appointment marked ${status.replace("_", "-")}.`);
       await refreshAll();
     }
 
     async function cancelAppt(id) {
-      const { error } = await sb
-        .from("appointments")
+      const { error } = await sb.from("appointments")
         .update({ status: "cancelled", payment_status: "void", deleted_by_staff: true, deleted_by_staff_at: new Date().toISOString() })
         .eq("id", id);
       if (error) return showMsg(error.message, true);
-      showMsg("Appointment cancelled and removed from your schedule (flagged in Admin for permanent delete).");
+      showMsg("Appointment cancelled and flagged for Admin cleanup.");
       await refreshAll();
     }
 
-    async function createAppointment() {
+    // Simplified 2-field Walk-In (uses logged-in barber & live SAST date/time rounded to 10 min)
+    async function createWalkIn() {
       clearMsg();
-      const barber_id = document.getElementById("bookBarber").value;
-      const bizId = memberProfile.business_id || teamMembers.find(m => m.id === barber_id)?.business_id || null;
-      if (!bizId || !barber_id) return showMsg("Missing shop or barber selection.", true);
+      const bizId = memberProfile.business_id;
+      const barberId = (memberProfile.role === "barber" || memberProfile.role === "owner")
+        ? memberProfile.id
+        : (teamMembers.find(m => m.is_active)?.id || null);
+      if (!bizId || !barberId) return showMsg("No active chair available.", true);
 
       const svcSel = document.getElementById("bookService");
       const opt = svcSel.options[svcSel.selectedIndex];
-      const dateVal = document.getElementById("bookDate").value || todayStr;
-      const timeVal = (document.getElementById("bookTime").value || "10:00").slice(0, 5);
+      const now = sastNow();
+      const snappedMin = Math.floor((now.h * 60 + now.m) / 10) * 10;
+      const startTime = `${pad(Math.floor(snappedMin / 60))}:${pad(snappedMin % 60)}`;
+      const customerName = document.getElementById("bookCustomer").value.trim() || "Walk-In";
 
-      const payload = {
+      const { error } = await sb.from("appointments").insert([{
         business_id: bizId,
-        barber_id,
+        barber_id: barberId,
         service_id: svcSel.value || null,
         service_name: opt && svcSel.value ? opt.dataset.name : "Walk-In Cut",
-        customer_name: document.getElementById("bookCustomer").value.trim() || "Walk-In",
-        customer_phone: document.getElementById("bookPhone").value.trim() || null,
-        date: dateVal,
-        start_time: timeVal,
+        customer_name: customerName,
+        customer_phone: null,
+        date: now.date,
+        start_time: startTime,
         duration: opt && svcSel.value ? Number(opt.dataset.dur || 30) : 30,
-        price: opt && svcSel.value ? Number(opt.dataset.price || 0) : 0,
+        price: opt && svcSel.value ? Number(opt.dataset.price || 0) : 120,
         status: "confirmed",
         payment_status: "pending",
-        source: "staff",
-        notes: document.getElementById("bookNotes").value.trim(),
-        deleted_by_staff: false,
-        deleted_by_staff_at: null
-      };
-
-      const { data, error } = await sb.from("appointments").insert([payload]).select("id").single();
-      if (error || !data) return showMsg("Could not save appointment: " + (error?.message || "no row returned"), true);
+        source: "walk_in",
+        deleted_by_staff: false
+      }]);
+      if (error) return showMsg("Walk-in conflict: " + error.message, true);
 
       document.getElementById("bookCustomer").value = "";
-      document.getElementById("bookPhone").value = "";
-      document.getElementById("bookNotes").value = "";
-      document.getElementById("dateFilter").value = dateVal;
-      showMsg("Appointment created and saved.");
+      document.getElementById("dateFilter").value = now.date;
+      showMsg(`Walk-in seated at ${startTime}.`);
       await refreshAll();
       switchTab("schedule", document.querySelector('.nav-btn[data-tab="schedule"]'));
     }
@@ -1068,146 +840,119 @@
       await refreshAll();
     }
 
-    function canRemoveService(service) {
-      if (!memberProfile) return false;
-      if (isPlatformAdminUser || memberProfile.role === "platform_admin" || memberProfile.role === "owner") {
-        return true;
-      }
-      if (memberProfile.role === "barber") {
-        return service.barber_id === memberProfile.id;
-      }
-      return false;
+    function canRemoveService(s) {
+      if (isPlatformAdminUser || memberProfile?.role === "owner") return true;
+      return memberProfile?.role === "barber" && s.barber_id === memberProfile.id;
     }
 
-    async function deleteService(serviceId, serviceName) {
-      clearMsg();
-      const target = services.find(s => s.id === serviceId);
-      if (!target || !canRemoveService(target)) {
-        return showMsg("You can only remove services assigned to you (or ask the shop owner).", true);
-      }
-      if (!confirm(`Remove service "${serviceName}"?`)) return;
-
-      const { error } = await sb.from("services").delete().eq("id", serviceId);
-      if (error) return showMsg("Could not remove service: " + error.message, true);
-      showMsg(`Removed service "${serviceName}".`);
+    async function deleteService(id, name) {
+      if (!confirm(`Remove service "${name}"?`)) return;
+      const { error } = await sb.from("services").delete().eq("id", id);
+      if (error) return showMsg(error.message, true);
+      showMsg(`Removed service "${name}".`);
       await refreshAll();
     }
 
     function renderServices() {
       const map = Object.fromEntries(teamMembers.map(m => [m.id, m.name]));
       document.getElementById("servicesList").innerHTML = services.length
-        ? services.map(s => {
-          const allowed = canRemoveService(s);
-          const removeBtn = allowed
-            ? `<button class="danger" onclick="deleteService('${esc(s.id)}', '${esc(s.name)}')">Remove</button>`
-            : "";
-          return `
-            <div class="list-item">
-              <div class="row between">
-                <div>
-                  <strong>${esc(s.name)}</strong> · R${Number(s.price).toFixed(0)} (${s.duration}m)
-                  <div class="muted">Barber: ${esc(map[s.barber_id] || "Staff")}</div>
-                </div>
-                ${removeBtn}
-              </div>
+        ? services.map(s => `
+            <div class="list-item row between">
+              <div><strong>${esc(s.name)}</strong> · R${Number(s.price).toFixed(0)} (${s.duration}m)<div class="muted">${esc(map[s.barber_id] || "Staff")}</div></div>
+              ${canRemoveService(s) ? `<button class="danger" onclick="deleteService('${esc(s.id)}', '${esc(s.name)}')">Remove</button>` : ""}
             </div>
-          `;
-        }).join("")
+          `).join("")
         : `<div class="muted">No services configured yet.</div>`;
     }
 
-    async function approveBarber(memberId) {
-      if (!memberProfile.business_id) return showMsg("Select a shop first or approve from admin.html.", true);
-      const chair = document.getElementById("chair-" + memberId)?.value.trim() || null;
-      const { error } = await sb.from("business_members").update({ business_id: memberProfile.business_id, is_active: true, chair }).eq("id", memberId);
-      if (error) return showMsg("Approval failed: " + error.message, true);
-      showMsg("Barber approved and linked to your shop.");
+    async function toggleMyBooking() {
+      const row = teamMembers.find(m => m.id === memberProfile.id) || memberProfile;
+      await toggleMemberBooking(row.id, row.name, row.booking_enabled !== false);
+    }
+
+    async function toggleMemberBooking(id, name, enabled) {
+      const { error } = await sb.rpc("set_member_booking_enabled", { p_member_id: id, p_booking_enabled: !enabled });
+      if (error) return showMsg(error.message, true);
+      showMsg(`${!enabled ? "Resumed" : "Paused"} bookings for ${name}.`);
       await refreshAll();
     }
 
-    async function rejectBarber(memberId) {
-      const { error } = await sb.from("business_members").update({ is_active: false }).eq("id", memberId);
-      if (error) return showMsg("Could not reject barber: " + error.message, true);
-      showMsg("Barber request rejected.");
-      await refreshAll();
-    }
-
-    async function toggleMemberBooking(memberId, name, currentlyEnabled) {
-      clearMsg();
-      const nextEnabled = !currentlyEnabled;
-      const { error } = await sb.rpc("set_member_booking_enabled", {
-        p_member_id: memberId,
-        p_booking_enabled: nextEnabled
+    async function toggleShopShift() {
+      const closedToday = Boolean(currentShopObj?.is_closed && (!currentShopObj.closed_date || currentShopObj.closed_date === sastNow().date));
+      const { error } = await sb.rpc("set_shop_shift_status", {
+        p_business_id: memberProfile.business_id,
+        p_is_closed: !closedToday,
+        p_closed_date: !closedToday ? sastNow().date : null
       });
-      if (error) return showMsg("Could not update booking status: " + error.message, true);
-      showMsg(`${nextEnabled ? "Resumed" : "Paused"} bookings for ${name}.`);
+      if (error) return showMsg(error.message, true);
+      showMsg(!closedToday ? "Shift ended — online bookings closed for today." : "Shop reopened for bookings.");
+      await refreshAll();
+    }
+
+    async function approveBarber(id) {
+      const chair = document.getElementById("chair-" + id)?.value.trim() || null;
+      const { error } = await sb.from("business_members").update({ business_id: memberProfile.business_id, is_active: true, chair }).eq("id", id);
+      if (error) return showMsg(error.message, true);
+      showMsg("Barber approved.");
+      await refreshAll();
+    }
+
+    async function rejectBarber(id) {
+      const { error } = await sb.from("business_members").update({ is_active: false }).eq("id", id);
+      if (error) return showMsg(error.message, true);
+      showMsg("Barber rejected.");
       await refreshAll();
     }
 
     function renderPendingBarbers() {
       const el = document.getElementById("pendingList");
-      if (!pendingBarbers.length) {
-        el.innerHTML = `<div class="muted">No pending barber requests.</div>`;
-        return;
-      }
-      el.innerHTML = pendingBarbers.map(p => `
-        <div class="list-item">
-          <div class="row between">
-            <div>
-              <strong>${esc(p.name)}</strong> · <span class="badge pending">${p.is_active ? "active" : "pending"}</span>
+      el.innerHTML = pendingBarbers.length
+        ? pendingBarbers.map(p => `
+            <div class="list-item">
+              <strong>${esc(p.name)}</strong> <span class="badge pending">pending</span>
               <div class="muted">${esc(p.email)}</div>
+              <div class="row" style="margin-top:8px;">
+                <input id="chair-${esc(p.id)}" type="text" placeholder="Chair (e.g. Chair 2)" style="width:170px;margin:0;" />
+                <button onclick="approveBarber('${esc(p.id)}')">Approve</button>
+                <button class="danger" onclick="rejectBarber('${esc(p.id)}')">Reject</button>
+              </div>
             </div>
-          </div>
-          <div class="row" style="margin-top:10px;">
-            <input id="chair-${esc(p.id)}" type="text" placeholder="Chair (optional, e.g. Chair 2)" style="width:210px;margin:0;" />
-            <button onclick="approveBarber('${esc(p.id)}')">Approve &amp; Link</button>
-            <button class="danger" onclick="rejectBarber('${esc(p.id)}')">Reject</button>
-          </div>
-        </div>
-      `).join("");
+          `).join("")
+        : `<div class="muted">No pending barber requests.</div>`;
     }
 
     function renderTeam() {
-      const canToggle = memberProfile?.role === "owner" || memberProfile?.role === "platform_admin" || isPlatformAdminUser;
+      const canToggle = memberProfile?.role === "owner" || isPlatformAdminUser;
       document.getElementById("teamList").innerHTML = teamMembers.length
         ? teamMembers.map(m => {
-          const bookingEnabled = m.booking_enabled !== false;
-          const badgeClass = bookingEnabled ? "active" : "inactive";
-          const badgeText = bookingEnabled ? "Bookings Active" : "Bookings Paused";
-          const toggleBtn = canToggle && m.role !== "platform_admin"
-            ? `<button class="${bookingEnabled ? "secondary" : "danger"}" onclick="toggleMemberBooking('${esc(m.id)}', '${esc(m.name)}', ${bookingEnabled})">${bookingEnabled ? "Pause Bookings" : "Resume Bookings"}</button>`
-            : "";
-          return `
-            <div class="list-item">
-              <div class="row between">
-                <div>
-                  <strong>${esc(m.name)}</strong> · <span class="pill">${esc(m.role)}</span>
-                  <div class="muted">${esc(m.email)}${m.chair ? " · " + esc(m.chair) : ""} · Account ${m.is_active ? "Active" : "Inactive"}</div>
-                </div>
+            const on = m.booking_enabled !== false;
+            return `
+              <div class="list-item row between">
+                <div><strong>${esc(m.name)}</strong> · <span class="pill">${esc(m.role)}</span><div class="muted">${esc(m.email)}${m.chair ? " · " + esc(m.chair) : ""}</div></div>
                 <div class="row">
-                  <span class="badge ${badgeClass}">${badgeText}</span>
-                  ${toggleBtn}
+                  <span class="badge ${on ? "active" : "inactive"}">${on ? "Active" : "Paused"}</span>
+                  ${canToggle && m.role !== "platform_admin" ? `<button class="${on ? "secondary" : "danger"}" onclick="toggleMemberBooking('${esc(m.id)}','${esc(m.name)}',${on})">${on ? "Pause" : "Resume"}</button>` : ""}
                 </div>
               </div>
-            </div>
-          `;
-        }).join("")
+            `;
+          }).join("")
         : `<div class="muted">No team members yet.</div>`;
     }
 
     function subscribeRealtime() {
       if (channel) sb.removeChannel(channel);
-      channel = sb.channel("staff-appts")
+      channel = sb.channel("staff-live")
         .on("postgres_changes", { event: "*", schema: "public", table: "appointments" }, () => refreshAll())
         .on("postgres_changes", { event: "*", schema: "public", table: "business_members" }, () => refreshAll())
         .on("postgres_changes", { event: "*", schema: "public", table: "services" }, () => refreshAll())
-        .subscribe(status => {
-          document.getElementById("syncPill").textContent = "Realtime: " + status;
-        });
+        .on("postgres_changes", { event: "*", schema: "public", table: "businesses" }, () => refreshAll())
+        .subscribe(status => { document.getElementById("syncPill").textContent = "Realtime: " + status; });
     }
 
     sb.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") initSession();
+      if (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") {
+        setTimeout(() => { initSession(); }, 0);
+      }
     });
 
     initSession();
