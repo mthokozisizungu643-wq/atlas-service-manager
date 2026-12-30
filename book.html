@@ -16,232 +16,193 @@
       --blue: #1d6fe8;
       --blue-mid: #1659cf;
       --blue-deep: #0b3c8c;
+      --navy: #0f172a;
       --green-bg: #dcfce7;
       --green-text: #166534;
       --amber-bg: #fef3c7;
       --amber-text: #92400e;
       --red-bg: #fee2e2;
       --red-text: #991b1b;
+      --sky-bg: #e0f2fe;
+      --sky-text: #075985;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; background: var(--bg); color: var(--text); }
-    body { padding: calc(14px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom)); }
-    .container { max-width: 760px; margin: 0 auto; }
+    body { padding: calc(14px + env(safe-area-inset-top)) 14px calc(36px + env(safe-area-inset-bottom)); }
+    body.drawer-open {
+      position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; touch-action: none;
+    }
+    .container { max-width: 720px; margin: 0 auto; }
 
-    /* Header matching admin.html & staff.html */
+    /* Header */
     .topbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 13px 16px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 12px 15px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
     }
-    .brand-lockup { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-lockup { display: flex; align-items: center; gap: 11px; min-width: 0; }
     .brand-mark {
-      width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto;
-      background: #f8fbff; border: 1px solid var(--border);
-      display: grid; place-items: center; padding: 6px; overflow: hidden;
+      width: 44px; height: 44px; border-radius: 13px; flex: 0 0 auto;
+      background: #ffffff; border: 1px solid var(--border);
+      display: grid; place-items: center; padding: 5px; overflow: hidden;
       box-shadow: 0 4px 12px rgba(11, 60, 140, 0.12);
     }
-    .brand-mark svg { width: 100%; height: 100%; display: block; }
-    .topbar h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; line-height: 1.15; }
-    .topbar .muted { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+    .brand-mark img, .brand-mark svg { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .topbar h1 { margin: 0; font-size: 17px; letter-spacing: -0.02em; line-height: 1.15; }
+    .topbar .muted { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+
+    /* Stepper Progress */
+    .stepper {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px;
+    }
+    .step-pill {
+      text-align: center; padding: 6px 2px; border-radius: 10px;
+      font-size: 11px; font-weight: 700; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .step-pill.active { background: var(--blue-deep); color: #fff; border-color: transparent; }
+    .step-pill.done { background: var(--sky-bg); color: var(--sky-text); border-color: #bae6fd; }
 
     .hero-banner {
-      background: linear-gradient(125deg, #0b3c8c 0%, #1659cf 56%, #1e40af 100%);
-      color: #ffffff;
-      border-radius: 22px;
-      padding: 18px 20px;
-      margin-bottom: 14px;
+      background: linear-gradient(125deg, #0b3c8c 0%, #1659cf 58%, #1e40af 100%);
+      color: #ffffff; border-radius: 22px; padding: 24px 20px; margin-bottom: 14px;
       box-shadow: 0 12px 28px rgba(11, 60, 140, 0.22);
     }
-    .hero-banner .muted { color: #dbeafe; }
+    .hero-banner h2 { font-size: 24px; margin: 6px 0 8px; letter-spacing: -0.02em; color: #fff; }
+    .hero-banner p { margin: 0 0 16px; color: #dbeafe; font-size: 14px; line-height: 1.45; }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px; margin-bottom: 14px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
-    h1, h2 { margin: 0 0 8px 0; }
-    h2 { font-size: 16px; letter-spacing: -0.01em; }
+    h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: -0.015em; }
     .muted { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-    .fine-print { color: var(--muted); font-size: 11px; line-height: 1.4; margin-top: 10px; }
+    .fine-print { color: var(--muted); font-size: 11px; line-height: 1.4; margin-top: 12px; text-align: center; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .between { justify-content: space-between; }
+
     .pill {
-      background: #ffffff;
-      color: var(--blue-deep);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
+      display: inline-block; background: #fff; color: var(--blue-deep);
+      border: 1px solid var(--border); padding: 5px 11px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700;
     }
 
-    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    /* Buttons & Inputs */
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
     input, select, textarea {
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      min-height: 44px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 11px 12px;
-      border-radius: 12px;
-      font-size: 15px;
-      margin-bottom: 10px;
+      width: 100%; min-width: 0; max-width: 100%; min-height: 46px;
+      background: #f8fafc; border: 1px solid var(--border); color: var(--text);
+      padding: 11px 12px; border-radius: 12px; font-size: 16px; margin-bottom: 12px;
     }
     input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; }
     input:focus, select:focus, textarea:focus {
-      outline: 2px solid rgba(29, 111, 232, 0.25);
-      border-color: var(--blue);
+      outline: 2px solid rgba(29, 111, 232, 0.25); border-color: var(--blue);
     }
     button {
       background: linear-gradient(135deg, var(--blue-deep), var(--blue));
-      color: #ffffff;
-      border: none;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+      color: #fff; border: none; padding: 12px 16px; border-radius: 12px;
+      font-size: 14.5px; font-weight: 700; cursor: pointer;
     }
-    button.secondary {
-      background: var(--surface-soft);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+    button.secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    button.danger { background: var(--red-bg); color: var(--red-text); border: 1px solid #fecaca; }
+    button.hero-cta { background: #ffffff; color: var(--blue-deep); width: 100%; font-size: 15px; padding: 14px; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .wide { width: 100%; }
+    .nav-actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; margin-top: 14px; }
 
+    /* Option Cards (Services & Barbers) */
+    .option-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .option-card {
+      width: 100%; text-align: left; background: #f8fbff; color: var(--text);
+      border: 1.5px solid var(--border); border-radius: 15px; padding: 13px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer;
+    }
+    .option-card.selected {
+      background: #eff6ff; border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 111, 232, 0.14);
+    }
+    .option-card:disabled { opacity: 0.52; cursor: not-allowed; background: #f8fafc; }
+    .opt-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .opt-icon {
+      width: 46px; height: 46px; border-radius: 13px; flex: 0 0 auto;
+      background: linear-gradient(135deg, #dbeafe, #eff6ff);
+      color: var(--blue-deep); display: grid; place-items: center; border: 1px solid #bfdbfe;
+    }
+    .opt-icon svg { width: 24px; height: 24px; }
+    .opt-icon.auto { background: linear-gradient(135deg, var(--blue-deep), var(--blue)); color: #fff; border: none; }
+    .opt-title { font-size: 15px; font-weight: 700; }
+    .opt-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .opt-price { font-size: 17px; font-weight: 800; color: var(--blue-deep); white-space: nowrap; }
+
+    /* Analog Clock Picker */
+    .clock-wrap {
+      display: flex; flex-direction: column; align-items: center;
+      background: #f8fbff; border: 1px solid var(--border); border-radius: 18px;
+      padding: 16px 12px; margin-bottom: 12px;
+    }
+    #analogClock { width: min(296px, 84vw); height: min(296px, 84vw); touch-action: none; cursor: pointer; }
+    .clock-legend { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 10px; font-size: 11.5px; color: var(--muted); }
+    .leg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+    .selected-time-banner {
+      margin-top: 10px; padding: 8px 16px; border-radius: 999px;
+      background: #dbeafe; color: var(--blue-deep); font-weight: 800; font-size: 15px;
+    }
+    .selected-time-banner.bad { background: var(--red-bg); color: var(--red-text); }
+
+    .quick-slots {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 7px; max-height: 156px; overflow-y: auto; padding: 4px 2px;
+    }
+    .q-slot {
+      padding: 8px 4px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      background: #f8fbff; color: var(--text); border: 1px solid var(--border); text-align: center;
+    }
+    .q-slot.active { background: var(--blue-deep); color: #fff; border-color: transparent; }
+    .q-slot:disabled { opacity: 0.42; background: #fee2e2; color: #991b1b; border-color: #fecaca; text-decoration: line-through; }
+
+    /* Summary Box */
     .summary-box {
-      background: #f8fbff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
+      background: #f8fbff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin: 10px 0;
     }
-
-    /* Wheel time picker */
-    .chips { display: flex; gap: 8px; margin-bottom: 8px; }
-    .chips button { flex: 1; padding: 9px 4px; font-size: 13px; }
-    .wheelbox {
-      position: relative;
-      margin-bottom: 12px;
-      background: #f8fbff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      overflow: hidden;
+    .sum-row {
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 14px;
     }
-    .band {
-      position: absolute;
-      left: 8px;
-      right: 8px;
-      top: 96px;
-      height: 48px;
-      border-radius: 12px;
-      background: #dbeafe;
-      border: 2px solid var(--blue);
-      pointer-events: none;
-      z-index: 1;
-    }
-    #wheel {
-      position: relative;
-      z-index: 2;
-      height: 240px;
-      overflow-y: auto;
-      scroll-snap-type: y mandatory;
-      padding: 96px 0;
-      overscroll-behavior: contain;
-    }
-    .slot {
-      height: 48px;
-      scroll-snap-align: center;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 12px;
-      font-size: 20px;
-      font-weight: 700;
-      cursor: pointer;
-      user-select: none;
-    }
-    .slot small { font-size: 11px; font-weight: 600; color: var(--muted); }
-    .slot.off { color: #94a3b8; }
-    .slot.off small { color: #b91c1c; }
+    .sum-row:last-child { border-bottom: none; }
+    .sum-row span { color: var(--muted); }
+    .sum-row strong { text-align: right; }
 
     .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
     }
     .badge.pending { background: var(--amber-bg); color: var(--amber-text); }
-    .badge.confirmed { background: var(--green-bg); color: var(--green-text); }
-    .badge.inactive { background: var(--red-bg); color: var(--red-text); }
+    .badge.confirmed, .badge.completed { background: var(--green-bg); color: var(--green-text); }
+    .badge.cancelled, .badge.inactive, .badge.no_show { background: var(--red-bg); color: var(--red-text); }
 
     .msg { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: none; }
     .msg.ok { display: block; background: var(--green-bg); color: var(--green-text); border: 1px solid #86efac; }
     .msg.err { display: block; background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5; }
     .hidden { display: none !important; }
     code {
-      background: var(--surface-soft);
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 12px;
-      color: var(--blue-deep);
-      border: 1px solid var(--border);
-    }
-    .history-item {
-      border: 1px solid var(--border);
-      background: #f8fbff;
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+      background: var(--surface-soft); padding: 2px 7px; border-radius: 6px;
+      font-size: 12px; color: var(--blue-deep); border: 1px solid var(--border);
     }
 
-    /* Slide-over menu drawer for account / bookings */
-    #shade {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.48);
-      z-index: 90;
-    }
+    /* Drawer */
+    #shade { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); z-index: 90; touch-action: none; }
     #drawer {
-      position: fixed;
-      top: 0;
-      bottom: 0;
-      right: 0;
-      width: min(310px, 84vw);
-      z-index: 100;
-      background: var(--surface);
-      border-left: 1px solid var(--border);
-      padding: calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+      position: fixed; top: 0; bottom: 0; right: 0; width: min(320px, 86vw); height: 100dvh;
+      z-index: 100; background: var(--surface); border-left: 1px solid var(--border);
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(22px + env(safe-area-inset-bottom));
       box-shadow: -12px 0 32px rgba(15, 23, 42, 0.16);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      display: flex; flex-direction: column; gap: 8px; overflow-y: auto;
     }
     #drawer button { width: 100%; text-align: left; }
-    .drawer-meta {
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 4px;
-    }
+    .drawer-meta { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
   </style>
 </head>
 <body>
@@ -249,179 +210,214 @@
     <header class="topbar">
       <div class="brand-lockup">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 120 120" fill="none">
-            <defs>
-              <linearGradient id="paBookLogo" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#2563eb" />
-                <stop offset="100%" stop-color="#0b3c8c" />
-              </linearGradient>
-            </defs>
-            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(-120 60 60)" fill="url(#paBookLogo)" />
-            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(0 60 60)" fill="url(#paBookLogo)" />
-            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(120 60 60)" fill="url(#paBookLogo)" />
-          </svg>
+          <img
+            src="./pace-anchor-logo.png"
+            alt="Pace Anchor"
+            onerror="this.replaceWith(document.getElementById('brandFallbackSvg').content.cloneNode(true))"
+          />
+          <template id="brandFallbackSvg">
+            <svg viewBox="0 0 120 120" fill="none">
+              <defs>
+                <linearGradient id="paBookGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2563eb" />
+                  <stop offset="100%" stop-color="#0b3c8c" />
+                </linearGradient>
+              </defs>
+              <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(-120 60 60)" fill="url(#paBookGrad)" />
+              <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(0 60 60)" fill="url(#paBookGrad)" />
+              <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(120 60 60)" fill="url(#paBookGrad)" />
+            </svg>
+          </template>
         </div>
         <div style="min-width:0;">
-          <h1>Pace Anchor Booking</h1>
-          <div class="muted">Customer Chair Reservation</div>
+          <h1>Pace Anchor</h1>
+          <div id="topShopLabel" class="muted">Service Manager</div>
         </div>
       </div>
-      <button class="secondary" type="button" aria-label="Open menu" onclick="toggleDrawer(true)">☰ Menu</button>
+      <button class="secondary" type="button" style="padding:9px 13px;font-size:13px;" onclick="toggleDrawer(true)">☰ Menu</button>
     </header>
-
-    <div class="hero-banner">
-      <div class="row between">
-        <div>
-          <h2 id="shopHeading" style="font-size:20px;color:#fff;margin:0;">Loading shop…</h2>
-          <div id="shopMeta" class="muted">Loading shop details…</div>
-        </div>
-        <span id="slugPill" class="pill">?shop=</span>
-      </div>
-    </div>
 
     <div id="statusMsg" class="msg"></div>
 
-    <!-- STEP 1: CUSTOMER ENTRY -->
-    <section id="entryCard" class="card">
-      <div class="row between" style="margin-bottom:6px;">
-        <h2 style="margin:0;">Your Details</h2>
-        <button class="secondary" type="button" onclick="openBookingsFromMenu()">My Bookings</button>
-      </div>
-      <p id="entryHelperText" class="muted" style="margin-top:0;">Name and phone are required. Email is optional. Tap <strong>My Bookings</strong> anytime to create an account or sign in.</p>
+    <!-- Step Indicator (visible on booking steps) -->
+    <nav id="stepper" class="stepper hidden" aria-label="Booking progress">
+      <div class="step-pill" data-step="service">1. Service</div>
+      <div class="step-pill" data-step="time">2. Time</div>
+      <div class="step-pill" data-step="barber">3. Barber</div>
+      <div class="step-pill" data-step="summary">4. Review</div>
+      <div class="step-pill" data-step="details">5. Details</div>
+    </nav>
 
+    <!-- WINDOW 0: WELCOME -->
+    <section id="w-welcome">
+      <div class="hero-banner">
+        <span id="slugPill" class="pill">?shop=</span>
+        <h2 id="shopHeading">Welcome</h2>
+        <p id="shopMeta">Reserve your chair in under 60 seconds. Real-time availability, zero double-bookings.</p>
+        <button id="startBookBtn" class="hero-cta" type="button" onclick="startBookingFlow()">View / Book Appointment</button>
+      </div>
+      <div class="card">
+        <div class="row between">
+          <div>
+            <strong>Already booked?</strong>
+            <div class="muted">Check status or cancel using your phone number.</div>
+          </div>
+          <button class="secondary" type="button" onclick="showWindow('bookings')">My Bookings</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- WINDOW 1: SERVICE -->
+    <section id="w-service" class="card hidden">
+      <h2>Choose Your Service</h2>
+      <div class="muted">Select a cut or treatment. Times are fitted to the full duration.</div>
+      <div id="serviceList" class="option-list"></div>
+      <div class="nav-actions">
+        <button class="secondary" type="button" onclick="showWindow('welcome')">‹ Back</button>
+        <button type="button" onclick="goToTimeWindow()">Next: Date &amp; Time ›</button>
+      </div>
+    </section>
+
+    <!-- WINDOW 2: DATE & ACTIVE-HOURS ANALOG CLOCK -->
+    <section id="w-time" class="card hidden">
+      <h2>Date &amp; Time</h2>
+      <div class="muted">Tap or drag on the analog clock (<span id="hoursRangeLabel">08:00–20:00</span>) to pick a start time. Shaded arcs are booked.</div>
+
+      <label for="bookingDate" style="margin-top:10px;">Date (past dates blocked)</label>
+      <input id="bookingDate" type="date" onchange="onDateChanged()" />
+
+      <div class="clock-wrap">
+        <svg id="analogClock" viewBox="0 0 280 280" aria-label="Analog booking clock"></svg>
+        <div id="clockReadout" class="selected-time-banner">12:00 – 12:30 (Open)</div>
+        <div class="clock-legend">
+          <span><i class="leg-dot" style="background:#1d6fe8;"></i>Selected</span>
+          <span><i class="leg-dot" style="background:#ef4444;"></i>Booked</span>
+          <span><i class="leg-dot" style="background:#cbd5e1;"></i>Passed / Doesn't Fit</span>
+        </div>
+      </div>
+
+      <label>Quick Open Times (10-min steps)</label>
+      <div id="quickSlots" class="quick-slots"></div>
+
+      <div class="nav-actions">
+        <button class="secondary" type="button" onclick="showWindow('service')">‹ Service</button>
+        <button id="timeNextBtn" type="button" onclick="goToBarberWindow()">Next: Barber ›</button>
+      </div>
+    </section>
+
+    <!-- WINDOW 3: BARBER PICKER -->
+    <section id="w-barber" class="card hidden">
+      <h2>Choose Your Barber</h2>
+      <div class="muted">Not sure who to pick? Leave <strong>First Available</strong> selected—we auto-assign the open chair with the fewest bookings today.</div>
+      <div id="barberList" class="option-list"></div>
+      <div class="nav-actions">
+        <button class="secondary" type="button" onclick="showWindow('time')">‹ Time</button>
+        <button type="button" onclick="showWindow('summary')">Next: Review ›</button>
+      </div>
+    </section>
+
+    <!-- WINDOW 4: SUMMARY -->
+    <section id="w-summary" class="card hidden">
+      <h2>Booking Summary</h2>
+      <div class="muted">Double-check your selection before entering your details.</div>
+      <div id="summaryBox" class="summary-box"></div>
+      <div class="nav-actions">
+        <button class="secondary" type="button" onclick="showWindow('barber')">‹ Barber</button>
+        <button type="button" onclick="showWindow('details')">Next: Details ›</button>
+      </div>
+    </section>
+
+    <!-- WINDOW 5: BASIC DETAILS -->
+    <section id="w-details" class="card hidden">
+      <h2>Your Details</h2>
+      <div id="detailsHint" class="muted" style="margin-bottom:10px;">Name and phone are required. Email is optional.</div>
       <label for="customerName">Your Name (required)</label>
       <input id="customerName" type="text" placeholder="e.g. Sipho" />
-
       <label for="customerPhone">Phone / WhatsApp (required)</label>
-      <input id="customerPhone" type="tel" placeholder="e.g. 0820000000" />
-
+      <input id="customerPhone" type="tel" placeholder="e.g. 0821234567" />
       <label for="customerEmail">Email Address (Optional)</label>
       <input id="customerEmail" type="email" placeholder="e.g. sipho@example.com" />
-
-      <button class="wide" type="button" onclick="continueToBooking()">Continue to Chair &amp; Time</button>
-    </section>
-
-    <!-- STEP 2: BOOKING FORM WITH WHEEL TIME PICKER -->
-    <section id="bookingCard" class="card hidden">
-      <div class="row between" style="margin-bottom:8px;">
-        <div>
-          <h2 style="margin:0;">Book Your Chair</h2>
-          <div id="lockedCustomerLine" class="muted"></div>
-        </div>
-        <button class="secondary" type="button" onclick="editCustomerDetails()">Edit Details</button>
-      </div>
-
-      <label for="barberSelect">Choose Barber or Owner</label>
-      <select id="barberSelect" onchange="onBarberOrDateChange()"></select>
-      <div id="barberStatusNote" class="muted" style="margin:-4px 0 10px 0;"></div>
-
-      <label for="serviceSelect">Service</label>
-      <select id="serviceSelect" onchange="updateSummary()"></select>
-
-      <div class="summary-box row between">
-        <div>
-          <strong id="summaryService">Walk-In / Standard Cut</strong>
-          <div id="summaryBarber" class="muted">Any available barber</div>
-        </div>
-        <div style="text-align:right;">
-          <strong id="summaryPrice" style="font-size:18px;color:var(--blue-deep);">R120</strong>
-          <div id="summaryDuration" class="muted">30 min</div>
-        </div>
-      </div>
-
-      <label for="bookingDate">Date (past dates blocked)</label>
-      <input id="bookingDate" type="date" onchange="onBarberOrDateChange()" />
-
-      <label>Pick a Time (20-minute wheel · 1 booking per slot)</label>
-      <div class="chips">
-        <button class="secondary" type="button" onclick="jumpToTime('08:00')">Morning</button>
-        <button class="secondary" type="button" onclick="jumpToTime('12:00')">Afternoon</button>
-        <button class="secondary" type="button" onclick="jumpToTime('17:00')">Evening</button>
-      </div>
-      <div class="wheelbox">
-        <div class="band"></div>
-        <div id="wheel" onscroll="onWheelScroll()"></div>
-      </div>
-
       <label for="bookingNotes">Style Notes (optional)</label>
       <textarea id="bookingNotes" rows="2" placeholder="Mid skin fade, beard lineup, etc."></textarea>
-
-      <button id="submitBtn" class="wide" type="button" onclick="submitBooking()">Confirm Booking Order</button>
+      <div class="nav-actions">
+        <button class="secondary" type="button" onclick="showWindow('summary')">‹ Review</button>
+        <button id="submitBtn" type="button" onclick="submitBooking()">Confirm Booking</button>
+      </div>
     </section>
 
-    <!-- STEP 3: RECEIPT SCREEN -->
-    <section id="receiptCard" class="card hidden">
+    <!-- WINDOW 6: RECEIPT -->
+    <section id="w-receipt" class="card hidden">
       <div class="row between">
         <div>
           <span class="badge pending">Awaiting confirmation</span>
-          <h2 style="margin-top:8px;">Booking Reference</h2>
-        </div>
-        <div class="row">
-          <button class="secondary" type="button" onclick="openBookingsFromMenu()">My Bookings</button>
-          <button class="secondary" type="button" onclick="resetForAnother()">Book Another</button>
+          <h2 style="margin-top:8px;">Booking Confirmed</h2>
         </div>
       </div>
-      <div id="receiptBody" class="summary-box" style="margin-top:10px;"></div>
-      <div class="muted">Status: <strong>Awaiting confirmation</strong>. Tap <strong>My Bookings</strong> to create an account or sign in and track this booking.</div>
-      <div class="fine-print">Screenshot this receipt for proof at the shop.</div>
-    </section>
-
-    <!-- MY BOOKINGS (CURRENT & PAST) -->
-    <section id="bookingsCard" class="card hidden">
-      <div class="row between" style="margin-bottom:10px;">
-        <div>
-          <h2 style="margin:0;">My Bookings</h2>
-          <div id="sessionEmailLine" class="muted">Current &amp; past reservations</div>
-        </div>
-        <div class="row">
-          <button class="secondary" type="button" onclick="loadMyBookings()">Refresh</button>
-          <button class="secondary" type="button" onclick="backFromBookings()">Back</button>
-        </div>
+      <div id="receiptBody" class="summary-box"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="secondary" style="flex:1;" type="button" onclick="showWindow('bookings')">My Bookings</button>
+        <button style="flex:1;" type="button" onclick="resetFlow()">Book Another</button>
       </div>
-      <div id="historyList" class="muted">Loading your bookings…</div>
+      <div class="fine-print">Screenshot this receipt as proof at the shop.</div>
     </section>
 
-    <!-- CREATE ACCOUNT / SIGN IN VIEW (OPENED FROM MY BOOKINGS OR MENU) -->
-    <section id="authCard" class="card hidden">
+    <!-- WINDOW 7: MY BOOKINGS (PHONE LOOKUP + OPTIONAL ACCOUNT) -->
+    <section id="w-bookings" class="card hidden">
+      <div class="row between" style="margin-bottom:8px;">
+        <h2 style="margin:0;">My Bookings</h2>
+        <button class="secondary" style="padding:7px 11px;font-size:12px;" type="button" onclick="showWindow('welcome')">‹ Home</button>
+      </div>
+
+      <div id="phoneLookupBox" class="summary-box">
+        <label for="lookupPhone">Find bookings by Phone Number</label>
+        <div class="row" style="flex-wrap:nowrap;">
+          <input id="lookupPhone" type="tel" placeholder="e.g. 0821234567" style="margin-bottom:0;" />
+          <button type="button" style="white-space:nowrap;" onclick="lookupByPhone()">Find</button>
+        </div>
+        <div class="muted" style="margin-top:6px;">Or <a href="#" onclick="showWindow('auth');return false;" style="color:var(--blue-deep);font-weight:700;">Sign In / Create Account</a> to save your details permanently.</div>
+      </div>
+
+      <div id="historyList" class="muted">Enter your phone number above or sign in to view your bookings.</div>
+    </section>
+
+    <!-- WINDOW 8: OPTIONAL ACCOUNT AUTH -->
+    <section id="w-auth" class="card hidden">
       <div class="row between" style="margin-bottom:6px;">
-        <h2 id="authTitle" style="margin:0;">Create Account to View Bookings</h2>
-        <button class="secondary" type="button" onclick="backFromBookings()">Back</button>
+        <h2 id="authTitle" style="margin:0;">Create Account</h2>
+        <button class="secondary" style="padding:7px 11px;font-size:12px;" type="button" onclick="showWindow('bookings')">Back</button>
       </div>
-      <p id="authSubtitle" class="muted" style="margin-top:0;">
-        Create a customer account with your real email and password to view your current and past bookings.
-      </p>
-      <div id="savedRefBanner" class="summary-box hidden">
-        <div class="muted">Latest booking reference saved on this device:</div>
-        <div style="margin-top:4px;"><code id="savedRefCode"></code></div>
-      </div>
-
+      <p class="muted" style="margin-top:0;">Optional: save your name &amp; phone across devices and view all bookings.</p>
       <label for="authEmail">Email Address</label>
       <input id="authEmail" type="email" placeholder="you@example.com" />
-
       <label for="authPassword">Password</label>
-      <input id="authPassword" type="password" placeholder="Choose a password (min 6 chars)" />
+      <input id="authPassword" type="password" placeholder="Min 6 characters" />
+      <button id="authSubmitBtn" class="wide" type="button" onclick="submitAuth()">Create Account</button>
+      <button id="authToggleBtn" class="secondary wide" style="margin-top:8px;" type="button" onclick="toggleAuthMode()">Already have an account? Sign In</button>
+    </section>
 
-      <button id="authSubmitBtn" class="wide" type="button" onclick="submitCustomerAuth()">Create Account</button>
-      <div class="row between" style="margin-top:10px;">
-        <button id="authModeToggleBtn" class="secondary" type="button" onclick="toggleAuthMode()">Already have an account? Sign In</button>
+    <!-- WINDOW 9: ABOUT US -->
+    <section id="w-about" class="card hidden">
+      <div class="row between" style="margin-bottom:8px;">
+        <h2 style="margin:0;">About Us</h2>
+        <button class="secondary" style="padding:7px 11px;font-size:12px;" type="button" onclick="showWindow('welcome')">‹ Back</button>
       </div>
+      <div id="aboutBody" class="muted" style="line-height:1.55;"></div>
     </section>
   </div>
 
-  <!-- MENU DRAWER -->
+  <!-- SLIDE-OVER MENU -->
   <div id="shade" class="hidden" onclick="toggleDrawer(false)"></div>
   <aside id="drawer" class="hidden" aria-label="Customer Menu">
-    <div class="row between">
+    <div class="row between" style="margin-bottom:4px;">
       <h2 style="margin:0;">Menu</h2>
       <button class="secondary" type="button" style="width:auto;padding:7px 11px;" onclick="toggleDrawer(false)">✕</button>
     </div>
-    <div class="drawer-meta">
-      <div id="drawerAccountStatus" class="muted">Guest mode · Not signed in</div>
-    </div>
-    <button class="secondary" type="button" onclick="toggleDrawer(false); continueOrEntry();">Book Appointment</button>
-    <button class="secondary" type="button" onclick="toggleDrawer(false); openBookingsFromMenu();">My Bookings (Current &amp; Past)</button>
-    <button class="secondary" type="button" onclick="toggleDrawer(false); showSection('entry');">Your Details</button>
-    <button id="drawerAuthBtn" class="secondary" type="button" onclick="toggleDrawer(false); handleAuthMenuAction();">Create Account / Sign In</button>
+    <div class="drawer-meta"><div id="drawerStatus" class="muted">Guest mode</div></div>
+    <button class="secondary" type="button" onclick="toggleDrawer(false);showWindow('welcome')">Home</button>
+    <button class="secondary" type="button" onclick="toggleDrawer(false);startBookingFlow()">Book Appointment</button>
+    <button class="secondary" type="button" onclick="toggleDrawer(false);showWindow('bookings')">My Bookings</button>
+    <button class="secondary" type="button" onclick="toggleDrawer(false);showWindow('about')">About Us</button>
+    <button id="drawerAuthBtn" class="secondary" type="button" onclick="toggleDrawer(false);drawerAuthAction()">Sign In / Create Account</button>
   </aside>
 
   <script>
@@ -429,727 +425,650 @@
     const SUPABASE_KEY = "sb_publishable_S717rBBQRH7hseezyKwazA_0bY5cyar";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const ROW_HEIGHT = 48;
-    const SLOT_STEP_MINUTES = 20;
-    const SLOTS = (() => {
-      const list = [];
-      const startMinutes = 8 * 60;
-      const endMinutes = 20 * 60;
-      for (let mins = startMinutes; mins <= endMinutes; mins += SLOT_STEP_MINUTES) {
-        const h = Math.floor(mins / 60);
-        const m = mins % 60;
-        list.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
-      }
-      return list;
-    })();
+    const SA_TZ = "Africa/Johannesburg";
+    const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    const pad = n => String(n).padStart(2, "0");
+    const toMin = t => {
+      const m = String(t || "").match(/^(\d{1,2}):(\d{2})/);
+      return m ? Number(m[1]) * 60 + Number(m[2]) : 0;
+    };
+    const toHHMM = mins => `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}`;
 
-    let currentShop = null;
-    let teamMembers = [];
+    function sastNow() {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: SA_TZ, year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(new Date());
+      const get = k => parts.find(p => p.type === k)?.value || "00";
+      const h = Number(get("hour")) % 24;
+      const m = Number(get("minute"));
+      return { date: `${get("year")}-${get("month")}-${get("day")}`, minutes: h * 60 + m };
+    }
+
+    let shop = null;
+    let openMin = 480;   // 08:00
+    let closeMin = 1200; // 20:00
+    let team = [];
     let services = [];
-    let bookedSlotsSet = new Set();
-    let selectedSlot = "12:00";
+    let busyAll = [];
+    let selectedService = { id: null, name: "Walk-In / Standard Cut", price: 120, duration: 30 };
+    let selectedStartMin = 720; // 12:00
+    let selectedBarberId = null; // null = First Available (auto-assign)
     let currentUser = null;
-    let savedProfile = null;
-    let authMode = "signup"; // "signup" | "signin"
-    let wheelTimer = null;
-    let autoEnteredBookingForUser = null;
-
-    function getLocalTodayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    }
-
-    const todayStr = getLocalTodayStr();
-    const dateInput = document.getElementById("bookingDate");
-    dateInput.min = todayStr;
-    dateInput.value = todayStr;
-
-    function esc(s) {
-      return String(s ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    let authMode = "signup";
+    let savedScrollY = 0;
 
     function showMsg(text, isErr = false) {
       const el = document.getElementById("statusMsg");
       el.textContent = text;
       el.className = "msg " + (isErr ? "err" : "ok");
+      if (text) window.scrollTo(0, 0);
+    }
+    function clearMsg() { document.getElementById("statusMsg").className = "msg"; }
+
+    function toggleDrawer(open) {
+      const d = document.getElementById("drawer"), sh = document.getElementById("shade");
+      const isOpen = !d.classList.contains("hidden");
+      if (open && !isOpen) {
+        savedScrollY = window.scrollY || 0;
+        document.body.style.top = `-${savedScrollY}px`;
+        document.body.classList.add("drawer-open");
+        d.classList.remove("hidden"); sh.classList.remove("hidden");
+      } else if (!open && isOpen) {
+        d.classList.add("hidden"); sh.classList.add("hidden");
+        document.body.classList.remove("drawer-open");
+        document.body.style.top = "";
+        window.scrollTo(0, savedScrollY);
+      }
     }
 
-    function clearMsg() {
-      const el = document.getElementById("statusMsg");
-      el.className = "msg";
-      el.textContent = "";
+    const ALL_WINDOWS = ["welcome", "service", "time", "barber", "summary", "details", "receipt", "bookings", "auth", "about"];
+    const STEP_ORDER = ["service", "time", "barber", "summary", "details"];
+    function showWindow(name) {
+      clearMsg();
+      ALL_WINDOWS.forEach(w => document.getElementById("w-" + w).classList.toggle("hidden", w !== name));
+      const stepIdx = STEP_ORDER.indexOf(name);
+      document.getElementById("stepper").classList.toggle("hidden", stepIdx === -1);
+      if (stepIdx !== -1) {
+        document.querySelectorAll("#stepper .step-pill").forEach((el, i) => {
+          el.classList.toggle("active", i === stepIdx);
+          el.classList.toggle("done", i < stepIdx);
+        });
+      }
+      if (name === "time") { refreshBusy(); }
+      if (name === "barber") { renderBarbers(); }
+      if (name === "summary") { renderSummary(); }
+      if (name === "bookings" && currentUser) { loadSignedInBookings(); }
+      window.scrollTo(0, 0);
     }
 
     function getSlug() {
       return (new URLSearchParams(window.location.search).get("shop") || "").trim().toLowerCase();
     }
 
-    function refStorageKey() {
-      return `pa_last_booking_ref_${currentShop?.slug || getSlug() || "default"}`;
+    function isBookable(m) { return Boolean(m && m.is_active !== false && m.booking_enabled !== false); }
+
+    function isShopClosedForDate(dateStr) {
+      return Boolean(shop && shop.is_closed && (!shop.closed_date || shop.closed_date === dateStr));
     }
 
-    function saveLastBookingRef(id) {
-      if (!id) return;
-      try { localStorage.setItem(refStorageKey(), String(id)); } catch (_) {}
-      refreshSavedRefBanner();
+    // Service SVG head/tool icons
+    function serviceIconSvg(name) {
+      const n = String(name || "").toLowerCase();
+      if (n.includes("beard") || n.includes("shave")) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 10c0 5 3 9 7 9s7-4 7-9"/><path d="M8 10c1 2 7 2 8 0"/><path d="M9 15c1.5 1 4.5 1 6 0"/></svg>`;
+      }
+      if (n.includes("wash") || n.includes("scalp") || n.includes("treat")) {
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`;
+      }
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>`;
     }
 
-    function getLastBookingRef() {
-      try { return localStorage.getItem(refStorageKey()) || ""; } catch (_) { return ""; }
+    function barberIconSvg() {
+      return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>`;
     }
 
-    function refreshSavedRefBanner() {
-      const ref = getLastBookingRef();
-      const box = document.getElementById("savedRefBanner");
-      const code = document.getElementById("savedRefCode");
-      if (ref) {
-        code.textContent = ref;
-        box.classList.remove("hidden");
+    async function loadShop() {
+      const now = sastNow();
+      document.getElementById("bookingDate").min = now.date;
+      document.getElementById("bookingDate").value = now.date;
+
+      const slug = getSlug();
+      document.getElementById("slugPill").textContent = slug ? `?shop=${slug}` : "Missing ?shop=";
+      if (!slug) {
+        document.getElementById("shopHeading").textContent = "Shop Link Missing";
+        document.getElementById("startBookBtn").disabled = true;
+        return showMsg("Open this page using your shop's QR code booking link.", true);
+      }
+
+      const { data: sData, error } = await sb
+        .from("businesses")
+        .select("id, name, slug, status, open_time, close_time, is_closed, closed_date, about_text")
+        .eq("slug", slug)
+        .maybeSingle();
+
+      if (error || !sData || sData.status !== "active") {
+        document.getElementById("shopHeading").textContent = "Shop Unavailable";
+        document.getElementById("startBookBtn").disabled = true;
+        return showMsg("This booking link is inactive or does not exist.", true);
+      }
+
+      shop = sData;
+      openMin = toMin(shop.open_time || "08:00");
+      closeMin = toMin(shop.close_time || "20:00");
+      if (closeMin <= openMin) { openMin = 480; closeMin = 1200; }
+
+      document.getElementById("topShopLabel").textContent = shop.name;
+      document.getElementById("shopHeading").textContent = `Welcome to ${shop.name}`;
+      document.getElementById("hoursRangeLabel").textContent = `${toHHMM(openMin)}–${toHHMM(closeMin)}`;
+      document.getElementById("aboutBody").textContent =
+        shop.about_text || `${shop.name} uses Pace Anchor Service Manager to offer real-time chair bookings, accurate service durations, and zero double-bookings.`;
+
+      if (isShopClosedForDate(now.date)) {
+        document.getElementById("shopMeta").textContent = "Shop shift has ended for today. You can still book an upcoming day.";
       } else {
-        box.classList.add("hidden");
+        document.getElementById("shopMeta").textContent = `Open ${toHHMM(openMin)}–${toHHMM(closeMin)} · Live chair availability`;
       }
+
+      const [teamRes, svcRes] = await Promise.all([
+        sb.rpc("get_booking_team", { p_business_id: shop.id }),
+        sb.from("services").select("id, barber_id, name, duration, price").eq("business_id", shop.id).order("name")
+      ]);
+      team = Array.isArray(teamRes.data) ? teamRes.data : [];
+      services = svcRes.data || [];
+
+      renderServices();
+      await syncAuthSession();
     }
 
-    function toggleDrawer(open) {
-      document.getElementById("drawer").classList.toggle("hidden", !open);
-      document.getElementById("shade").classList.toggle("hidden", !open);
+    function startBookingFlow() {
+      if (!shop) return;
+      showWindow("service");
     }
 
-    function showSection(name) {
-      ["entry", "booking", "receipt", "bookings", "auth"].forEach(s => {
-        document.getElementById(s + "Card").classList.toggle("hidden", s !== name);
+    function renderServices() {
+      const list = [{ id: null, name: "Walk-In / Standard Cut", price: 120, duration: 30 }, ...services];
+      document.getElementById("serviceList").innerHTML = list.map((s, idx) => {
+        const isSel = selectedService.id === s.id && selectedService.name === s.name;
+        return `
+          <button type="button" class="option-card ${isSel ? "selected" : ""}" onclick="pickService(${idx})">
+            <div class="opt-left">
+              <div class="opt-icon">${serviceIconSvg(s.name)}</div>
+              <div>
+                <div class="opt-title">${esc(s.name)}</div>
+                <div class="opt-sub">${Number(s.duration || 30)} min</div>
+              </div>
+            </div>
+            <div class="opt-price">R${Number(s.price || 0).toFixed(0)}</div>
+          </button>
+        `;
+      }).join("");
+      window.__svcOptions = list;
+    }
+
+    function pickService(idx) {
+      const s = window.__svcOptions[idx];
+      if (!s) return;
+      selectedService = { id: s.id, name: s.name, price: Number(s.price || 0), duration: Number(s.duration || 30) };
+      renderServices();
+    }
+
+    function goToTimeWindow() {
+      showWindow("time");
+    }
+
+    async function onDateChanged() {
+      const now = sastNow();
+      const input = document.getElementById("bookingDate");
+      if (!input.value || input.value < now.date) input.value = now.date;
+      await refreshBusy();
+    }
+
+    async function refreshBusy() {
+      if (!shop) return;
+      const dateStr = document.getElementById("bookingDate").value;
+      const { data } = await sb.rpc("get_busy_intervals", {
+        p_business_id: shop.id,
+        p_barber_id: null,
+        p_date: dateStr
       });
-      if (name === "auth") {
-        setAuthMode(authMode);
-        refreshSavedRefBanner();
+      busyAll = Array.isArray(data) ? data : [];
+
+      if (!canAnyBarberFit(selectedStartMin, selectedService.duration, dateStr)) {
+        for (let m = openMin; m + selectedService.duration <= closeMin; m += 10) {
+          if (canAnyBarberFit(m, selectedService.duration, dateStr)) {
+            selectedStartMin = m;
+            break;
+          }
+        }
       }
-      window.scrollTo(0, 0);
+      drawAnalogClock();
+      renderQuickSlots();
+      updateTimeReadout();
     }
 
-    function setAuthMode(mode) {
-      authMode = mode === "signin" ? "signin" : "signup";
-      const isSignup = authMode === "signup";
-      document.getElementById("authTitle").textContent = isSignup
-        ? "Create Account to View Bookings"
-        : "Sign In to View Bookings";
-      document.getElementById("authSubtitle").textContent = isSignup
-        ? "Create a customer account with your real email and password to view your current and past bookings."
-        : "Sign in with your customer account email and password to see your current and past bookings.";
-      document.getElementById("authPassword").placeholder = isSignup
-        ? "Choose a password (min 6 chars)"
-        : "Your password";
-      document.getElementById("authSubmitBtn").textContent = isSignup ? "Create Account" : "Sign In";
-      document.getElementById("authModeToggleBtn").textContent = isSignup
-        ? "Already have an account? Sign In"
-        : "Need an account? Create Account";
+    function barberIntervalsForDate(barberId) {
+      return busyAll
+        .filter(b => b.barber_id === barberId)
+        .map(b => [Number(b.start_min), Number(b.end_min)]);
+    }
 
-      const typedEmail = document.getElementById("customerEmail").value.trim();
-      const authEmailInput = document.getElementById("authEmail");
-      if (typedEmail && !authEmailInput.value.trim()) {
-        authEmailInput.value = typedEmail;
+    function canBarberFit(barberId, startM, dur, dateStr) {
+      if (isShopClosedForDate(dateStr)) return false;
+      const now = sastNow();
+      if (dateStr === now.date && startM < now.minutes + 10) return false;
+      const endM = startM + dur;
+      if (startM < openMin || endM > closeMin) return false;
+      const busy = barberIntervalsForDate(barberId);
+      return busy.every(([bs, be]) => endM <= bs || startM >= be);
+    }
+
+    function eligibleBarbersForSlot(startM, dur, dateStr) {
+      return team.filter(m => isBookable(m) && canBarberFit(m.id, startM, dur, dateStr));
+    }
+
+    function canAnyBarberFit(startM, dur, dateStr) {
+      return eligibleBarbersForSlot(startM, dur, dateStr).length > 0;
+    }
+
+    function clockArcPath(cx, cy, r, sMin, eMin) {
+      const span = closeMin - openMin;
+      const s = Math.max(openMin, Math.min(closeMin, sMin));
+      const e = Math.max(openMin, Math.min(closeMin, eMin));
+      if (e <= s) return "";
+      const a1 = ((s - openMin) / span) * Math.PI * 2 - Math.PI / 2;
+      const a2 = ((e - openMin) / span) * Math.PI * 2 - Math.PI / 2;
+      const x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1);
+      const x2 = cx + r * Math.cos(a2), y2 = cy + r * Math.sin(a2);
+      const large = (e - s) > span / 2 ? 1 : 0;
+      return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+    }
+
+    function drawAnalogClock() {
+      const svg = document.getElementById("analogClock");
+      const dateStr = document.getElementById("bookingDate").value;
+      const dur = selectedService.duration;
+      const cx = 140, cy = 140, rTrack = 96;
+      const span = closeMin - openMin;
+
+      let out = `
+        <defs>
+          <radialGradient id="dialFace" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#eef4fb"/>
+          </radialGradient>
+        </defs>
+        <circle cx="${cx}" cy="${cy}" r="126" fill="url(#dialFace)" stroke="#cbd5e1" stroke-width="2"/>
+        <circle cx="${cx}" cy="${cy}" r="${rTrack}" fill="none" stroke="#dbeafe" stroke-width="18"/>
+      `;
+
+      // Passed time shading for today
+      const now = sastNow();
+      if (dateStr === now.date && now.minutes > openMin) {
+        const p = clockArcPath(cx, cy, rTrack, openMin, Math.min(closeMin, now.minutes + 10));
+        if (p) out += `<path d="${p}" fill="none" stroke="#cbd5e1" stroke-width="18" stroke-linecap="butt"/>`;
       }
-    }
 
-    function toggleAuthMode() {
-      clearMsg();
-      setAuthMode(authMode === "signup" ? "signin" : "signup");
-    }
-
-    function continueOrEntry() {
-      clearMsg();
-      const name = document.getElementById("customerName").value.trim();
-      const phone = document.getElementById("customerPhone").value.trim();
-      if (!name || !phone) {
-        showSection("entry");
-        return showMsg("Enter your name and phone number first.", true);
+      // Shade windows where NO barber is free (red)
+      for (let m = openMin; m < closeMin; m += 10) {
+        const hasFree = team.filter(isBookable).some(t =>
+          barberIntervalsForDate(t.id).every(([bs, be]) => m + 10 <= bs || m >= be)
+        );
+        if (!hasFree) {
+          const p = clockArcPath(cx, cy, rTrack, m, m + 10);
+          if (p) out += `<path d="${p}" fill="none" stroke="#ef4444" stroke-opacity="0.72" stroke-width="18"/>`;
+        }
       }
-      continueToBooking();
+
+      // Selected duration preview arc
+      const fits = canAnyBarberFit(selectedStartMin, dur, dateStr);
+      const selPath = clockArcPath(cx, cy, rTrack, selectedStartMin, selectedStartMin + dur);
+      if (selPath) {
+        out += `<path d="${selPath}" fill="none" stroke="${fits ? "#1d6fe8" : "#b91c1c"}" stroke-width="20" stroke-linecap="round"/>`;
+      }
+
+      // Hour ticks & labels
+      for (let m = openMin; m < closeMin; m += 60) {
+        const ang = ((m - openMin) / span) * Math.PI * 2 - Math.PI / 2;
+        const tx1 = cx + 108 * Math.cos(ang), ty1 = cy + 108 * Math.sin(ang);
+        const tx2 = cx + 116 * Math.cos(ang), ty2 = cy + 116 * Math.sin(ang);
+        const lx = cx + 70 * Math.cos(ang), ly = cy + 70 * Math.sin(ang);
+        out += `<line x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="#64748b" stroke-width="2"/>`;
+        out += `<text x="${lx.toFixed(1)}" y="${(ly + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">${pad(Math.floor(m / 60))}</text>`;
+      }
+
+      // Clock hand pointing to selectedStartMin
+      const handAng = ((selectedStartMin - openMin) / span) * Math.PI * 2 - Math.PI / 2;
+      const hx = cx + rTrack * Math.cos(handAng), hy = cy + rTrack * Math.sin(handAng);
+      out += `<line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${fits ? "#0b3c8c" : "#991b1b"}" stroke-width="3.5" stroke-linecap="round"/>`;
+      out += `<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="9" fill="#fff" stroke="${fits ? "#1d6fe8" : "#b91c1c"}" stroke-width="3"/>`;
+      out += `<circle cx="${cx}" cy="${cy}" r="6" fill="#0b3c8c"/>`;
+
+      // Center digital readout
+      out += `<text x="${cx}" y="${cy + 28}" text-anchor="middle" font-size="15" font-weight="800" fill="#0b3c8c">${toHHMM(selectedStartMin)}</text>`;
+      out += `<text x="${cx}" y="${cy + 42}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#64748b">${dur} MIN</text>`;
+
+      svg.innerHTML = out;
     }
 
-    function openBookingsFromMenu() {
-      clearMsg();
-      if (!currentUser) {
-        setAuthMode("signup");
-        showSection("auth");
+    function handleClockPointer(ev) {
+      const svg = document.getElementById("analogClock");
+      const rect = svg.getBoundingClientRect();
+      const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+      const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
+      const x = clientX - (rect.left + rect.width / 2);
+      const y = clientY - (rect.top + rect.height / 2);
+      let angle = Math.atan2(y, x) + Math.PI / 2;
+      if (angle < 0) angle += Math.PI * 2;
+      const span = closeMin - openMin;
+      const raw = openMin + (angle / (Math.PI * 2)) * span;
+      const snapped = Math.round(raw / 10) * 10;
+      selectedStartMin = Math.max(openMin, Math.min(closeMin - selectedService.duration, snapped));
+      drawAnalogClock();
+      renderQuickSlots();
+      updateTimeReadout();
+    }
+
+    let draggingClock = false;
+    const clockEl = document.getElementById("analogClock");
+    clockEl.addEventListener("pointerdown", e => { draggingClock = true; handleClockPointer(e); });
+    window.addEventListener("pointermove", e => { if (draggingClock) handleClockPointer(e); });
+    window.addEventListener("pointerup", () => { draggingClock = false; });
+
+    function renderQuickSlots() {
+      const dateStr = document.getElementById("bookingDate").value;
+      const dur = selectedService.duration;
+      const btns = [];
+      for (let m = openMin; m + dur <= closeMin; m += 20) {
+        const ok = canAnyBarberFit(m, dur, dateStr);
+        const active = m === selectedStartMin;
+        btns.push(`<button type="button" class="q-slot ${active ? "active" : ""}" ${ok ? "" : "disabled"} onclick="pickQuickTime(${m})">${toHHMM(m)}</button>`);
+      }
+      document.getElementById("quickSlots").innerHTML = btns.join("");
+    }
+
+    function pickQuickTime(m) {
+      selectedStartMin = m;
+      drawAnalogClock();
+      renderQuickSlots();
+      updateTimeReadout();
+    }
+
+    function updateTimeReadout() {
+      const dateStr = document.getElementById("bookingDate").value;
+      const dur = selectedService.duration;
+      const endM = selectedStartMin + dur;
+      const el = document.getElementById("clockReadout");
+      const nextBtn = document.getElementById("timeNextBtn");
+      if (isShopClosedForDate(dateStr)) {
+        el.textContent = "Shop closed on this date";
+        el.className = "selected-time-banner bad";
+        nextBtn.disabled = true;
         return;
       }
-      showSection("bookings");
-      loadMyBookings();
+      const fits = canAnyBarberFit(selectedStartMin, dur, dateStr);
+      el.textContent = `${toHHMM(selectedStartMin)} – ${toHHMM(endM)} (${fits ? "Available" : "Doesn't fit"})`;
+      el.className = "selected-time-banner" + (fits ? "" : " bad");
+      nextBtn.disabled = !fits;
     }
 
-    function backFromBookings() {
-      const name = document.getElementById("customerName").value.trim();
-      const phone = document.getElementById("customerPhone").value.trim();
-      showSection(name && phone ? "booking" : "entry");
-    }
-
-    async function handleAuthMenuAction() {
-      if (!currentUser) {
-        setAuthMode("signup");
-        showSection("auth");
-        return;
+    function goToBarberWindow() {
+      const dateStr = document.getElementById("bookingDate").value;
+      if (!canAnyBarberFit(selectedStartMin, selectedService.duration, dateStr)) {
+        return showMsg("Please pick an open time where the full service fits.", true);
       }
-      await sb.auth.signOut();
-      currentUser = null;
-      savedProfile = null;
-      autoEnteredBookingForUser = null;
-      updateAuthUI();
-      showSection("entry");
-      showMsg("Signed out.");
+      showWindow("barber");
     }
 
-    function syncLockedCustomerLine() {
+    function renderBarbers() {
+      const dateStr = document.getElementById("bookingDate").value;
+      const dur = selectedService.duration;
+      const eligible = eligibleBarbersForSlot(selectedStartMin, dur, dateStr);
+      const anyActive = eligible.length > 0;
+
+      if (selectedBarberId && !eligible.some(b => b.id === selectedBarberId)) {
+        selectedBarberId = null;
+      }
+
+      let html = `
+        <button type="button" class="option-card ${selectedBarberId === null ? "selected" : ""}" ${anyActive ? "" : "disabled"} onclick="pickBarber(null)">
+          <div class="opt-left">
+            <div class="opt-icon auto">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <div>
+              <div class="opt-title">First Available (Auto-Assigned)</div>
+              <div class="opt-sub">Automatically picks the open barber with the fewest bookings</div>
+            </div>
+          </div>
+          <span class="badge confirmed">Best</span>
+        </button>
+      `;
+
+      html += team.map(m => {
+        const paused = !isBookable(m);
+        const fits = !paused && canBarberFit(m.id, selectedStartMin, dur, dateStr);
+        const load = busyAll.filter(b => b.barber_id === m.id).length;
+        const badge = paused
+          ? `<span class="badge inactive">Paused</span>`
+          : !fits
+            ? `<span class="badge pending">Busy</span>`
+            : `<span class="badge confirmed">${load} today</span>`;
+        return `
+          <button type="button" class="option-card ${selectedBarberId === m.id ? "selected" : ""}" ${fits ? "" : "disabled"} onclick="pickBarber('${esc(m.id)}')">
+            <div class="opt-left">
+              <div class="opt-icon">${barberIconSvg()}</div>
+              <div>
+                <div class="opt-title">${esc(m.name)}</div>
+                <div class="opt-sub">${esc(m.role)}${m.chair ? " · " + esc(m.chair) : ""}</div>
+              </div>
+            </div>
+            ${badge}
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("barberList").innerHTML = html;
+    }
+
+    function pickBarber(id) {
+      selectedBarberId = id;
+      renderBarbers();
+    }
+
+    function renderSummary() {
+      const dateStr = document.getElementById("bookingDate").value;
+      const bName = selectedBarberId
+        ? (team.find(m => m.id === selectedBarberId)?.name || "Selected Barber")
+        : "First Available (Auto-Assigned)";
+      document.getElementById("summaryBox").innerHTML = `
+        <div class="sum-row"><span>Shop</span><strong>${esc(shop?.name || "")}</strong></div>
+        <div class="sum-row"><span>Service</span><strong>${esc(selectedService.name)} (${selectedService.duration} min)</strong></div>
+        <div class="sum-row"><span>Date</span><strong>${esc(dateStr)}</strong></div>
+        <div class="sum-row"><span>Time</span><strong>${toHHMM(selectedStartMin)} – ${toHHMM(selectedStartMin + selectedService.duration)}</strong></div>
+        <div class="sum-row"><span>Barber</span><strong>${esc(bName)}</strong></div>
+        <div class="sum-row"><span>Total Price</span><strong style="color:var(--blue-deep);font-size:17px;">R${Number(selectedService.price).toFixed(0)}</strong></div>
+      `;
+    }
+
+    async function submitBooking() {
+      clearMsg();
       const name = document.getElementById("customerName").value.trim();
       const phone = document.getElementById("customerPhone").value.trim();
       const email = document.getElementById("customerEmail").value.trim();
-      if (name || phone || email) {
-        document.getElementById("lockedCustomerLine").textContent =
-          `${name || "Customer"}${phone ? " · " + phone : ""}${email ? " · " + email : " · Email optional"}`;
-      }
-    }
+      const notes = document.getElementById("bookingNotes").value.trim();
+      const dateStr = document.getElementById("bookingDate").value;
 
-    async function loadCustomerProfile() {
-      if (!currentUser) {
-        savedProfile = null;
-        document.getElementById("entryHelperText").innerHTML =
-          "Name and phone are required. Email is optional. Tap <strong>My Bookings</strong> anytime to create an account or sign in.";
-        return;
-      }
+      if (!name || !phone) return showMsg("Please enter your name and phone number.", true);
 
-      const { data, error } = await sb.rpc("get_my_customer_profile");
-      const row = !error && Array.isArray(data) ? data[0] : data;
-
-      savedProfile = {
-        full_name: String(row?.full_name || currentUser.user_metadata?.full_name || "").trim(),
-        phone: String(row?.phone || currentUser.user_metadata?.phone || "").trim(),
-        email: String(row?.email || currentUser.email || "").trim()
-      };
-
-      const nameEl = document.getElementById("customerName");
-      const phoneEl = document.getElementById("customerPhone");
-      const emailEl = document.getElementById("customerEmail");
-
-      if (savedProfile.full_name && !nameEl.value.trim()) nameEl.value = savedProfile.full_name;
-      if (savedProfile.phone && !phoneEl.value.trim()) phoneEl.value = savedProfile.phone;
-      if (savedProfile.email && !emailEl.value.trim()) emailEl.value = savedProfile.email;
-
-      syncLockedCustomerLine();
-
-      if (savedProfile.full_name && savedProfile.phone) {
-        document.getElementById("entryHelperText").innerHTML =
-          `Saved details loaded for <strong>${esc(savedProfile.email || currentUser.email)}</strong>. Tap <strong>Continue to Chair &amp; Time</strong> or edit below.`;
-      } else {
-        document.getElementById("entryHelperText").innerHTML =
-          `Signed in as <strong>${esc(currentUser.email)}</strong>. Add your name and phone once—we'll save them to your profile.`;
-      }
-    }
-
-    async function saveCustomerProfile(name, phone, email) {
-      if (!currentUser) return;
-      const cleanName = String(name || "").trim();
-      const cleanPhone = String(phone || "").trim();
-      const cleanEmail = String(email || currentUser.email || "").trim();
-      if (!cleanName && !cleanPhone) return;
-
-      const { data, error } = await sb.rpc("upsert_my_customer_profile", {
-        p_full_name: cleanName,
-        p_phone: cleanPhone,
-        p_email: cleanEmail || null
-      });
-      if (!error) {
-        const row = Array.isArray(data) ? data[0] : data;
-        savedProfile = {
-          full_name: String(row?.full_name || cleanName).trim(),
-          phone: String(row?.phone || cleanPhone).trim(),
-          email: String(row?.email || cleanEmail).trim()
-        };
-      }
-    }
-
-    function updateAuthUI() {
-      const statusEl = document.getElementById("drawerAccountStatus");
-      const authBtn = document.getElementById("drawerAuthBtn");
-      const emailLine = document.getElementById("sessionEmailLine");
-
-      if (currentUser) {
-        statusEl.textContent = `Signed in as ${currentUser.email}`;
-        authBtn.textContent = "Sign Out";
-        emailLine.textContent = `Signed in as ${currentUser.email} · Current & past bookings`;
-        if (!document.getElementById("customerEmail").value.trim()) {
-          document.getElementById("customerEmail").value = currentUser.email || "";
-        }
-      } else {
-        statusEl.textContent = "Guest mode · Not signed in";
-        authBtn.textContent = "Create Account / Sign In";
-        emailLine.textContent = "Current & past reservations";
-      }
-    }
-
-    async function syncSession() {
-      const { data } = await sb.auth.getSession();
-      currentUser = data?.session?.user || null;
-      updateAuthUI();
-      await loadCustomerProfile();
-
-      const name = document.getElementById("customerName").value.trim();
-      const phone = document.getElementById("customerPhone").value.trim();
-      if (
-        currentUser &&
-        currentShop &&
-        name &&
-        phone &&
-        autoEnteredBookingForUser !== currentUser.id &&
-        !document.getElementById("entryCard").classList.contains("hidden")
-      ) {
-        autoEnteredBookingForUser = currentUser.id;
-        syncLockedCustomerLine();
-        showSection("booking");
-        onBarberOrDateChange();
-      }
-
-      if (currentUser && !document.getElementById("bookingsCard").classList.contains("hidden")) {
-        await loadMyBookings();
-      }
-    }
-
-    async function submitCustomerAuth() {
-      clearMsg();
-      const email = document.getElementById("authEmail").value.trim();
-      const password = document.getElementById("authPassword").value;
-      if (!email || !password) {
-        return showMsg("Enter your email and password.", true);
-      }
-
-      const btn = document.getElementById("authSubmitBtn");
+      const btn = document.getElementById("submitBtn");
       btn.disabled = true;
+      btn.textContent = "Booking…";
 
       try {
-        if (authMode === "signup") {
-          const typedName = document.getElementById("customerName").value.trim();
-          const typedPhone = document.getElementById("customerPhone").value.trim();
-          const { data, error } = await sb.auth.signUp({
-            email,
-            password,
-            options: {
-              data: {
-                full_name: typedName || undefined,
-                phone: typedPhone || undefined
-              }
-            }
-          });
-          if (error) return showMsg(error.message, true);
-
-          document.getElementById("customerEmail").value = email;
-          if (data?.session?.user) {
-            currentUser = data.user;
-            updateAuthUI();
-            if (typedName || typedPhone) {
-              await saveCustomerProfile(typedName, typedPhone, email);
-            }
-            await loadCustomerProfile();
-            showSection("bookings");
-            await loadMyBookings();
-            showMsg("Account created! Showing your bookings.");
-          } else {
-            setAuthMode("signin");
-            showSection("auth");
-            showMsg("Account created. Check your email to confirm (if required), then sign in.");
-          }
-          return;
+        const { data: rows, error } = await sb.rpc("create_qr_booking", {
+          p_business_id: shop.id,
+          p_barber_id: selectedBarberId,
+          p_service_id: selectedService.id,
+          p_service_name: selectedService.name,
+          p_customer_name: name,
+          p_customer_phone: phone,
+          p_customer_email: email || null,
+          p_date: dateStr,
+          p_start_time: toHHMM(selectedStartMin),
+          p_duration: selectedService.duration,
+          p_price: selectedService.price,
+          p_notes: notes
+        });
+        if (error) {
+          await refreshBusy();
+          return showMsg("Booking failed: " + error.message, true);
         }
 
-        const { data, error } = await sb.auth.signInWithPassword({ email, password });
-        if (error) return showMsg(error.message, true);
+        const booked = Array.isArray(rows) ? rows[0] : rows;
+        const assignedName = team.find(m => m.id === booked.barber_id)?.name || "Shop Queue";
+        try {
+          localStorage.setItem(`pa_last_phone_${shop.slug}`, phone);
+          localStorage.setItem(`pa_last_ref_${shop.slug}`, booked.id);
+        } catch (_) {}
 
-        currentUser = data.user;
-        document.getElementById("customerEmail").value = email;
-        updateAuthUI();
-        await loadCustomerProfile();
-        showSection("bookings");
-        await loadMyBookings();
-        showMsg("Signed in. Showing your current and past bookings.");
+        document.getElementById("lookupPhone").value = phone;
+        document.getElementById("receiptBody").innerHTML = `
+          <div class="sum-row"><span>Shop</span><strong>${esc(shop.name)}</strong></div>
+          <div class="sum-row"><span>Reference</span><strong><code>${esc(booked.id)}</code></strong></div>
+          <div class="sum-row"><span>Service</span><strong>${esc(booked.service_name)}</strong></div>
+          <div class="sum-row"><span>When</span><strong>${esc(booked.date)} · ${esc(booked.start_time)}–${esc(booked.end_time || "")}</strong></div>
+          <div class="sum-row"><span>Barber</span><strong>${esc(assignedName)}</strong></div>
+          <div class="sum-row"><span>Price</span><strong>R${Number(booked.price || 0).toFixed(0)}</strong></div>
+          <button class="danger wide" style="margin-top:12px;" type="button" onclick="cancelBooking('${esc(booked.id)}', '${esc(phone)}')">Cancel This Booking</button>
+        `;
+        document.getElementById("bookingNotes").value = "";
+        showWindow("receipt");
       } finally {
         btn.disabled = false;
+        btn.textContent = "Confirm Booking";
       }
     }
 
-    async function loadMyBookings() {
-      if (!currentUser) return;
-      const listEl = document.getElementById("historyList");
-      listEl.innerHTML = `<div class="muted">Loading your bookings…</div>`;
-
-      const { data, error } = await sb.rpc("get_my_bookings", {
-        p_business_id: currentShop?.id || null
+    async function lookupByPhone() {
+      clearMsg();
+      const phone = document.getElementById("lookupPhone").value.trim();
+      if (phone.replace(/\D/g, "").length < 7) return showMsg("Enter a valid phone number.", true);
+      const { data, error } = await sb.rpc("get_bookings_by_phone", {
+        p_business_id: shop.id,
+        p_phone: phone
       });
+      if (error) return showMsg(error.message, true);
+      renderBookingHistory(data || [], phone);
+    }
 
-      if (error) {
-        listEl.innerHTML = `<div class="muted">Could not load booking history (${esc(error.message)}).</div>`;
-        return;
-      }
+    async function loadSignedInBookings() {
+      if (!currentUser) return;
+      const { data, error } = await sb.rpc("get_my_bookings", { p_business_id: shop?.id || null });
+      if (error) return showMsg(error.message, true);
+      renderBookingHistory(data || [], document.getElementById("customerPhone").value.trim());
+    }
 
-      const rows = Array.isArray(data) ? data : [];
-      const savedRef = getLastBookingRef();
-      const refNote = savedRef
-        ? `<div class="muted" style="margin-bottom:10px;">Saved receipt reference on this device: <code>${esc(savedRef)}</code></div>`
-        : "";
-
+    function renderBookingHistory(rows, phoneForCancel) {
+      const el = document.getElementById("historyList");
       if (!rows.length) {
-        listEl.innerHTML = `${refNote}<div class="muted">No bookings linked yet for ${esc(currentUser.email)}. If you booked before creating an account, use the same email when booking or show your saved reference at the shop.</div>`;
+        el.innerHTML = `<div class="muted">No bookings found.</div>`;
         return;
       }
-
-      listEl.innerHTML = refNote + rows.map(r => {
-        const isConfirmed = r.status === "confirmed";
-        const badgeClass = isConfirmed ? "confirmed" : "pending";
-        const statusLabel = isConfirmed ? "Confirmed" : "Awaiting confirmation";
-        const timeStr = String(r.start_time || "").slice(0, 5);
-        const isPast = String(r.date || "") < todayStr;
+      el.innerHTML = rows.map(r => {
+        const canCancel = !["completed", "cancelled", "no_show"].includes(String(r.status || "").toLowerCase());
         return `
-          <div class="history-item">
+          <div class="summary-box">
             <div class="row between">
-              <strong>${esc(r.service_name || "Appointment")}</strong>
-              <span class="badge ${badgeClass}">${statusLabel}</span>
+              <strong>${esc(r.service_name)}</strong>
+              <span class="badge ${esc(r.status)}">${esc(r.status === "pending" ? "awaiting confirmation" : r.status)}</span>
             </div>
-            <div class="muted" style="margin-top:4px;">${esc(r.date)} at ${esc(timeStr)} · R${Number(r.price || 0).toFixed(0)} · ${isPast ? "Past" : "Upcoming"}</div>
+            <div class="muted" style="margin-top:4px;">${esc(r.date)} · ${esc(String(r.start_time || "").slice(0, 5))}${r.end_time ? "–" + esc(r.end_time) : ""} · ${esc(r.barber_name || "Staff")} · R${Number(r.price || 0).toFixed(0)}</div>
             <div class="muted">Ref: <code>${esc(r.id)}</code></div>
+            ${canCancel ? `<button class="danger" style="margin-top:8px;padding:7px 12px;font-size:12px;" type="button" onclick="cancelBooking('${esc(r.id)}', '${esc(phoneForCancel || "")}')">Cancel Booking</button>` : ""}
           </div>
         `;
       }).join("");
     }
 
-    async function continueToBooking() {
-      clearMsg();
-      if (!currentShop) return showMsg("Shop is not active.", true);
-
-      const name = document.getElementById("customerName").value.trim();
-      const phone = document.getElementById("customerPhone").value.trim();
-      const email = document.getElementById("customerEmail").value.trim();
-
-      if (!name) return showMsg("Please enter your name.", true);
-      if (!phone) return showMsg("Please enter your phone or WhatsApp number.", true);
-
-      if (currentUser) {
-        await saveCustomerProfile(name, phone, email);
-      }
-
-      syncLockedCustomerLine();
-      showSection("booking");
-      onBarberOrDateChange();
-    }
-
-    function editCustomerDetails() {
-      showSection("entry");
-    }
-
-    function isMemberBookable(member) {
-      return Boolean(member && member.is_active !== false && member.booking_enabled !== false);
-    }
-
-    function getSelectedMember() {
-      const id = document.getElementById("barberSelect").value;
-      if (!id) return null;
-      return teamMembers.find(m => m.id === id) || null;
-    }
-
-    function getSlotBlockReason(slotTime) {
-      const member = getSelectedMember();
-      if (member && !isMemberBookable(member)) return "Inactive";
-      if (bookedSlotsSet.has(slotTime)) return "Booked";
-      const now = new Date();
-      const nowHm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      if ((dateInput.value || todayStr) === todayStr && slotTime <= nowHm) return "Passed";
-      return "";
-    }
-
-    async function loadShop() {
-      clearMsg();
-      const slug = getSlug();
-      document.getElementById("slugPill").textContent = slug ? `?shop=${slug}` : "Missing ?shop=";
-
-      if (!slug) {
-        document.getElementById("shopHeading").textContent = "Shop Link Missing";
-        document.getElementById("shopMeta").textContent = "Open this page from your shop booking link.";
-        document.getElementById("entryCard").classList.add("hidden");
-        return showMsg("Missing shop slug in URL.", true);
-      }
-
-      const { data: shop, error } = await sb
-        .from("businesses")
-        .select("id, name, slug, status")
-        .eq("slug", slug)
-        .maybeSingle();
-
-      if (error) return showMsg("Could not load shop: " + error.message, true);
-      if (!shop || shop.status !== "active") {
-        currentShop = null;
-        document.getElementById("shopHeading").textContent = "Shop Not Found";
-        document.getElementById("shopMeta").textContent = `No active business matches "${slug}".`;
-        document.getElementById("entryCard").classList.add("hidden");
-        document.getElementById("bookingCard").classList.add("hidden");
-        return showMsg("This booking link is inactive or does not exist.", true);
-      }
-
-      currentShop = shop;
-      document.getElementById("shopHeading").textContent = shop.name;
-      document.getElementById("shopMeta").textContent = `${shop.status} · Booking Link`;
-
-      const [teamRes, sRes] = await Promise.all([
-        sb.rpc("get_booking_team", { p_business_id: shop.id }),
-        sb.from("services")
-          .select("id, barber_id, name, duration, price")
-          .eq("business_id", shop.id)
-          .order("name")
-      ]);
-
-      teamMembers = Array.isArray(teamRes.data) ? teamRes.data : [];
-      services = sRes.data || [];
-
-      const barberSel = document.getElementById("barberSelect");
-      const opts = [`<option value="">Any Available Barber or Owner</option>`];
-      for (const m of teamMembers) {
-        const roleLabel = m.role === "owner" ? "Owner" : "Barber";
-        const bookable = isMemberBookable(m);
-        const suffix = bookable ? "" : " · Inactive (Bookings Paused)";
-        opts.push(
-          `<option value="${esc(m.id)}" data-bookable="${bookable ? "1" : "0"}">${esc(m.name)} (${roleLabel})${m.chair ? " · " + esc(m.chair) : ""}${suffix}</option>`
-        );
-      }
-      barberSel.innerHTML = opts.join("");
-
-      populateServices();
-      await syncSession();
-    }
-
-    function populateServices() {
-      const barberId = document.getElementById("barberSelect").value;
-      const filtered = barberId ? services.filter(s => s.barber_id === barberId || !s.barber_id) : services;
-      const list = filtered.length ? filtered : services;
-
-      const svcSel = document.getElementById("serviceSelect");
-      svcSel.innerHTML =
-        `<option value="" data-name="Walk-In / Standard Cut" data-price="120" data-dur="30">Walk-In / Standard Cut — R120 (30m)</option>` +
-        list.map(s => `<option value="${esc(s.id)}" data-name="${esc(s.name)}" data-price="${Number(s.price || 0)}" data-dur="${Number(s.duration || 30)}">${esc(s.name)} — R${Number(s.price || 0).toFixed(0)} (${Number(s.duration || 30)}m)</option>`).join("");
-
-      onBarberOrDateChange();
-    }
-
-    async function refreshSlotCounts() {
-      bookedSlotsSet.clear();
-      if (!currentShop) return;
-
-      if ((dateInput.value || todayStr) < todayStr) {
-        dateInput.value = todayStr;
-      }
-
-      const member = getSelectedMember();
-      const statusNote = document.getElementById("barberStatusNote");
-      if (member && !isMemberBookable(member)) {
-        statusNote.innerHTML = `<span class="badge inactive">Inactive</span> Bookings are currently paused for ${esc(member.name)}.`;
-      } else {
-        statusNote.textContent = "";
-      }
-
-      const barberId = member?.id || null;
-      const { data, error } = await sb.rpc("get_slot_counts", {
-        p_business_id: currentShop.id,
-        p_barber_id: barberId,
-        p_date: dateInput.value
+    async function cancelBooking(bookingId, phone) {
+      if (!confirm("Cancel this booking and free up the time slot?")) return;
+      const { error } = await sb.rpc("cancel_customer_booking", {
+        p_booking_id: bookingId,
+        p_phone: phone || null
       });
-
-      if (!error && Array.isArray(data)) {
-        for (const row of data) {
-          const totalActive = Number(row.unconfirmed_count || 0) + Number(row.confirmed_count || 0);
-          if (totalActive >= 1) {
-            bookedSlotsSet.add(String(row.slot_time).slice(0, 5));
-          }
-        }
-      }
-      renderWheelSlots();
+      if (error) return showMsg(error.message, true);
+      showMsg("Booking cancelled. That time slot is now open again.");
+      if (currentUser) await loadSignedInBookings();
+      else if (document.getElementById("lookupPhone").value.trim()) await lookupByPhone();
+      else showWindow("welcome");
     }
 
-    function renderWheelSlots() {
-      const wheel = document.getElementById("wheel");
-      wheel.innerHTML = SLOTS.map((slotTime, idx) => {
-        const reason = getSlotBlockReason(slotTime);
-        return `<div class="slot ${reason ? "off" : ""}" onclick="scrollToSlot(${idx})">${slotTime}<small>${reason || "Open"}</small></div>`;
-      }).join("");
-
-      if (getSlotBlockReason(selectedSlot)) {
-        const nextOpen = SLOTS.find(t => t > selectedSlot && !getSlotBlockReason(t)) || SLOTS.find(t => !getSlotBlockReason(t)) || selectedSlot;
-        selectedSlot = nextOpen;
-      }
-
-      const idx = Math.max(0, SLOTS.indexOf(selectedSlot));
-      wheel.scrollTop = idx * ROW_HEIGHT;
-      updateSummary();
+    function resetFlow() {
+      selectedBarberId = null;
+      showWindow("service");
     }
 
-    function scrollToSlot(idx) {
-      document.getElementById("wheel").scrollTo({ top: idx * ROW_HEIGHT, behavior: "smooth" });
+    function toggleAuthMode() {
+      authMode = authMode === "signup" ? "signin" : "signup";
+      document.getElementById("authTitle").textContent = authMode === "signup" ? "Create Account" : "Sign In";
+      document.getElementById("authSubmitBtn").textContent = authMode === "signup" ? "Create Account" : "Sign In";
+      document.getElementById("authToggleBtn").textContent = authMode === "signup" ? "Already have an account? Sign In" : "Need an account? Create Account";
     }
 
-    function jumpToTime(fromTime) {
-      const target = SLOTS.find(t => t >= fromTime && !getSlotBlockReason(t));
-      if (target) scrollToSlot(SLOTS.indexOf(target));
-    }
-
-    function onWheelScroll() {
-      clearTimeout(wheelTimer);
-      wheelTimer = setTimeout(() => {
-        const wheel = document.getElementById("wheel");
-        const idx = Math.max(0, Math.min(SLOTS.length - 1, Math.round(wheel.scrollTop / ROW_HEIGHT)));
-        selectedSlot = SLOTS[idx];
-        updateSummary();
-      }, 80);
-    }
-
-    function onBarberOrDateChange() {
-      refreshSlotCounts();
-    }
-
-    function updateSummary() {
-      const bSel = document.getElementById("barberSelect");
-      const sSel = document.getElementById("serviceSelect");
-      const sOpt = sSel.options[sSel.selectedIndex];
-      const member = getSelectedMember();
-
-      const barberText = bSel.value ? bSel.options[bSel.selectedIndex].text : "Any available barber or owner";
-      const svcName = sOpt ? sOpt.dataset.name : "Walk-In / Standard Cut";
-      const price = sOpt ? Number(sOpt.dataset.price || 0) : 0;
-      const dur = sOpt ? Number(sOpt.dataset.dur || 30) : 30;
-      const date = dateInput.value || todayStr;
-      const reason = getSlotBlockReason(selectedSlot);
-
-      document.getElementById("summaryService").textContent = svcName;
-      document.getElementById("summaryBarber").textContent = `${barberText} · ${date} at ${selectedSlot}`;
-      document.getElementById("summaryPrice").textContent = "R" + price.toFixed(0);
-      document.getElementById("summaryDuration").textContent = `${dur} min`;
-
-      const submitBtn = document.getElementById("submitBtn");
-      if (member && !isMemberBookable(member)) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = `${member.name} is inactive for bookings`;
-        return;
-      }
-      submitBtn.disabled = Boolean(reason);
-      submitBtn.textContent = reason ? `${selectedSlot} is ${reason.toLowerCase()}` : `Confirm ${selectedSlot} Booking`;
-    }
-
-    async function submitBooking() {
-      clearMsg();
-      if (!currentShop) return showMsg("Shop is not loaded.", true);
-
-      const member = getSelectedMember();
-      if (member && !isMemberBookable(member)) {
-        updateSummary();
-        return showMsg(`${member.name} is currently inactive for bookings. Pick another barber or owner.`, true);
-      }
-
-      const wheel = document.getElementById("wheel");
-      const idx = Math.max(0, Math.min(SLOTS.length - 1, Math.round(wheel.scrollTop / ROW_HEIGHT)));
-      selectedSlot = SLOTS[idx] || selectedSlot;
-
-      const customerName = document.getElementById("customerName").value.trim();
-      const customerPhone = document.getElementById("customerPhone").value.trim();
-      const customerEmail = document.getElementById("customerEmail").value.trim();
-      const bookingDate = dateInput.value || todayStr;
-
-      if (!customerName || !customerPhone) {
-        showSection("entry");
-        return showMsg("Name and phone number are required.", true);
-      }
-      if (bookingDate < todayStr) {
-        dateInput.value = todayStr;
-        return showMsg("Past dates cannot be booked.", true);
-      }
-      const reason = getSlotBlockReason(selectedSlot);
-      if (reason) {
-        updateSummary();
-        return showMsg(`${selectedSlot} is ${reason.toLowerCase()}. Pick another slot on the wheel.`, true);
-      }
-
-      const bookableFallback = teamMembers.find(m => isMemberBookable(m))?.id || null;
-      const barberId = member ? member.id : bookableFallback;
-      if (!barberId) {
-        return showMsg("No active barber or owner is available for bookings right now.", true);
-      }
-
-      const sSel = document.getElementById("serviceSelect");
-      const sOpt = sSel.options[sSel.selectedIndex];
-      const serviceName = sOpt ? sOpt.dataset.name : "Walk-In / Standard Cut";
-      const duration = sOpt ? Number(sOpt.dataset.dur || 30) : 30;
-      const price = sOpt ? Number(sOpt.dataset.price || 0) : 0;
-
-      const btn = document.getElementById("submitBtn");
-      btn.disabled = true;
-      btn.textContent = "Saving Order…";
-
-      try {
-        const { data: rows, error } = await sb.rpc("create_qr_booking", {
-          p_business_id: currentShop.id,
-          p_barber_id: barberId,
-          p_service_id: sSel.value || null,
-          p_service_name: serviceName,
-          p_customer_name: customerName,
-          p_customer_phone: customerPhone,
-          p_customer_email: customerEmail || null,
-          p_date: bookingDate,
-          p_start_time: selectedSlot,
-          p_duration: duration,
-          p_price: price,
-          p_notes: document.getElementById("bookingNotes").value.trim()
-        });
-        const inserted = Array.isArray(rows) ? rows[0] : rows;
-
-        if (error) {
-          await refreshSlotCounts();
-          return showMsg("Booking failed: " + error.message, true);
-        }
-
-        const { data: receiptRows } = await sb.rpc("get_booking_receipt", {
-          p_booking_id: inserted.id,
-          p_phone: customerPhone
-        });
-        const receipt = Array.isArray(receiptRows) && receiptRows[0] ? receiptRows[0] : null;
-        const refId = receipt?.id || inserted.id;
-        saveLastBookingRef(refId);
-        const barberName = teamMembers.find(b => b.id === barberId)?.name || "Shop Queue";
-
-        document.getElementById("receiptBody").innerHTML = `
-          <div><strong>${esc(currentShop.name)}</strong></div>
-          <div class="muted" style="margin-top:4px;">Status: <strong>Awaiting confirmation</strong></div>
-          <div class="muted">Customer: ${esc(receipt?.customer_name || customerName)} · ${esc(customerPhone)}</div>
-          <div class="muted">Service: ${esc(receipt?.service_name || serviceName)} · R${Number(receipt?.price ?? price).toFixed(0)}</div>
-          <div class="muted">When: ${esc(receipt?.date || bookingDate)} at ${esc(receipt?.start_time || selectedSlot)} · Assigned: ${esc(barberName)}</div>
-          <div class="muted" style="margin-top:6px;">Reference: <code>${esc(refId)}</code></div>
-        `;
-        showSection("receipt");
-        await refreshSlotCounts();
-        if (currentUser) await loadMyBookings();
-        showMsg("Booking sent! Status: Awaiting confirmation.");
-      } finally {
-        btn.disabled = false;
-        updateSummary();
+    async function submitAuth() {
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      if (!email || password.length < 6) return showMsg("Enter email and password (6+ chars).", true);
+      const res = authMode === "signup"
+        ? await sb.auth.signUp({ email, password })
+        : await sb.auth.signInWithPassword({ email, password });
+      if (res.error) return showMsg(res.error.message, true);
+      if (res.data?.session?.user) {
+        currentUser = res.data.session.user;
+        await syncAuthSession();
+        showWindow("bookings");
+      } else {
+        showMsg("Account created! Confirm your email if prompted, then sign in.");
+        toggleAuthMode();
       }
     }
 
-    function resetForAnother() {
-      document.getElementById("bookingNotes").value = "";
-      clearMsg();
-      showSection("booking");
-      refreshSlotCounts();
+    async function drawerAuthAction() {
+      if (!currentUser) { showWindow("auth"); return; }
+      await sb.auth.signOut();
+      currentUser = null;
+      document.getElementById("drawerStatus").textContent = "Guest mode";
+      document.getElementById("drawerAuthBtn").textContent = "Sign In / Create Account";
+      showWindow("welcome");
     }
 
-    sb.auth.onAuthStateChange((_event, session) => {
-      currentUser = session?.user || null;
-      updateAuthUI();
+    async function syncAuthSession() {
+      const { data } = await sb.auth.getSession();
+      currentUser = data?.session?.user || null;
       if (currentUser) {
-        loadCustomerProfile();
+        document.getElementById("drawerStatus").textContent = `Signed in as ${currentUser.email}`;
+        document.getElementById("drawerAuthBtn").textContent = "Sign Out";
+        const { data: prof } = await sb.rpc("get_my_customer_profile");
+        const row = Array.isArray(prof) ? prof[0] : prof;
+        if (row?.full_name) document.getElementById("customerName").value = row.full_name;
+        if (row?.phone) {
+          document.getElementById("customerPhone").value = row.phone;
+          document.getElementById("lookupPhone").value = row.phone;
+        }
+        document.getElementById("customerEmail").value = row?.email || currentUser.email || "";
+        document.getElementById("detailsHint").textContent = "Saved details loaded from your account.";
+      } else {
+        try {
+          const lp = localStorage.getItem(`pa_last_phone_${shop?.slug || ""}`);
+          if (lp && !document.getElementById("lookupPhone").value) document.getElementById("lookupPhone").value = lp;
+        } catch (_) {}
       }
+    }
+
+    // Defer auth callback work outside the auth lock (prevents deadlocks on older supabase-js v2)
+    sb.auth.onAuthStateChange(() => {
+      setTimeout(() => { syncAuthSession(); }, 0);
     });
 
     loadShop();
