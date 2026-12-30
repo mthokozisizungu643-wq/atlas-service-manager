@@ -30,12 +30,9 @@
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     html, body { margin: 0; background: var(--bg); color: var(--text); }
     body { padding: calc(14px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom)); }
-    body.drawer-open {
-      position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; touch-action: none;
-    }
+    body.drawer-open { position: fixed; left: 0; right: 0; width: 100%; overflow: hidden; touch-action: none; }
     .container { max-width: 960px; margin: 0 auto; }
 
-    /* Header */
     .topbar {
       background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
       padding: 13px 16px; margin-bottom: 14px;
@@ -45,13 +42,11 @@
     .brand-lockup { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .brand-mark {
       width: 48px; height: 48px; border-radius: 14px; flex: 0 0 auto;
-      background: #f8fbff; border: 1px solid var(--border);
-      display: grid; place-items: center; padding: 6px; overflow: hidden;
+      background: #ffffff; border: 1px solid var(--border);
+      display: grid; place-items: center; padding: 5px; overflow: hidden;
       box-shadow: 0 4px 12px rgba(11, 60, 140, 0.12);
     }
-    .brand-mark img, .brand-mark svg {
-      width: 100%; height: 100%; object-fit: contain; display: block;
-    }
+    .brand-mark img, .brand-mark svg { width: 100%; height: 100%; object-fit: contain; display: block; }
     .topbar h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; line-height: 1.15; }
     .topbar .muted { font-size: 12px; }
 
@@ -60,21 +55,18 @@
       padding: 16px; margin-bottom: 14px;
       box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
     }
-    h1, h2, h3 { margin: 0 0 8px 0; }
+    h1, h2, h3 { margin: 0 0 8px; }
     h2 { font-size: 16px; letter-spacing: -0.01em; }
     .muted { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
     .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .between { justify-content: space-between; }
-
     .pill {
       background: var(--surface-soft); color: var(--blue-deep); border: 1px solid var(--border);
       padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; word-break: break-all;
     }
 
-    /* Hero Overview */
     .hero-overview {
-      position: relative; overflow: hidden; border-radius: 22px; padding: 20px; margin-bottom: 14px;
-      color: #ffffff;
+      position: relative; overflow: hidden; border-radius: 22px; padding: 20px; margin-bottom: 14px; color: #fff;
       background: linear-gradient(125deg, #0b3c8c 0%, #1659cf 56%, #1e40af 100%);
       box-shadow: 0 12px 28px rgba(11, 60, 140, 0.24);
     }
@@ -83,183 +75,114 @@
     .hero-metrics { display: flex; gap: 26px; flex-wrap: wrap; }
     .hero-metric { display: flex; align-items: center; gap: 11px; }
     .hero-icon {
-      width: 42px; height: 42px; border-radius: 12px; flex: 0 0 auto;
-      background: rgba(255, 255, 255, 0.16);
+      width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.16);
       display: grid; place-items: center;
     }
     .hero-icon svg { width: 22px; height: 22px; }
     .hero-num { font-size: 26px; font-weight: 800; line-height: 1.05; }
     .hero-lbl { font-size: 12px; opacity: 0.88; margin-top: 2px; }
-    .hero-art {
-      position: absolute; right: -6px; bottom: -10px;
-      width: 175px; height: 155px; opacity: 0.92; pointer-events: none; z-index: 1;
-    }
+    .hero-art { position: absolute; right: -6px; bottom: -10px; width: 175px; height: 155px; opacity: 0.92; pointer-events: none; z-index: 1; }
 
-    /* 2x2 KPI Grid */
-    .kpi-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px; margin-bottom: 14px;
-    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
     .kpi-tile {
-      width: 100%; border: none; border-radius: 18px; padding: 16px;
-      color: #fff; text-align: left; cursor: pointer;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; border: none; border-radius: 18px; padding: 16px; color: #fff; text-align: left;
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
-      transition: transform 0.12s ease;
     }
-    .kpi-tile:active { transform: scale(0.985); }
     .kpi-tile.k-clients { background: linear-gradient(135deg, #1659cf, #2563eb); }
     .kpi-tile.k-members { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
     .kpi-tile.k-appts { background: linear-gradient(135deg, #0b4ea2, #1d6fe8); }
     .kpi-tile.k-customers { background: linear-gradient(135deg, #1d4ed8, #0284c7); }
     .kpi-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
-    .kpi-badge-ico {
-      width: 38px; height: 38px; border-radius: 11px; flex: 0 0 auto;
-      background: rgba(255, 255, 255, 0.18); display: grid; place-items: center;
-    }
+    .kpi-badge-ico { width: 38px; height: 38px; border-radius: 11px; background: rgba(255, 255, 255, 0.18); display: grid; place-items: center; }
     .kpi-badge-ico svg { width: 20px; height: 20px; }
     .kpi-title { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .kpi-num { font-size: 26px; font-weight: 800; line-height: 1; margin-top: 4px; }
-    .kpi-chev { font-size: 22px; opacity: 0.85; font-weight: 700; line-height: 1; }
+    .kpi-chev { font-size: 22px; opacity: 0.85; font-weight: 700; }
 
-    /* Dark Revenue Banner */
     .revenue-banner {
-      width: 100%; border: none; border-radius: 20px; padding: 18px 20px;
-      margin-bottom: 14px; color: #fff; cursor: pointer; text-align: left;
+      width: 100%; border: none; border-radius: 20px; padding: 18px 20px; margin-bottom: 14px;
+      color: #fff; cursor: pointer; text-align: left;
       background: linear-gradient(135deg, #0c1424 0%, #172540 100%);
       display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
       box-shadow: 0 10px 24px rgba(12, 20, 36, 0.18);
     }
     .rev-sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-    .rev-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .rev-amount { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
-    .delta-pill {
-      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35);
-    }
-    .delta-pill.down {
-      background: rgba(248, 113, 113, 0.18); color: #fca5a5; border-color: rgba(248, 113, 113, 0.35);
-    }
+    .rev-right { display: flex; align-items: center; gap: 10px; }
+    .rev-amount { font-size: 30px; font-weight: 800; }
+    .delta-pill { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(34, 197, 94, 0.18); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); }
+    .delta-pill.down { background: rgba(248, 113, 113, 0.18); color: #fca5a5; border-color: rgba(248, 113, 113, 0.35); }
 
-    /* Preview Grid */
     .preview-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-bottom: 14px; }
     .preview-row {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 10px; border-radius: 12px; background: var(--surface-soft);
-      border: 1px solid var(--border); margin-bottom: 8px; font-size: 13px;
+      padding: 9px 10px; border-radius: 12px; background: var(--surface-soft); border: 1px solid var(--border);
+      margin-bottom: 8px; font-size: 13px;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex: 0 0 auto; }
-    .top-shop-card {
-      width: 100%; border: 1px solid var(--border); background: #f8fbff;
-      border-radius: 15px; padding: 14px; text-align: left; cursor: pointer;
-    }
-    .top-shop-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); text-align: center;
-    }
+    .top-shop-card { width: 100%; border: 1px solid var(--border); background: #f8fbff; border-radius: 15px; padding: 14px; text-align: left; cursor: pointer; }
+    .top-shop-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); text-align: center; }
     .top-shop-stats b { display: block; font-size: 15px; color: var(--blue-deep); }
     .top-shop-stats span { font-size: 11px; color: var(--muted); }
 
-    /* Quick Actions */
     .quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .quick-btn {
       background: var(--surface-soft); color: var(--text); border: 1px solid var(--border);
       border-radius: 14px; padding: 12px 10px; font-size: 13px; font-weight: 700;
       display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
     }
-    .quick-btn svg { width: 17px; height: 17px; color: var(--blue-deep); flex: 0 0 auto; }
-    .quick-btn:hover { border-color: #93c5fd; background: #e8f1fc; }
+    .quick-btn svg { width: 17px; height: 17px; color: var(--blue-deep); }
 
-    /* Inputs & Buttons */
     input, select {
       width: 100%; background: #f8fafc; border: 1px solid var(--border); color: var(--text);
       padding: 11px 12px; border-radius: 12px; font-size: 15px; margin-bottom: 10px;
     }
-    input:focus, select:focus { outline: 2px solid rgba(29, 111, 232, 0.25); border-color: var(--blue); }
     label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
     button {
       background: linear-gradient(135deg, var(--blue-deep), var(--blue));
-      color: #fff; border: none; padding: 10px 14px; border-radius: 12px;
-      font-size: 13.5px; font-weight: 600; cursor: pointer;
+      color: #fff; border: none; padding: 10px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 600; cursor: pointer;
     }
     button.secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
     button.danger { background: var(--red-bg); color: var(--red-text); border: 1px solid #fecaca; }
-    button.x-del {
-      padding: 3px 9px; border-radius: 8px; font-size: 13px; font-weight: 800;
-      background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5;
-    }
-    .menu-btn {
-      width: 44px; height: 44px; padding: 0; flex: 0 0 auto;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 20px; border-radius: 13px;
-    }
-
-    .section-head {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .back-btn {
-      display: inline-flex; align-items: center; gap: 6px;
-      margin-bottom: 12px; padding: 8px 13px; font-size: 13px;
-    }
+    button.x-del { padding: 4px 10px; border-radius: 8px; font-size: 13px; font-weight: 800; background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5; }
+    .menu-btn { width: 44px; height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; font-size: 20px; border-radius: 13px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .back-btn { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 12px; padding: 8px 13px; font-size: 13px; }
     .title-ico { display: inline-flex; align-items: center; gap: 8px; }
     .title-ico svg { width: 18px; height: 18px; color: var(--blue-deep); }
 
-    .badge {
-      display: inline-block; padding: 3px 9px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; text-transform: uppercase;
-    }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
     .badge.active, .badge.completed { background: var(--green-bg); color: var(--green-text); }
-    .badge.confirmed { background: var(--sky-bg); color: var(--sky-text); }
+    .badge.confirmed, .badge.owner { background: var(--sky-bg); color: var(--sky-text); }
     .badge.pending { background: var(--amber-bg); color: var(--amber-text); }
-    .badge.cancelled, .badge.inactive, .badge.deleted { background: var(--red-bg); color: var(--red-text); }
-    .badge.owner { background: var(--sky-bg); color: var(--sky-text); }
+    .badge.cancelled, .badge.inactive, .badge.deleted, .badge.no_show { background: var(--red-bg); color: var(--red-text); }
     .badge.barber { background: #e2e8f0; color: #334155; }
 
-    .list-item {
-      background: #f8fbff; border: 1px solid var(--border);
-      border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
-    }
+    .list-item { background: #f8fbff; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
     .msg { padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; margin-bottom: 12px; display: none; }
     .msg.ok { display: block; background: var(--green-bg); color: var(--green-text); border: 1px solid #86efac; }
     .msg.err { display: block; background: var(--red-bg); color: var(--red-text); border: 1px solid #fca5a5; }
     .hidden { display: none !important; }
     code { background: var(--surface-soft); padding: 2px 7px; border-radius: 6px; font-size: 12px; color: var(--blue-deep); border: 1px solid var(--border); }
 
-    /* Drawer */
-    .drawer-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
-      z-index: 90; touch-action: none; overscroll-behavior: none;
-    }
+    .drawer-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 90; touch-action: none; overscroll-behavior: none; }
     .drawer {
       position: fixed; top: 0; right: 0; width: min(350px, 88vw); height: 100dvh;
       background: var(--surface); border-left: 1px solid var(--border); z-index: 100;
       padding: calc(18px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
-      overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
-      box-shadow: -10px 0 30px rgba(15, 23, 42, 0.14);
+      overflow-y: auto; overscroll-behavior: contain; box-shadow: -10px 0 30px rgba(15, 23, 42, 0.14);
     }
-    .drawer-item {
-      width: 100%; text-align: left; margin-bottom: 8px; padding: 13px 14px; font-size: 14.5px;
-      background: var(--surface-soft); color: var(--text); border: 1px solid var(--border);
-    }
+    .drawer-item { width: 100%; text-align: left; margin-bottom: 8px; padding: 13px 14px; font-size: 14.5px; background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
     .drawer-item.on { background: var(--blue-deep); color: #fff; border-color: transparent; }
 
-    .qr-card-inner {
-      background: #f8fbff; border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 8px;
-    }
-    .qr-card-inner canvas, .qr-card-inner img {
-      width: 204px; height: 204px; background: #fff; padding: 10px;
-      border-radius: 12px; border: 1px solid var(--border); display: block;
-    }
-    .qr-dest-label { font-size: 13px; font-weight: 700; color: var(--text); text-align: center; }
-    .qr-dest-url { font-size: 12px; color: var(--muted); text-align: center; word-break: break-all; line-height: 1.4; }
+    .qr-card-inner { background: #f8fbff; border: 1px solid var(--border); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 8px; }
+    .qr-card-inner canvas, .qr-card-inner img { width: 204px; height: 204px; background: #fff; padding: 10px; border-radius: 12px; border: 1px solid var(--border); display: block; }
+    .qr-dest-url { font-size: 12px; color: var(--muted); text-align: center; word-break: break-all; }
 
     @media (max-width: 720px) {
       .hero-content { max-width: 100%; }
       .hero-art { display: none; }
-      .preview-grid { grid-template-columns: 1fr; }
-      .quick-grid { grid-template-columns: 1fr; }
+      .preview-grid, .quick-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -268,17 +191,24 @@
     <header class="topbar">
       <div class="brand-lockup">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 120 120" fill="none">
-            <defs>
-              <linearGradient id="paChevronGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#2563eb" />
-                <stop offset="100%" stop-color="#0b3c8c" />
-              </linearGradient>
-            </defs>
-            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(-120 60 60)" fill="url(#paChevronGrad)" />
-            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(0 60 60)" fill="url(#paChevronGrad)" />
-            <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(120 60 60)" fill="url(#paChevronGrad)" />
-          </svg>
+          <img
+            src="./pace-anchor-logo.png"
+            alt="Pace Anchor"
+            onerror="this.replaceWith(document.getElementById('brandFallbackSvg').content.cloneNode(true))"
+          />
+          <template id="brandFallbackSvg">
+            <svg viewBox="0 0 120 120" fill="none">
+              <defs>
+                <linearGradient id="paAdminGrad" x1="12" y1="12" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2563eb" />
+                  <stop offset="100%" stop-color="#0b3c8c" />
+                </linearGradient>
+              </defs>
+              <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(-120 60 60)" fill="url(#paAdminGrad)" />
+              <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(0 60 60)" fill="url(#paAdminGrad)" />
+              <path d="M44 16 L54 22 L54 50 L84 67 L96 60 L96 71 L54 95 L44 89 Z" transform="rotate(120 60 60)" fill="url(#paAdminGrad)" />
+            </svg>
+          </template>
         </div>
         <div>
           <h1>Pace Anchor Service Manager</h1>
@@ -303,191 +233,92 @@
     <main id="appView" class="hidden">
       <button id="backBtn" class="secondary back-btn hidden" onclick="go('dashboard')">‹ Back to Dashboard</button>
 
-      <!-- DEDICATED VIEW: DASHBOARD -->
+      <!-- DASHBOARD (Ends cleanly at Quick Actions) -->
       <section id="s-dashboard">
-        <div class="hero-overview" aria-label="Today's Overview">
+        <div class="hero-overview">
           <div class="hero-content">
-            <h2 style="font-size:21px; margin-bottom:2px;">Today's Overview</h2>
-            <div class="hero-eyebrow">Across all barber shops · <span id="todayLabel"></span></div>
+            <h2 style="font-size:21px;margin-bottom:2px;">Today's Overview</h2>
+            <div class="hero-eyebrow">Across all barber shops · <span id="todayLabel"></span> (SAST)</div>
             <div class="hero-metrics">
               <div class="hero-metric">
-                <div class="hero-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                  </svg>
-                </div>
-                <div>
-                  <div id="todayBookingsNum" class="hero-num">0</div>
-                  <div class="hero-lbl">Today's Bookings</div>
-                </div>
+                <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+                <div><div id="todayBookingsNum" class="hero-num">0</div><div class="hero-lbl">Today's Bookings</div></div>
               </div>
               <div class="hero-metric">
-                <div class="hero-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>
-                  </svg>
-                </div>
-                <div>
-                  <div id="todayRevenueNum" class="hero-num">R0</div>
-                  <div class="hero-lbl">Today's Revenue</div>
-                </div>
+                <div class="hero-icon"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/></svg></div>
+                <div><div id="todayRevenueNum" class="hero-num">R0</div><div class="hero-lbl">Today's Revenue</div></div>
               </div>
             </div>
           </div>
-          <svg class="hero-art" viewBox="0 0 180 160" fill="none" aria-hidden="true">
-            <rect x="114" y="18" width="26" height="96" rx="13" fill="#ffffff" fill-opacity="0.18" />
-            <path d="M114 38L140 54M114 60L140 76M114 82L140 98" stroke="#ef4444" stroke-width="6" stroke-opacity="0.65" />
-            <rect x="109" y="12" width="36" height="10" rx="5" fill="#ffffff" fill-opacity="0.35" />
-            <rect x="109" y="112" width="36" height="10" rx="5" fill="#ffffff" fill-opacity="0.35" />
-            <path d="M40 132H106M73 102V132M52 72H94L88 104H58L52 72Z" stroke="#ffffff" stroke-opacity="0.38" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <svg class="hero-art" viewBox="0 0 180 160" fill="none"><rect x="114" y="18" width="26" height="96" rx="13" fill="#fff" fill-opacity="0.18"/><path d="M114 38L140 54M114 60L140 76M114 82L140 98" stroke="#ef4444" stroke-width="6" stroke-opacity="0.65"/></svg>
         </div>
 
         <div class="kpi-grid">
           <button class="kpi-tile k-clients" onclick="go('shops')">
-            <div class="kpi-left">
-              <div class="kpi-badge-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/><path d="M9 20v-6h6v6"/>
-                </svg>
-              </div>
-              <div>
-                <div class="kpi-title">Client Shops</div>
-                <div id="kpiShops" class="kpi-num">0</div>
-              </div>
-            </div>
+            <div class="kpi-left"><div class="kpi-badge-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/></svg></div><div><div class="kpi-title">Client Shops</div><div id="kpiShops" class="kpi-num">0</div></div></div>
             <div class="kpi-chev">›</div>
           </button>
-
           <button class="kpi-tile k-members" onclick="go('team')">
-            <div class="kpi-left">
-              <div class="kpi-badge-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
-                </svg>
-              </div>
-              <div>
-                <div class="kpi-title">Team Members</div>
-                <div id="kpiMembers" class="kpi-num">0</div>
-              </div>
-            </div>
+            <div class="kpi-left"><div class="kpi-badge-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><div class="kpi-title">Team Members</div><div id="kpiMembers" class="kpi-num">0</div></div></div>
             <div class="kpi-chev">›</div>
           </button>
-
           <button class="kpi-tile k-appts" onclick="go('bookings')">
-            <div class="kpi-left">
-              <div class="kpi-badge-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-                </svg>
-              </div>
-              <div>
-                <div class="kpi-title">Appointments</div>
-                <div id="kpiAppts" class="kpi-num">0</div>
-              </div>
-            </div>
+            <div class="kpi-left"><div class="kpi-badge-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div><div class="kpi-title">Appointments</div><div id="kpiAppts" class="kpi-num">0</div></div></div>
             <div class="kpi-chev">›</div>
           </button>
-
           <button class="kpi-tile k-customers" onclick="go('customers')">
-            <div class="kpi-left">
-              <div class="kpi-badge-ico" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-                </svg>
-              </div>
-              <div>
-                <div class="kpi-title">Customers</div>
-                <div id="kpiCustomers" class="kpi-num">0</div>
-              </div>
-            </div>
+            <div class="kpi-left"><div class="kpi-badge-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div><div class="kpi-title">Customers</div><div id="kpiCustomers" class="kpi-num">0</div></div></div>
             <div class="kpi-chev">›</div>
           </button>
         </div>
 
         <button class="revenue-banner" onclick="go('revenue')">
           <div class="kpi-left">
-            <div class="kpi-badge-ico" style="width:42px;height:42px;" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-              </svg>
-            </div>
-            <div>
-              <div style="font-size:16px;font-weight:700;">Paid Revenue</div>
-              <div class="rev-sub">All shops · Rolling 7 days (vs prior 7d)</div>
-            </div>
+            <div class="kpi-badge-ico" style="width:42px;height:42px;"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div><div style="font-size:16px;font-weight:700;">Paid Revenue</div><div class="rev-sub">All shops · Rolling 7 days (vs prior 7d)</div></div>
           </div>
-          <div class="rev-right">
-            <div id="kpiRevenue" class="rev-amount">R0</div>
-            <span id="revenueDelta" class="delta-pill">0%</span>
-          </div>
+          <div class="rev-right"><div id="kpiRevenue" class="rev-amount">R0</div><span id="revenueDelta" class="delta-pill">0%</span></div>
         </button>
 
         <div class="preview-grid">
           <div class="card" style="margin-bottom:0;">
             <div class="row between" style="margin-bottom:10px;">
-              <h2 class="title-ico" style="margin:0;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                Today's Appointments
-              </h2>
+              <h2 class="title-ico" style="margin:0;">Today's Appointments</h2>
               <button class="secondary" style="padding:5px 10px;font-size:12px;" onclick="go('bookings')">View All ›</button>
             </div>
             <div id="todayApptsList"></div>
           </div>
-
           <div class="card" style="margin-bottom:0;">
-            <h2 class="title-ico" style="margin-bottom:10px;">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-              Top Shop
-            </h2>
+            <h2 class="title-ico" style="margin-bottom:10px;">Top Shop</h2>
             <div id="topShopCard"></div>
           </div>
         </div>
 
         <div class="card" style="margin-top:14px;">
-          <h2 class="title-ico" style="margin-bottom:10px;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            Quick Actions
-          </h2>
+          <h2 style="margin-bottom:10px;">Quick Actions</h2>
           <div class="quick-grid">
-            <button class="quick-btn" onclick="go('addShop')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V9"/></svg>
-              Add Shop
-            </button>
-            <button class="quick-btn" onclick="go('addMember')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-              Add Team Member
-            </button>
-            <button class="quick-btn" onclick="go('revenue')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-              View Reports
-            </button>
+            <button class="quick-btn" onclick="go('addShop')">+ Add Shop</button>
+            <button class="quick-btn" onclick="go('addMember')">+ Add Team Member</button>
+            <button class="quick-btn" onclick="go('revenue')">View Reports</button>
           </div>
         </div>
       </section>
 
-      <!-- DEDICATED VIEW: CLIENT SHOPS -->
+      <!-- CLIENT SHOPS -->
       <section id="s-shops" class="hidden">
         <div class="card">
           <div class="section-head">
-            <div>
-              <h2 style="margin:0;">Client Shops</h2>
-              <div class="muted">Active client list, slugs, and quick actions.</div>
-            </div>
-            <div class="row">
-              <button onclick="go('addShop')">+ Add Shop</button>
-              <button class="secondary" onclick="loadAll()">Refresh</button>
-            </div>
+            <h2 style="margin:0;">Client Shops</h2>
+            <div class="row"><button onclick="go('addShop')">+ Add Shop</button><button class="secondary" onclick="loadAll()">Refresh</button></div>
           </div>
           <div id="clientsList"></div>
         </div>
       </section>
 
-      <!-- DEDICATED VIEW: REGISTER NEW CLIENT SHOP -->
+      <!-- ADD SHOP -->
       <section id="s-addShop" class="hidden">
         <div class="card">
           <h2>Register New Client Shop</h2>
-          <p class="muted" style="margin-top:0;">Creates a new active client shop and generates its QR booking link slug.</p>
           <label for="shopName">Shop Name</label>
           <input id="shopName" type="text" placeholder="e.g. Fresh Fades Hair" oninput="autoSlug()" />
           <label for="shopSlug">Shop Slug (used for QR booking link)</label>
@@ -496,35 +327,25 @@
         </div>
       </section>
 
-      <!-- DEDICATED VIEW: OWNERS & BARBERS -->
+      <!-- TEAM -->
       <section id="s-team" class="hidden">
         <div class="card">
           <div class="section-head">
-            <div>
-              <h2 style="margin:0;">Owners &amp; Barbers</h2>
-              <div class="muted">Registered shop owners and staff members. Pause or resume customer bookings on the spot.</div>
-            </div>
-            <div class="row">
-              <button onclick="go('addMember')">+ Assign Owner or Barber</button>
-              <button class="secondary" onclick="loadAll()">Refresh</button>
-            </div>
+            <h2 style="margin:0;">Owners &amp; Barbers</h2>
+            <div class="row"><button onclick="go('addMember')">+ Assign Member</button><button class="secondary" onclick="loadAll()">Refresh</button></div>
           </div>
           <div id="membersList"></div>
         </div>
       </section>
 
-      <!-- DEDICATED VIEW: ADD TEAM MEMBER -->
+      <!-- ADD MEMBER -->
       <section id="s-addMember" class="hidden">
         <div class="card">
           <h2>Assign Shop Owner or Barber</h2>
-          <p class="muted" style="margin-top:0;">Normally you only need to add the <strong>Shop Owner</strong> here; owners can manage their own shop team later.</p>
           <label for="memberBusiness">Client Shop</label>
           <select id="memberBusiness"></select>
           <label for="memberRole">Role</label>
-          <select id="memberRole">
-            <option value="owner">Owner (sees all shop bookings)</option>
-            <option value="barber">Barber (sees own bookings only)</option>
-          </select>
+          <select id="memberRole"><option value="owner">Owner (sees all shop bookings)</option><option value="barber">Barber (sees own bookings only)</option></select>
           <label for="memberName">Full Name</label>
           <input id="memberName" type="text" placeholder="e.g. Sipho Mokoena" />
           <label for="memberEmail">Email Address</label>
@@ -537,72 +358,47 @@
         </div>
       </section>
 
-      <!-- DEDICATED VIEW: ALL BOOKINGS -->
+      <!-- BOOKINGS -->
       <section id="s-bookings" class="hidden">
         <div class="card">
-          <div class="section-head">
-            <div>
-              <h2 style="margin:0;">Cross-Client Appointments</h2>
-              <div class="muted">All bookings across every shop. Staff-deleted rows can be permanently removed here.</div>
-            </div>
-            <button class="secondary" onclick="loadAll()">Refresh</button>
-          </div>
+          <div class="section-head"><h2 style="margin:0;">Cross-Client Appointments</h2><button class="secondary" onclick="loadAll()">Refresh</button></div>
           <div id="apptsList"></div>
         </div>
       </section>
 
-      <!-- DEDICATED VIEW: CUSTOMERS -->
+      <!-- CUSTOMERS -->
       <section id="s-customers" class="hidden">
         <div class="card">
-          <div class="section-head">
-            <div>
-              <h2 style="margin:0;">Customers Directory</h2>
-              <div class="muted">Names, phone numbers, and optional emails captured from bookings.</div>
-            </div>
-            <button class="secondary" onclick="loadAll()">Refresh</button>
-          </div>
+          <div class="section-head"><h2 style="margin:0;">Customers Directory</h2><button class="secondary" onclick="loadAll()">Refresh</button></div>
           <div id="customersList"></div>
         </div>
       </section>
 
-      <!-- DEDICATED VIEW: REVENUE -->
+      <!-- REVENUE -->
       <section id="s-revenue" class="hidden">
         <div class="card">
-          <div class="section-head">
-            <div>
-              <h2 style="margin:0;">Paid Revenue Breakdown</h2>
-              <div class="muted" id="revenueSummaryNote"></div>
-            </div>
-            <button class="secondary" onclick="loadAll()">Refresh</button>
-          </div>
+          <div class="section-head"><div><h2 style="margin:0;">Paid Revenue Breakdown</h2><div class="muted" id="revenueSummaryNote"></div></div><button class="secondary" onclick="loadAll()">Refresh</button></div>
           <div id="revenueList"></div>
         </div>
       </section>
 
-      <!-- DEDICATED VIEW: QR CODE -->
+      <!-- QR CODE -->
       <section id="s-qr" class="hidden">
         <div class="card">
-          <div class="section-head">
-            <h2 style="margin:0;">Shop Selector &amp; QR Link</h2>
-            <button class="secondary" onclick="syncQrSlugFromSelect()">Reload Shop</button>
-          </div>
+          <div class="section-head"><h2 style="margin:0;">Shop Selector &amp; QR Link</h2><button class="secondary" onclick="syncQrSlugFromSelect()">Reload Shop</button></div>
           <label for="qrShopSelect">Client Shop</label>
           <select id="qrShopSelect" onchange="syncQrSlugFromSelect()"></select>
           <label for="qrSlugInput">QR Shop Slug</label>
           <div class="row" style="margin-bottom:8px;">
-            <input id="qrSlugInput" type="text" placeholder="e.g. holiday-seasons-barbershop" style="margin-bottom:0; flex:1;" />
+            <input id="qrSlugInput" type="text" placeholder="holiday-seasons-barbershop" style="margin-bottom:0;flex:1;" />
             <button class="secondary" onclick="renderQrForSlug()">Load</button>
           </div>
-
           <div id="qrPanel" class="qr-card-inner hidden">
             <canvas id="qrCanvas" width="204" height="204"></canvas>
             <img id="qrImg" class="hidden" alt="Shop QR Code" crossorigin="anonymous" />
-            <div class="qr-dest-label">Customer QR Destination</div>
+            <div style="font-size:13px;font-weight:700;">Customer QR Destination</div>
             <div id="qrDestText" class="qr-dest-url"></div>
-            <div class="row" style="width:100%; justify-content:center;">
-              <button class="secondary" onclick="copyQrLink()">Copy Link</button>
-              <button class="secondary" onclick="downloadQrPng()">Download QR</button>
-            </div>
+            <div class="row" style="justify-content:center;"><button class="secondary" onclick="copyQrLink()">Copy Link</button><button class="secondary" onclick="downloadQrPng()">Download QR</button></div>
           </div>
           <div id="qrEmptyNote" class="muted" style="margin-top:8px;">Select a shop to manage its QR code.</div>
         </div>
@@ -610,19 +406,10 @@
     </main>
   </div>
 
-  <!-- Slide-out Navigation Drawer -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="toggleDrawer(false)"></div>
   <aside id="drawerMenu" class="drawer hidden" aria-label="Admin menu">
-    <div class="row between" style="margin-bottom:14px;">
-      <strong>Admin Menu</strong>
-      <button class="secondary" onclick="toggleDrawer(false)">Close</button>
-    </div>
-
-    <div class="list-item">
-      <div class="muted" style="margin-bottom:6px;">Signed in as</div>
-      <div id="adminEmail" class="pill" style="margin-bottom:10px;"></div>
-    </div>
-
+    <div class="row between" style="margin-bottom:14px;"><strong>Admin Menu</strong><button class="secondary" onclick="toggleDrawer(false)">Close</button></div>
+    <div class="list-item"><div class="muted" style="margin-bottom:6px;">Signed in as</div><div id="adminEmail" class="pill"></div></div>
     <button class="drawer-item on" data-s="dashboard" onclick="go('dashboard')">Dashboard</button>
     <button class="drawer-item" data-s="shops" onclick="go('shops')">Client Shops</button>
     <button class="drawer-item" data-s="team" onclick="go('team')">Owners &amp; Barbers</button>
@@ -640,171 +427,104 @@
     const SUPABASE_KEY = "sb_publishable_S717rBBQRH7hseezyKwazA_0bY5cyar";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    let businesses = [];
-    let members = [];
-    let appointments = [];
-    let customers = [];
-    let currentScreen = "dashboard";
-    let adminChannel = null;
-    let activeQrUrl = "";
-    let qrMode = "canvas";
-    let savedScrollY = 0;
+    const SA_TZ = "Africa/Johannesburg";
+    function sastDate(offsetDays = 0) {
+      const dt = new Date(Date.now() + offsetDays * 86400000);
+      const parts = new Intl.DateTimeFormat("en-CA", { timeZone: SA_TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(dt);
+      const get = k => parts.find(p => p.type === k)?.value || "00";
+      return `${get("year")}-${get("month")}-${get("day")}`;
+    }
+
+    let businesses = [], members = [], appointments = [], customers = [];
+    let currentScreen = "dashboard", adminChannel = null, activeQrUrl = "", qrMode = "canvas", savedScrollY = 0;
 
     const screens = ["dashboard", "shops", "addShop", "team", "addMember", "bookings", "customers", "revenue", "qr"];
     const parentHighlight = { addMember: "team" };
+    const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    const isPaidCompleted = a => a.status === "completed" && a.payment_status === "paid";
 
     function showMsg(text, isErr = false) {
       const el = document.getElementById("statusMsg");
       el.textContent = text;
       el.className = "msg " + (isErr ? "err" : "ok");
     }
-
-    function clearMsg() {
-      const el = document.getElementById("statusMsg");
-      el.className = "msg";
-      el.textContent = "";
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    function isPaidCompleted(a) {
-      return a.status === "completed" && a.payment_status === "paid";
-    }
-
-    function todayIsoDate() {
-      const now = new Date();
-      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-    }
+    function clearMsg() { document.getElementById("statusMsg").className = "msg"; }
 
     function toggleDrawer(open) {
-      const backdrop = document.getElementById("drawerBackdrop");
-      const drawer = document.getElementById("drawerMenu");
-      const isOpen = !drawer.classList.contains("hidden");
-
+      const b = document.getElementById("drawerBackdrop"), d = document.getElementById("drawerMenu");
+      const isOpen = !d.classList.contains("hidden");
       if (open && !isOpen) {
-        savedScrollY = window.scrollY || window.pageYOffset || 0;
+        savedScrollY = window.scrollY || 0;
         document.body.style.top = `-${savedScrollY}px`;
         document.body.classList.add("drawer-open");
-        backdrop.classList.remove("hidden");
-        drawer.classList.remove("hidden");
-        drawer.scrollTop = 0;
+        b.classList.remove("hidden"); d.classList.remove("hidden"); d.scrollTop = 0;
       } else if (!open && isOpen) {
-        backdrop.classList.add("hidden");
-        drawer.classList.add("hidden");
-        document.body.classList.remove("drawer-open");
-        document.body.style.top = "";
+        b.classList.add("hidden"); d.classList.add("hidden");
+        document.body.classList.remove("drawer-open"); document.body.style.top = "";
         window.scrollTo(0, savedScrollY);
       }
     }
 
     function go(name) {
-      clearMsg();
-      toggleDrawer(false);
-      currentScreen = name;
-      screens.forEach(s => {
-        document.getElementById("s-" + s).classList.toggle("hidden", s !== name);
-      });
+      clearMsg(); toggleDrawer(false); currentScreen = name;
+      screens.forEach(s => document.getElementById("s-" + s).classList.toggle("hidden", s !== name));
       document.getElementById("backBtn").classList.toggle("hidden", name === "dashboard");
-      const highlight = parentHighlight[name] || name;
-      document.querySelectorAll(".drawer-item[data-s]").forEach(btn => {
-        btn.classList.toggle("on", btn.dataset.s === highlight);
-      });
+      const hi = parentHighlight[name] || name;
+      document.querySelectorAll(".drawer-item[data-s]").forEach(btn => btn.classList.toggle("on", btn.dataset.s === hi));
       if (name === "qr" && businesses.length) syncQrSlugFromSelect();
       window.scrollTo(0, 0);
     }
 
     function autoSlug() {
-      const name = document.getElementById("shopName").value;
-      document.getElementById("shopSlug").value = name.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      document.getElementById("shopSlug").value = document.getElementById("shopName").value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     }
-
     function buildBookUrl(slug) {
-      const base = window.location.origin + window.location.pathname.replace(/[^/]*$/, "book.html");
-      return `${base}?shop=${encodeURIComponent(slug)}`;
+      return `${window.location.origin + window.location.pathname.replace(/[^/]*$/, "book.html")}?shop=${encodeURIComponent(slug)}`;
     }
-
     function clearQrUi() {
       activeQrUrl = "";
       document.getElementById("qrPanel").classList.add("hidden");
       document.getElementById("qrEmptyNote").classList.remove("hidden");
-      const canvas = document.getElementById("qrCanvas");
-      const img = document.getElementById("qrImg");
-      const ctx = canvas.getContext("2d");
-      if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
-      img.removeAttribute("src");
-      img.classList.add("hidden");
-      canvas.classList.remove("hidden");
+      const c = document.getElementById("qrCanvas"), ctx = c.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+      document.getElementById("qrImg").removeAttribute("src");
     }
 
     async function renderQrForSlug(overrideSlug) {
       const slug = (overrideSlug ?? document.getElementById("qrSlugInput").value).trim();
       if (!slug) return clearQrUi();
       const match = businesses.find(b => b.slug === slug && b.status === "active");
-      if (!match) {
-        clearQrUi();
-        return showMsg("QR cleared: shop slug is not active or no longer exists.", true);
-      }
-
+      if (!match) { clearQrUi(); return showMsg("QR cleared: shop slug is not active.", true); }
       document.getElementById("qrSlugInput").value = match.slug;
-      const url = buildBookUrl(match.slug);
-      activeQrUrl = url;
-
-      const canvas = document.getElementById("qrCanvas");
-      const img = document.getElementById("qrImg");
-      document.getElementById("qrDestText").textContent = url;
+      activeQrUrl = buildBookUrl(match.slug);
+      document.getElementById("qrDestText").textContent = activeQrUrl;
       document.getElementById("qrPanel").classList.remove("hidden");
       document.getElementById("qrEmptyNote").classList.add("hidden");
-
+      const canvas = document.getElementById("qrCanvas"), img = document.getElementById("qrImg");
       try {
-        if (!window.QRCode || typeof window.QRCode.toCanvas !== "function") throw new Error("QRCode unavailable");
-        await window.QRCode.toCanvas(canvas, url, { width: 204, margin: 1 });
-        qrMode = "canvas";
-        canvas.classList.remove("hidden");
-        img.classList.add("hidden");
+        await window.QRCode.toCanvas(canvas, activeQrUrl, { width: 204, margin: 1 });
+        qrMode = "canvas"; canvas.classList.remove("hidden"); img.classList.add("hidden");
       } catch (_) {
-        qrMode = "img";
-        canvas.classList.add("hidden");
-        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
+        qrMode = "img"; canvas.classList.add("hidden");
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(activeQrUrl)}`;
         img.classList.remove("hidden");
       }
     }
 
     function syncQrSlugFromSelect() {
-      const id = document.getElementById("qrShopSelect").value;
-      const shop = businesses.find(b => b.id === id);
+      const shop = businesses.find(b => b.id === document.getElementById("qrShopSelect").value);
       if (!shop) return clearQrUi();
       renderQrForSlug(shop.slug);
     }
-
     async function copyQrLink() {
-      if (!activeQrUrl) return;
-      try {
-        await navigator.clipboard.writeText(activeQrUrl);
-        showMsg("QR booking link copied.");
-      } catch (_) {
-        showMsg("Could not copy automatically—long-press the destination link to copy.", true);
-      }
+      try { await navigator.clipboard.writeText(activeQrUrl); showMsg("Booking link copied."); }
+      catch (_) { showMsg("Could not copy automatically — long-press the URL.", true); }
     }
-
     function downloadQrPng() {
-      if (!activeQrUrl) return;
-      const slug = document.getElementById("qrSlugInput").value.trim() || "shop";
-      const link = document.createElement("a");
-      link.download = `${slug}-qr.png`;
-      if (qrMode === "canvas") {
-        link.href = document.getElementById("qrCanvas").toDataURL("image/png");
-        link.click();
-        return;
-      }
-      const img = document.getElementById("qrImg");
-      if (img && img.src) {
-        link.href = img.src;
-        link.target = "_blank";
-        link.click();
-      }
+      const a = document.createElement("a");
+      a.download = `${document.getElementById("qrSlugInput").value.trim() || "shop"}-qr.png`;
+      a.href = qrMode === "canvas" ? document.getElementById("qrCanvas").toDataURL("image/png") : document.getElementById("qrImg").src;
+      a.target = "_blank"; a.click();
     }
 
     async function checkSession() {
@@ -817,62 +537,41 @@
         document.getElementById("menuToggleBtn").classList.add("hidden");
         return;
       }
-
-      const { data: adminRow, error } = await sb
-        .from("business_members")
+      const { data: adminRow, error } = await sb.from("business_members")
         .select("id, name, role, is_active")
-        .eq("user_id", session.user.id)
-        .eq("role", "platform_admin")
-        .eq("is_active", true)
-        .maybeSingle();
-
+        .eq("user_id", session.user.id).eq("role", "platform_admin").eq("is_active", true).maybeSingle();
       if (error || !adminRow) {
         await sb.auth.signOut();
         return showMsg("Access denied: this account is not a platform_admin.", true);
       }
-
       document.getElementById("adminEmail").textContent = session.user.email;
       document.getElementById("loginView").classList.add("hidden");
-      const appView = document.getElementById("appView");
-      const firstShow = appView.classList.contains("hidden");
-      appView.classList.remove("hidden");
-      document.getElementById("menuToggleBtn").classList.remove("hidden");
-      if (firstShow) go("dashboard");
+      const appView = document.getElementById("appView"), first = appView.classList.contains("hidden");
+      appView.classList.remove("hidden"); document.getElementById("menuToggleBtn").classList.remove("hidden");
+      if (first) go("dashboard");
       await loadAll();
       subscribeRealtime();
     }
 
     async function signIn() {
       clearMsg();
-      const email = document.getElementById("loginEmail").value.trim();
-      const password = document.getElementById("loginPassword").value;
-      if (!email || !password) return showMsg("Enter both email and password.", true);
+      const email = document.getElementById("loginEmail").value.trim(), password = document.getElementById("loginPassword").value;
+      if (!email || !password) return showMsg("Enter email and password.", true);
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return showMsg(error.message, true);
       await checkSession();
     }
-
     async function signOut() {
       toggleDrawer(false);
       if (adminChannel) { await sb.removeChannel(adminChannel); adminChannel = null; }
-      await sb.auth.signOut();
-      clearQrUi();
-      clearMsg();
-      await checkSession();
+      await sb.auth.signOut(); clearQrUi(); clearMsg(); await checkSession();
     }
 
     async function fetchMembersSafe() {
-      const explicitFk = await sb
-        .from("business_members")
+      const explicitFk = await sb.from("business_members")
         .select("*, businesses!business_members_business_id_fkey(name, slug)")
         .order("created_at", { ascending: false });
-
-      if (!explicitFk.error) return explicitFk;
-
-      return sb
-        .from("business_members")
-        .select("*")
-        .order("created_at", { ascending: false });
+      return explicitFk.error ? sb.from("business_members").select("*").order("created_at", { ascending: false }) : explicitFk;
     }
 
     async function loadAll() {
@@ -882,80 +581,38 @@
         sb.from("appointments").select("*, businesses(name)").order("date", { ascending: false }).limit(200),
         sb.rpc("get_platform_customers")
       ]);
-
-      if (bRes.error) return showMsg("Failed loading businesses: " + bRes.error.message, true);
-      if (mRes.error) return showMsg("Failed loading members: " + mRes.error.message, true);
-      if (aRes.error) return showMsg("Failed loading appointments: " + aRes.error.message, true);
+      const err = [bRes, mRes, aRes].find(r => r.error)?.error;
+      if (err) return showMsg(err.message, true);
 
       businesses = bRes.data || [];
-      const bizById = new Map(businesses.map(b => [b.id, b]));
-      members = (mRes.data || []).map(m => ({
-        ...m,
-        booking_enabled: m.booking_enabled !== false,
-        businesses: m.businesses || (m.business_id ? bizById.get(m.business_id) || null : null)
-      }));
+      const bizMap = new Map(businesses.map(b => [b.id, b]));
+      members = (mRes.data || []).map(m => ({ ...m, booking_enabled: m.booking_enabled !== false, businesses: m.businesses || (m.business_id ? bizMap.get(m.business_id) : null) }));
       appointments = aRes.data || [];
       customers = cRes.error ? [] : (cRes.data || []);
 
-      renderOverview();
-      renderKPIs();
-      renderClients();
-      renderQrSelector();
-      renderMembers();
-      renderAppointments();
-      renderCustomers();
-      renderRevenue();
+      renderOverview(); renderKPIs(); renderClients(); renderQrSelector(); renderMembers(); renderAppointments(); renderCustomers(); renderRevenue();
     }
 
     function renderOverview() {
-      const today = todayIsoDate();
+      const today = sastDate(0);
       document.getElementById("todayLabel").textContent = today;
-      const activeToday = appointments.filter(a => a.date === today && !a.deleted_by_staff && a.status !== "cancelled");
+      const activeToday = appointments.filter(a => a.date === today && !a.deleted_by_staff && !["cancelled", "no_show"].includes(a.status));
       const paidToday = activeToday.filter(isPaidCompleted);
       document.getElementById("todayBookingsNum").textContent = activeToday.length;
       document.getElementById("todayRevenueNum").textContent = "R" + paidToday.reduce((s, a) => s + Number(a.price || 0), 0).toFixed(0);
-
       const preview = activeToday.slice(0, 3);
       document.getElementById("todayApptsList").innerHTML = preview.length
-        ? preview.map(a => `
-            <div class="preview-row">
-              <div class="row" style="gap:8px;min-width:0;">
-                <span class="dot"></span>
-                <strong>${escapeHtml(String(a.start_time || "").slice(0, 5))}</strong>
-                <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(a.customer_name)}</span>
-              </div>
-              <span class="muted" style="white-space:nowrap;">${escapeHtml(a.service_name)}</span>
-            </div>
-          `).join("")
-        : `<div class="muted">No active bookings scheduled for today.</div>`;
+        ? preview.map(a => `<div class="preview-row"><div class="row" style="gap:8px;min-width:0;"><span class="dot"></span><strong>${esc(String(a.start_time || "").slice(0, 5))}</strong><span>${esc(a.customer_name)}</span></div><span class="muted">${esc(a.service_name)}</span></div>`).join("")
+        : `<div class="muted">No active bookings for today.</div>`;
 
       const topBox = document.getElementById("topShopCard");
-      if (!businesses.length) { topBox.innerHTML = `<div class="muted">No active shops yet.</div>`; return; }
-
+      if (!businesses.length) { topBox.innerHTML = `<div class="muted">No shops yet.</div>`; return; }
       const ranked = businesses.map(b => {
-        const shopAppts = appointments.filter(a => a.business_id === b.id);
-        const shopStaff = members.filter(m => m.business_id === b.id && m.role !== "platform_admin").length;
-        const paidRev = shopAppts.filter(isPaidCompleted).reduce((s, a) => s + Number(a.price || 0), 0);
-        return { b, count: shopAppts.length, staff: shopStaff, paidRev };
-      }).sort((x, y) => y.paidRev - x.paidRev || y.count - x.count);
-
+        const list = appointments.filter(a => a.business_id === b.id);
+        return { b, staff: members.filter(m => m.business_id === b.id && m.role !== "platform_admin").length, count: list.length, rev: list.filter(isPaidCompleted).reduce((s, a) => s + Number(a.price || 0), 0) };
+      }).sort((x, y) => y.rev - x.rev || y.count - x.count);
       const top = ranked[0];
-      topBox.innerHTML = `
-        <button class="top-shop-card" onclick="go('shops')">
-          <div class="row between">
-            <div>
-              <strong style="font-size:15px;">${escapeHtml(top.b.name)}</strong>
-              <div class="muted" style="margin-top:4px;"><span class="badge ${escapeHtml(top.b.status)}">${escapeHtml(top.b.status)}</span></div>
-            </div>
-            <span class="kpi-chev" style="color:var(--muted);">›</span>
-          </div>
-          <div class="top-shop-stats">
-            <div><b>${top.staff}</b><span>Staff</span></div>
-            <div><b>${top.count}</b><span>Bookings</span></div>
-            <div><b>R${top.paidRev.toFixed(0)}</b><span>Revenue</span></div>
-          </div>
-        </button>
-      `;
+      topBox.innerHTML = `<button class="top-shop-card" onclick="go('shops')"><div class="row between"><div><strong>${esc(top.b.name)}</strong><div style="margin-top:4px;"><span class="badge ${esc(top.b.status)}">${esc(top.b.status)}</span></div></div><span style="color:var(--muted);font-size:20px;">›</span></div><div class="top-shop-stats"><div><b>${top.staff}</b><span>Staff</span></div><div><b>${top.count}</b><span>Bookings</span></div><div><b>R${top.rev.toFixed(0)}</b><span>Revenue</span></div></div></button>`;
     }
 
     function renderKPIs() {
@@ -963,263 +620,125 @@
       document.getElementById("kpiMembers").textContent = members.filter(m => m.role !== "platform_admin").length;
       document.getElementById("kpiAppts").textContent = appointments.length;
       document.getElementById("kpiCustomers").textContent = customers.length;
-
-      const now = new Date(), dayMs = 86400000;
-      const d7 = new Date(now.getTime() - 7 * dayMs).toISOString().slice(0, 10);
-      const d14 = new Date(now.getTime() - 14 * dayMs).toISOString().slice(0, 10);
-      const paidAll = appointments.filter(isPaidCompleted);
-      const totalRev = paidAll.reduce((sum, a) => sum + Number(a.price || 0), 0);
-      const cur7 = paidAll.filter(a => a.date >= d7).reduce((s, a) => s + Number(a.price || 0), 0);
-      const prev7 = paidAll.filter(a => a.date >= d14 && a.date < d7).reduce((s, a) => s + Number(a.price || 0), 0);
-
-      document.getElementById("kpiRevenue").textContent = "R" + totalRev.toFixed(0);
-      const deltaEl = document.getElementById("revenueDelta");
-      if (prev7 === 0) {
-        deltaEl.textContent = cur7 > 0 ? "↑ New 7d" : "0%";
-        deltaEl.className = "delta-pill";
-      } else {
-        const pct = Math.round(((cur7 - prev7) / prev7) * 100);
-        deltaEl.textContent = pct >= 0 ? `↑ +${pct}%` : `↓ ${pct}%`;
-        deltaEl.className = pct >= 0 ? "delta-pill" : "delta-pill down";
-      }
-      document.getElementById("revenueSummaryNote").textContent =
-        `Total all-time paid: R${totalRev.toFixed(0)} · Last 7d: R${cur7.toFixed(0)} · Prior 7d: R${prev7.toFixed(0)}`;
+      const d7 = sastDate(-7), d14 = sastDate(-14);
+      const paid = appointments.filter(isPaidCompleted);
+      const total = paid.reduce((s, a) => s + Number(a.price || 0), 0);
+      const cur7 = paid.filter(a => a.date >= d7).reduce((s, a) => s + Number(a.price || 0), 0);
+      const prev7 = paid.filter(a => a.date >= d14 && a.date < d7).reduce((s, a) => s + Number(a.price || 0), 0);
+      document.getElementById("kpiRevenue").textContent = "R" + total.toFixed(0);
+      const delta = document.getElementById("revenueDelta");
+      if (prev7 === 0) { delta.textContent = cur7 > 0 ? "↑ New 7d" : "0%"; delta.className = "delta-pill"; }
+      else { const pct = Math.round(((cur7 - prev7) / prev7) * 100); delta.textContent = pct >= 0 ? `↑ +${pct}%` : `↓ ${pct}%`; delta.className = pct >= 0 ? "delta-pill" : "delta-pill down"; }
+      document.getElementById("revenueSummaryNote").textContent = `Total paid: R${total.toFixed(0)} · Last 7d: R${cur7.toFixed(0)} · Prior 7d: R${prev7.toFixed(0)}`;
     }
 
     function renderClients() {
-      const list = document.getElementById("clientsList");
-      const sel = document.getElementById("memberBusiness");
-      const prev = sel.value;
-
-      if (!businesses.length) {
-        list.innerHTML = `<div class="muted">No client shops yet.</div>`;
-        sel.innerHTML = "";
-        return;
-      }
-
-      sel.innerHTML = businesses.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join("");
-      if (prev && businesses.some(b => b.id === prev)) sel.value = prev;
-
-      list.innerHTML = businesses.map(b => {
-        const shopMembers = members.filter(m => m.business_id === b.id && m.role !== "platform_admin");
-        const apptCount = appointments.filter(a => a.business_id === b.id).length;
-        const shopRev = appointments.filter(a => a.business_id === b.id && isPaidCompleted(a)).reduce((s, a) => s + Number(a.price || 0), 0);
-        return `
-          <div class="list-item">
-            <div class="row between">
-              <div>
-                <strong>${escapeHtml(b.name)}</strong>
-                <div class="muted">QR Slug: <code>?shop=${escapeHtml(b.slug)}</code></div>
-              </div>
-              <div class="row">
-                <span class="badge ${escapeHtml(b.status)}">${escapeHtml(b.status)}</span>
-                <button class="secondary qr-shop-btn" data-slug="${escapeHtml(b.slug)}">QR</button>
-                <button class="danger del-biz-btn" data-id="${escapeHtml(b.id)}" data-name="${escapeHtml(b.name)}" data-slug="${escapeHtml(b.slug)}">Delete</button>
-              </div>
-            </div>
-            <div class="muted" style="margin-top:8px;">Staff: ${shopMembers.length} · Bookings: ${apptCount} · Paid Revenue: R${shopRev.toFixed(0)}</div>
-          </div>
-        `;
-      }).join("");
+      const sel = document.getElementById("memberBusiness"), prev = sel.value;
+      sel.innerHTML = businesses.map(b => `<option value="${esc(b.id)}">${esc(b.name)}</option>`).join("");
+      if (businesses.some(b => b.id === prev)) sel.value = prev;
+      document.getElementById("clientsList").innerHTML = businesses.length ? businesses.map(b => `
+        <div class="list-item"><div class="row between"><div><strong>${esc(b.name)}</strong><div class="muted"><code>?shop=${esc(b.slug)}</code> · ${esc(b.open_time || "08:00")}–${esc(b.close_time || "20:00")}</div></div><div class="row"><span class="badge ${esc(b.status)}">${esc(b.status)}</span><button class="secondary qr-shop-btn" data-slug="${esc(b.slug)}">QR</button><button class="danger del-biz-btn" data-id="${esc(b.id)}" data-name="${esc(b.name)}" data-slug="${esc(b.slug)}">Delete</button></div></div></div>
+      `).join("") : `<div class="muted">No client shops yet.</div>`;
     }
 
     function renderQrSelector() {
-      const qrSel = document.getElementById("qrShopSelect");
-      const curSlug = document.getElementById("qrSlugInput").value.trim();
+      const qrSel = document.getElementById("qrShopSelect"), cur = document.getElementById("qrSlugInput").value.trim();
       if (!businesses.length) { qrSel.innerHTML = `<option value="">No active shops</option>`; clearQrUi(); return; }
-      qrSel.innerHTML = businesses.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} (${escapeHtml(b.slug)})</option>`).join("");
-      const match = businesses.find(b => b.slug === curSlug) || businesses[0];
+      qrSel.innerHTML = businesses.map(b => `<option value="${esc(b.id)}">${esc(b.name)} (${esc(b.slug)})</option>`).join("");
+      const match = businesses.find(b => b.slug === cur) || businesses[0];
       qrSel.value = match.id;
       if (currentScreen === "qr") renderQrForSlug(match.slug);
     }
 
     function renderMembers() {
-      const list = document.getElementById("membersList");
-      const nonAdmins = members.filter(m => m.role !== "platform_admin");
-      if (!nonAdmins.length) { list.innerHTML = `<div class="muted">No owners or barbers registered yet.</div>`; return; }
-      list.innerHTML = nonAdmins.map(m => {
-        const bookingEnabled = m.booking_enabled !== false;
-        const bookingBadgeClass = bookingEnabled ? "active" : "inactive";
-        const bookingBadgeLabel = bookingEnabled ? "Bookings Active" : "Bookings Paused";
-        const toggleBtnClass = bookingEnabled ? "secondary toggle-booking-btn" : "danger toggle-booking-btn";
-        const toggleBtnLabel = bookingEnabled ? "Pause Bookings" : "Resume Bookings";
-        return `
-          <div class="list-item">
-            <div class="row between">
-              <div>
-                <strong>${escapeHtml(m.name)}</strong>
-                <div class="muted">${escapeHtml(m.email)}${m.phone ? " · " + escapeHtml(m.phone) : ""}</div>
-                <div class="muted">${escapeHtml(m.businesses?.name || "Unassigned")}${m.chair ? " · " + escapeHtml(m.chair) : ""} · Account ${m.is_active ? "Active" : "Inactive"}</div>
-              </div>
-              <div class="row">
-                <span class="badge ${escapeHtml(m.role)}">${escapeHtml(m.role)}</span>
-                <span class="badge ${bookingBadgeClass}">${bookingBadgeLabel}</span>
-                <button class="${toggleBtnClass}" data-id="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}" data-enabled="${bookingEnabled ? "1" : "0"}">${toggleBtnLabel}</button>
-                <button class="danger del-member-btn" data-id="${escapeHtml(m.id)}" data-name="${escapeHtml(m.name)}">Delete</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
+      const list = members.filter(m => m.role !== "platform_admin");
+      document.getElementById("membersList").innerHTML = list.length ? list.map(m => {
+        const on = m.booking_enabled !== false;
+        return `<div class="list-item"><div class="row between"><div><strong>${esc(m.name)}</strong><div class="muted">${esc(m.email)}${m.phone ? " · " + esc(m.phone) : ""}</div><div class="muted">${esc(m.businesses?.name || "Unassigned")}${m.chair ? " · " + esc(m.chair) : ""}</div></div><div class="row"><span class="badge ${esc(m.role)}">${esc(m.role)}</span><span class="badge ${on ? "active" : "inactive"}">${on ? "Active" : "Paused"}</span><button class="${on ? "secondary" : "danger"} toggle-booking-btn" data-id="${esc(m.id)}" data-name="${esc(m.name)}" data-enabled="${on ? "1" : "0"}">${on ? "Pause" : "Resume"}</button><button class="danger del-member-btn" data-id="${esc(m.id)}" data-name="${esc(m.name)}">Delete</button></div></div></div>`;
+      }).join("") : `<div class="muted">No team members yet.</div>`;
     }
 
     function renderAppointments() {
-      const list = document.getElementById("apptsList");
-      if (!appointments.length) { list.innerHTML = `<div class="muted">No bookings across clients yet.</div>`; return; }
-      list.innerHTML = appointments.map(a => {
-        const isDel = Boolean(a.deleted_by_staff);
-        const badge = isDel ? "deleted" : a.status;
-        const meta = isDel ? ` · Marked deleted by staff${a.deleted_by_staff_at ? " (" + escapeHtml(a.deleted_by_staff_at.slice(0, 16).replace("T", " ")) + ")" : ""}` : "";
-        return `
-          <div class="list-item">
-            <div class="row between">
-              <div>
-                <strong>${escapeHtml(a.customer_name)}</strong> · ${escapeHtml(a.service_name)}
-                <div class="muted">${escapeHtml(a.businesses?.name || "Shop")} · ${escapeHtml(a.date)} at ${escapeHtml(a.start_time)} · R${Number(a.price || 0).toFixed(0)} · ${escapeHtml(a.payment_status || "pending")}${meta}</div>
-              </div>
-              <div class="row">
-                <span class="badge ${escapeHtml(badge)}">${escapeHtml(badge)}</span>
-                ${isDel ? `<button class="x-del del-appt-btn" title="Permanently delete" data-id="${escapeHtml(a.id)}" data-customer="${escapeHtml(a.customer_name)}">×</button>` : ""}
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
+      document.getElementById("apptsList").innerHTML = appointments.length ? appointments.map(a => {
+        const del = Boolean(a.deleted_by_staff);
+        return `<div class="list-item"><div class="row between"><div><strong>${esc(a.customer_name)}</strong> · ${esc(a.service_name)}<div class="muted">${esc(a.businesses?.name || "Shop")} · ${esc(a.date)} ${esc(a.start_time)}${a.end_time ? "–" + esc(a.end_time) : ""} · R${Number(a.price || 0).toFixed(0)} · ${esc(a.payment_status || "pending")}</div></div><div class="row"><span class="badge ${esc(del ? "deleted" : a.status)}">${esc(del ? "deleted" : a.status)}</span>${del ? `<button class="x-del del-appt-btn" data-id="${esc(a.id)}" data-customer="${esc(a.customer_name)}">×</button>` : ""}</div></div></div>`;
+      }).join("") : `<div class="muted">No bookings yet.</div>`;
     }
 
     function renderCustomers() {
-      const list = document.getElementById("customersList");
-      if (!customers.length) { list.innerHTML = `<div class="muted">No customer records yet.</div>`; return; }
-      list.innerHTML = customers.map(c => `
-        <div class="list-item">
-          <strong>${escapeHtml(c.customer_name || "Customer")}</strong>
-          <div class="muted">Phone: ${escapeHtml(c.customer_phone || "—")} · Email: ${escapeHtml(c.customer_email || "Not provided")}</div>
-          <div class="muted">Bookings: ${Number(c.bookings_count || 0)} · Last booking: ${escapeHtml(c.last_booking_date || "—")}</div>
-        </div>
-      `).join("");
+      document.getElementById("customersList").innerHTML = customers.length ? customers.map(c => `
+        <div class="list-item"><strong>${esc(c.customer_name || "Customer")}</strong><div class="muted">Phone: ${esc(c.customer_phone || "—")} · Email: ${esc(c.customer_email || "Not provided")}</div><div class="muted">${Number(c.bookings_count || 0)} booking(s) · Last: ${esc(c.last_booking_date || "—")}</div></div>
+      `).join("") : `<div class="muted">No customers yet.</div>`;
     }
 
     function renderRevenue() {
-      const list = document.getElementById("revenueList");
-      if (!businesses.length) { list.innerHTML = `<div class="muted">No client shops yet.</div>`; return; }
-      list.innerHTML = businesses.map(b => {
+      document.getElementById("revenueList").innerHTML = businesses.length ? businesses.map(b => {
         const paid = appointments.filter(a => a.business_id === b.id && isPaidCompleted(a));
-        const total = paid.reduce((sum, a) => sum + Number(a.price || 0), 0);
-        return `
-          <div class="list-item row between">
-            <div>
-              <strong>${escapeHtml(b.name)}</strong>
-              <div class="muted">${paid.length} completed &amp; paid booking(s)</div>
-            </div>
-            <strong>R${total.toFixed(0)}</strong>
-          </div>
-        `;
-      }).join("");
+        return `<div class="list-item row between"><div><strong>${esc(b.name)}</strong><div class="muted">${paid.length} paid booking(s)</div></div><strong>R${paid.reduce((s, a) => s + Number(a.price || 0), 0).toFixed(0)}</strong></div>`;
+      }).join("") : `<div class="muted">No shops yet.</div>`;
     }
 
     async function createBusiness() {
-      clearMsg();
-      const name = document.getElementById("shopName").value.trim();
-      const slug = document.getElementById("shopSlug").value.trim();
-      if (!name || !slug) return showMsg("Enter both shop name and slug.", true);
-      const { error } = await sb.from("businesses").insert([{ name, slug, status: "active" }]);
+      const name = document.getElementById("shopName").value.trim(), slug = document.getElementById("shopSlug").value.trim();
+      if (!name || !slug) return showMsg("Enter shop name and slug.", true);
+      const { error } = await sb.from("businesses").insert([{ name, slug, status: "active", open_time: "08:00", close_time: "20:00", is_closed: false }]);
       if (error) return showMsg(error.message, true);
-      document.getElementById("shopName").value = "";
-      document.getElementById("shopSlug").value = "";
-      await loadAll();
-      go("shops");
-      showMsg(`Added client shop: ${name}`);
+      document.getElementById("shopName").value = ""; document.getElementById("shopSlug").value = "";
+      await loadAll(); go("shops"); showMsg(`Added shop: ${name}`);
     }
-
     async function deleteBusiness(id, name, slug) {
-      clearMsg();
-      if (!confirm(`Delete client shop "${name}"? This also removes its linked members, services, appointments, and QR booking link.`)) return;
+      if (!confirm(`Delete "${name}" and all linked data?`)) return;
       const { error } = await sb.from("businesses").delete().eq("id", id);
-      if (error) return showMsg("Could not delete shop: " + error.message, true);
-      if (document.getElementById("qrSlugInput").value.trim() === slug) {
-        document.getElementById("qrSlugInput").value = "";
-        clearQrUi();
-      }
-      showMsg(`Deleted client shop: ${name} (QR link disabled).`);
-      await loadAll();
+      if (error) return showMsg(error.message, true);
+      if (document.getElementById("qrSlugInput").value.trim() === slug) { document.getElementById("qrSlugInput").value = ""; clearQrUi(); }
+      await loadAll(); showMsg(`Deleted ${name}.`);
     }
-
     async function addMember() {
-      clearMsg();
       const business_id = document.getElementById("memberBusiness").value;
-      const role = document.getElementById("memberRole").value;
       const name = document.getElementById("memberName").value.trim();
       const email = document.getElementById("memberEmail").value.trim().toLowerCase();
-      const phone = document.getElementById("memberPhone").value.trim();
-      const chair = document.getElementById("memberChair").value.trim();
-      if (!business_id || !name || !email) return showMsg("Select a shop and enter name and email.", true);
-
+      if (!business_id || !name || !email) return showMsg("Select shop, name, and email.", true);
       const { error } = await sb.from("business_members").insert([{
-        business_id, role, name, email, phone: phone || null, chair: chair || null, is_active: true, booking_enabled: true
+        business_id, role: document.getElementById("memberRole").value, name, email,
+        phone: document.getElementById("memberPhone").value.trim() || null,
+        chair: document.getElementById("memberChair").value.trim() || null,
+        is_active: true, booking_enabled: true
       }]);
       if (error) return showMsg(error.message, true);
-
-      ["memberName", "memberEmail", "memberPhone", "memberChair"].forEach(id => document.getElementById(id).value = "");
-      await loadAll();
-      go("team");
-      showMsg(`Saved ${role} profile for ${name} (${email}).`);
+      ["memberName", "memberEmail", "memberPhone", "memberChair"].forEach(i => document.getElementById(i).value = "");
+      await loadAll(); go("team"); showMsg(`Saved member ${name}.`);
     }
-
-    async function toggleMemberBooking(id, name, currentlyEnabled) {
-      clearMsg();
-      const nextEnabled = !currentlyEnabled;
-      const { error } = await sb.rpc("set_member_booking_enabled", {
-        p_member_id: id,
-        p_booking_enabled: nextEnabled
-      });
-      if (error) return showMsg("Could not update booking status: " + error.message, true);
-      showMsg(`${nextEnabled ? "Resumed" : "Paused"} bookings for ${name}.`);
-      await loadAll();
+    async function toggleMemberBooking(id, name, enabled) {
+      const { error } = await sb.rpc("set_member_booking_enabled", { p_member_id: id, p_booking_enabled: !enabled });
+      if (error) return showMsg(error.message, true);
+      await loadAll(); showMsg(`${!enabled ? "Resumed" : "Paused"} bookings for ${name}.`);
     }
-
     async function deleteMember(id, name) {
-      clearMsg();
-      if (!confirm(`Remove "${name}" from registered owners & staff?`)) return;
+      if (!confirm(`Remove "${name}"?`)) return;
       const { error } = await sb.from("business_members").delete().eq("id", id);
-      if (error) return showMsg("Could not delete member: " + error.message, true);
-      showMsg(`Removed ${name}.`);
-      await loadAll();
+      if (error) return showMsg(error.message, true);
+      await loadAll(); showMsg(`Removed ${name}.`);
     }
-
     async function deleteAppointmentPermanent(id, customerName) {
-      clearMsg();
       const target = appointments.find(a => a.id === id);
-      if (!target || !target.deleted_by_staff) {
-        return showMsg("Permanent delete is only allowed after staff marks the booking as deleted.", true);
-      }
-      if (!confirm(`Permanently delete booking for "${customerName}"? This cannot be undone.`)) return;
+      if (!target?.deleted_by_staff) return showMsg("Only staff-deleted bookings can be permanently removed.", true);
+      if (!confirm(`Permanently delete "${customerName}"?`)) return;
       const { error } = await sb.from("appointments").delete().eq("id", id);
-      if (error) return showMsg("Could not permanently delete appointment: " + error.message, true);
-      showMsg(`Permanently deleted booking for ${customerName}.`);
-      await loadAll();
+      if (error) return showMsg(error.message, true);
+      await loadAll(); showMsg("Booking permanently deleted.");
     }
 
-    document.addEventListener("click", (e) => {
-      const qrBtn = e.target.closest(".qr-shop-btn");
-      if (qrBtn) {
-        go("qr");
-        renderQrForSlug(qrBtn.dataset.slug);
-        return;
-      }
-      const toggleBtn = e.target.closest(".toggle-booking-btn");
-      if (toggleBtn) {
-        return toggleMemberBooking(
-          toggleBtn.dataset.id,
-          toggleBtn.dataset.name,
-          toggleBtn.dataset.enabled === "1"
-        );
-      }
-      const bizBtn = e.target.closest(".del-biz-btn");
-      if (bizBtn) return deleteBusiness(bizBtn.dataset.id, bizBtn.dataset.name, bizBtn.dataset.slug);
-      const memBtn = e.target.closest(".del-member-btn");
-      if (memBtn) return deleteMember(memBtn.dataset.id, memBtn.dataset.name);
-      const apptBtn = e.target.closest(".del-appt-btn");
-      if (apptBtn) return deleteAppointmentPermanent(apptBtn.dataset.id, apptBtn.dataset.customer);
+    document.addEventListener("click", e => {
+      const q = e.target.closest(".qr-shop-btn");
+      if (q) { go("qr"); return renderQrForSlug(q.dataset.slug); }
+      const t = e.target.closest(".toggle-booking-btn");
+      if (t) return toggleMemberBooking(t.dataset.id, t.dataset.name, t.dataset.enabled === "1");
+      const b = e.target.closest(".del-biz-btn");
+      if (b) return deleteBusiness(b.dataset.id, b.dataset.name, b.dataset.slug);
+      const m = e.target.closest(".del-member-btn");
+      if (m) return deleteMember(m.dataset.id, m.dataset.name);
+      const a = e.target.closest(".del-appt-btn");
+      if (a) return deleteAppointmentPermanent(a.dataset.id, a.dataset.customer);
     });
 
     function subscribeRealtime() {
@@ -1231,10 +750,11 @@
         .subscribe();
     }
 
-    sb.auth.onAuthStateChange((event) => {
-      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "TOKEN_REFRESHED") checkSession();
+    sb.auth.onAuthStateChange(event => {
+      if (["SIGNED_IN", "SIGNED_OUT", "TOKEN_REFRESHED"].includes(event)) {
+        setTimeout(() => { checkSession(); }, 0);
+      }
     });
-
     checkSession();
   </script>
 </body>
